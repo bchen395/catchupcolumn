@@ -93,7 +93,7 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `action-pair` | Two ghost actions on one line with a middle dot ("Terms · Privacy Policy", "Send a new code · Use a different email"). Each keeps its own 48pt box; wraps at large text. |
 | `code-field` | The 6-digit emailed-code input (digits only, OS autofill, wide tracking). Every screen that takes a code uses it — sign-in, sign-up, set-password. |
 | `password-setting` | Profile's one sign-in setting: "Set a password" / "Change your password" plus the note that it's optional. A password is never offered anywhere else — not in onboarding, never prompted. |
-| `group-card` | A Group row/card in lists. |
+| `group-card` | A Group's row on the Groups tab: name, description, up to five member faces then "+N", and the next-edition line. |
 | `member-row` | One person on the Group page: `Avatar`, name (+ " (you)"), §9 outlined chips (`tags`; `roleTag(role)` for the role), and quiet text actions at the right edge (`actions`; `destructive` for `error`). Add a new member state as another tag and a new moderation verb as another action — don't fork the row. |
 | `group-members` | The Group page's "Members · {n}" section: a `member-row` per person with their role chip, Remove for moderators (the screen confirms and runs it), and — only for the person who blocked them — a "Blocked" chip and "Unblock" (ink, confirmed with an Alert). The blocks come from `hooks/use-my-blocks`, which re-reads on focus. |
 | `removed-members` | The moderator-only "Removed · {n}" section on the Group page, one `member-row` per ban with "Let back in" (confirmed with an Alert). Renders nothing when there are no bans. |
