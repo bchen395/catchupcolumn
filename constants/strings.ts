@@ -322,6 +322,11 @@ export const Strings = {
     nextEdition: (day: string, time: string) => `The next edition arrives ${day} at ${time}.`,
   },
 
+  // The push copy actually sent lives server-side (Deno can't import this
+  // file): "Your Group is ready!" in supabase/functions/_shared/
+  // edition-dispatch.ts, the reminder before the deadline ("Two days to
+  // press", LOOP_SPEC §2) in _shared/loop-notices.ts. Keep the registers in
+  // step with Strings.thisWeek.
   push: {
     editionReady: {
       title: 'Your Group is ready!',

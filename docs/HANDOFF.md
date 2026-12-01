@@ -308,8 +308,9 @@ Then three lanes, *parallel*:
   page first (Decisions the owner owes). Merging `web/` publishes it. Check on
   the phone whether `/join/*` works by OTA or needs the final build.
 - **Lane B — composer, then the loop's server half, in this order:**
-  UI_PASS §6 (Done, the stamp, the toolbar, the date button; **PR open
-  2026-11-30**, JS only, rides the OTA) → LOOP_SPEC §2
+  UI_PASS §6 (Done, the stamp, the toolbar, the date button; **merged
+  2026-11-30, #97**, JS only, rides the OTA) → LOOP_SPEC §2 (**PR open
+  2026-12-01**; its migration must be pushed before the OTA)
   (`group_slot_notices`, `filed_at`, the reminder, **server**) → LOOP_SPEC §3
   (the one-story letter, the empty-week note to moderators, **server**) →
   #81 (the email photo credit, **server**). All touch `compile-editions` or
@@ -326,6 +327,9 @@ Then three lanes, *parallel*:
 3c. **One server deploy** for everything above: `db push --remote`, then
     `compile-editions` and `publish-edition-now` (and any other importer of a
     changed `_shared/` file). Ask first; download and diff afterwards.
+    **It must come before Step 5's OTA, and before anyone writes in Expo Go
+    on `main`:** from Lane B's LOOP_SPEC §2 PR on, the composer saves
+    `posts.filed_at`, which fails against a database without the column.
 
 ### Step 4. Walk what changed — [owner + agent]
 

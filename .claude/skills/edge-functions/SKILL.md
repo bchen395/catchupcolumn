@@ -60,6 +60,8 @@ These are Deno functions that run server-side, most with elevated privileges: ed
 | `renderEditionEmailHtml` / `renderEditionEmailText` / `renderEditionEmailSubject` (`edition-email.ts`) | Brand-styled email HTML + plain-text part + content-led subject (first titled post → names fallback). Posts render block by block. |
 | `postBlocksOf` / `photoBlocksOf` / `photoDisplayPath`, block types (`post-blocks.ts`) | The read side of `lib/post-blocks.ts` for Deno. The only way to read a post's pieces here. |
 | `MAX_PUSH_ATTEMPTS`, `EMAIL_FROM` (`edition-dispatch.ts`) | Shared constants. |
+| `sendExpoPushBatch` / `pruneDeadPushTokens` / `ExpoPushMessage` (`edition-dispatch.ts`) | The one Expo sender (ticket inspection, dead-token list) and the pruner. Any new push path uses these. |
+| `sendDueReminders` / `reminderCopy` / `REMINDER_LEAD_HOURS` (`loop-notices.ts`) | The reminder before the deadline (LOOP_SPEC §2): `claim_due_reminders` claims each due Group's slot in `group_slot_notices` first, then pushes "Two days to press" (data `compose_group_id`, which the app opens in the composer). Claimed before sending and never released, so a failed send is skipped for the week rather than repeated. Its binding tone rules are in the file header. Tested by `loop-notices.test.ts`. |
 
 ## Deploy & local test
 
@@ -74,7 +76,7 @@ curl -X POST http://localhost:54321/functions/v1/compile-editions \
 npx supabase functions deploy <name> --use-api --remote
 ```
 
-- **Merging deploys nothing.** CI only type-checks and renders fixtures. Every change under `supabase/functions/` must be deployed by hand, and a `_shared/` change must go to **every importer** — today `compile-editions` and `publish-edition-now` (via `edition-dispatch.ts`); `unsubscribe`, `delete-account` and `report-story` import nothing shared. `report-story` keeps its own copy of the Resend call and the `EMAIL_FROM` default on purpose, so edition-delivery changes never put it on the redeploy list. Production sat on a 2026-07-11 build, sending the retired v1 email, until 2026-09-24 because nobody did this.
+- **Merging deploys nothing.** CI only type-checks and renders fixtures. Every change under `supabase/functions/` must be deployed by hand, and a `_shared/` change must go to **every importer** — today `compile-editions` and `publish-edition-now` (via `edition-dispatch.ts`; `loop-notices.ts` only through `compile-editions`); `unsubscribe`, `delete-account` and `report-story` import nothing shared. `report-story` keeps its own copy of the Resend call and the `EMAIL_FROM` default on purpose, so edition-delivery changes never put it on the redeploy list. Production sat on a 2026-07-11 build, sending the retired v1 email, until 2026-09-24 because nobody did this.
 - **Verify what's live by source, not timestamp.** Download into a scratch worktree and let git diff it — recipe in `docs/LAUNCH.md` → Deploying edge functions. Empty `git status` means production matches `main`.
 
 - **`config.toml` gotcha:** any function not verifying a Supabase JWT needs `[functions.<name>] verify_jwt = false` (set for `compile-editions` and `unsubscribe`). Forgetting it makes cron/public calls 401. `report-story` spells out `verify_jwt = true`; `publish-edition-now` and `delete-account` get the same from the default.
