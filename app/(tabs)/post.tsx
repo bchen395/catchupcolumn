@@ -1,10 +1,20 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Keyboard, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  Alert,
+  Keyboard,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { useComposeSheet } from '@/components/compose-sheet-provider';
 import { ComposeActionBar } from '@/components/composer/compose-action-bar';
+import { ComposerDoneButton } from '@/components/composer/composer-done-button';
 import { ComposerMasthead } from '@/components/composer/composer-masthead';
 import { ComposerPage } from '@/components/composer/composer-page';
 import { composerStatus } from '@/components/composer/composer-status';
@@ -28,12 +38,21 @@ import { nextPublishForGroup } from '@/lib/groups';
 import { Haptics } from '@/lib/haptics';
 import { MAX_POST_PHOTOS } from '@/lib/post-blocks';
 
+// How long the photo limit's note holds in the status line after a tap.
+const NOTE_MS = 3000;
+
+// Today in the phone's own format and language: "Wednesday, Nov 11" in the
+// US, "Wednesday 11 Nov" in the UK.
+const todayLine = () =>
+  new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+
 // The composer (BRAND §9): this week's page for one Group — a headline, one
-// flow of writing with photos set into it, and a pinned bar to add a photo
-// and file the story. The draft (lib + hooks/use-composer-draft) and the
+// flow of writing with photos set into it, Done at the top right, and a
+// pinned tools bar (photo, today's date, the save status). The draft (lib + hooks/use-composer-draft) and the
 // editing behaviour (hooks/use-block-editor) live apart from this layout.
 const PostScreen = () => {
   const router = useRouter();
+  const navigation = useNavigation();
   // The Group arrives as a route param from the compose sheet (the "+" or
   // the tappable masthead).
   const { groupId: groupIdParam } = useLocalSearchParams<{ groupId?: string }>();
@@ -46,11 +65,17 @@ const PostScreen = () => {
   const { inset: keyboardInset, onLayout: onScreenLayout } = useKeyboardInset(screenRef);
   const editor = useBlockEditor({ draft, viewportRef, scrollRef, keyboardInset });
   const [refreshing, setRefreshing] = useState(false);
-  // The FILED stamp: bumped per filing so it replays; unmounts when done.
-  const [stampKey, setStampKey] = useState(0);
+  // The FILED stamp: pressed on the first Done of the week only; it
+  // unmounts when its moment is over.
   const [stampVisible, setStampVisible] = useState(false);
-  // The post filed from this page — it reads "Update my story" from then on.
+  // The post this page has already filed: later Dones on it are silent.
   const [filedPostId, setFiledPostId] = useState<string | null>(null);
+  // "Up to 4 photos in a story", after a tap on the full photo button.
+  const [note, setNote] = useState<string | null>(null);
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (noteTimer.current) clearTimeout(noteTimer.current);
+  }, []);
 
   // Trust the param (our own navigation sets it); otherwise fall back to the
   // user's only Group so a direct visit still lands on a writable page.
@@ -71,12 +96,43 @@ const PostScreen = () => {
   const filedBefore = post !== null && (draft.openedWithPost || filedPostId === post.id);
   const photoCount = photosIn(draft.blocks).length;
   const editable = !draft.filing && !draft.deleting;
-  const status = composerStatus({
-    blocks: draft.blocks,
-    saveStatus: draft.saveStatus,
-    filed: draft.filed,
-    dayLabel: nextPublish?.dayLabel ?? null,
+  const showPage = selectedGroupId !== null && !draft.loading && !draft.loadFailed;
+  const status = composerStatus({ blocks: draft.blocks, saveStatus: draft.saveStatus, note });
+
+  // Done saves at once and closes the keyboard; the status line shows the
+  // save. The first Done of the week presses the FILED stamp with confirm();
+  // later ones are silent. No navigation afterwards — the page stays put.
+  const handleDone = async () => {
+    Keyboard.dismiss();
+    const firstDone = !filedBefore;
+    const filedId = await draft.file();
+    if (!filedId) return;
+    setFiledPostId(filedId);
+    if (firstDone && nextPublish) {
+      Haptics.confirm();
+      setStampVisible(true);
+    }
+  };
+  // The header button is set once per state change, so it calls through a
+  // ref to this render's handler.
+  const doneRef = useRef(handleDone);
+  useLayoutEffect(() => {
+    doneRef.current = handleDone;
   });
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: showPage
+        ? () => (
+            <ComposerDoneButton
+              onPress={() => doneRef.current()}
+              busy={draft.filing}
+              disabled={draft.deleting}
+            />
+          )
+        : undefined,
+    });
+  }, [navigation, showPage, draft.filing, draft.deleting]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -89,7 +145,14 @@ const PostScreen = () => {
     // Where the photos go is read before the picker can take the focus.
     const at = editor.captureCaret();
     const room = MAX_POST_PHOTOS - photoCount;
-    if (room <= 0) return;
+    if (room <= 0) {
+      const limit = Strings.compose.photoLimit(MAX_POST_PHOTOS);
+      setNote(limit);
+      AccessibilityInfo.announceForAccessibility(limit);
+      if (noteTimer.current) clearTimeout(noteTimer.current);
+      noteTimer.current = setTimeout(() => setNote(null), NOTE_MS);
+      return;
+    }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
@@ -106,19 +169,8 @@ const PostScreen = () => {
     );
   };
 
-  // Filing closes the writing moment: the keyboard drops so the stamp and
-  // the settled bar are in full view. No navigation afterwards — the
-  // reassurance stays on screen.
-  const handleFile = async () => {
-    Keyboard.dismiss();
-    const filedId = await draft.file();
-    if (!filedId) return;
-    setFiledPostId(filedId);
-    Haptics.confirm();
-    if (nextPublish) {
-      setStampKey((k) => k + 1);
-      setStampVisible(true);
-    }
+  const handleInsertDate = () => {
+    editor.insertLine(editor.captureCaret(), todayLine());
   };
 
   const handleRemovePost = () => {
@@ -159,7 +211,6 @@ const PostScreen = () => {
     );
   }
 
-  const showPage = !draft.loading && !draft.loadFailed;
   const subtitle = nextPublish
     ? draft.openedWithPost
       ? Strings.thisWeek.composerSubtitleEditing(nextPublish.dayLabel)
@@ -220,9 +271,8 @@ const PostScreen = () => {
         </ScrollView>
         {stampVisible && nextPublish ? (
           // FILED owns −4° (BRAND §11). Pressed onto the page just above the
-          // bar, where "Filed for …" then settles in.
+          // bar, in view however far you've scrolled.
           <InkStamp
-            key={stampKey}
             label={Strings.thisWeek.filedStamp(nextPublish.dayLabel)}
             tilt={-4}
             behavior="moment"
@@ -236,14 +286,11 @@ const PostScreen = () => {
       {showPage ? (
         <ComposeActionBar
           onAddPhoto={handleAddPhoto}
-          photoLimitNote={photoCount >= MAX_POST_PHOTOS ? Strings.compose.photoLimit(MAX_POST_PHOTOS) : null}
+          photoCount={photoCount}
+          maxPhotos={MAX_POST_PHOTOS}
+          onInsertDate={handleInsertDate}
           statusText={status.text}
           statusTone={status.tone}
-          settleStatus={status.settle}
-          reduceMotion={reduceMotion}
-          primaryLabel={filedBefore ? Strings.compose.updateCta : Strings.compose.fileCta}
-          onPrimary={handleFile}
-          primaryLoading={draft.filing}
           disabled={!editable}
           // Resting on the tab bar, leave the raised "+" its room; on the
           // keyboard, the tab bar is under it.
