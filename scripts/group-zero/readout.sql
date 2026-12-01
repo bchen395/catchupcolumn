@@ -5,7 +5,8 @@
 -- The numbers docs/POSITIONING.md §6 asks for, per Group, at the end of Group
 -- Zero or any week before it: the writing pass condition, whether the four
 -- editions ran on consecutive slots, when in the week people write (the
--- nudge's 48h guess — §3, docs/NUDGE_SPEC.md), and when each member installed.
+-- nudge's 48h guess — §3; REMINDER_LEAD_HOURS in
+-- supabase/functions/_shared/loop-notices.ts), and when each member installed.
 --
 -- Read-only throughout: select and CTEs only, nothing created. Every run also
 -- opens with `set transaction read only`, so Postgres itself refuses a write

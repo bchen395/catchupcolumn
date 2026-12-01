@@ -3,9 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
 import { Strings } from '@/constants/strings';
-import { Typography } from '@/constants/typography';
 
-import { Skeleton, SkeletonBar, SkeletonBlock, SkeletonCircle, SkeletonLines, SkeletonRule } from '../skeleton';
+import { Skeleton, SkeletonBar, SkeletonBlock, SkeletonCircle, SkeletonRule } from '../skeleton';
 
 // The edition front page mid-load — the app's longest wait (three round trips
 // before first paint) and its richest layout, so it earns the most faithful
@@ -15,12 +14,6 @@ import { Skeleton, SkeletonBar, SkeletonBlock, SkeletonCircle, SkeletonLines, Sk
 // The masthead's rules and the section rules are drawn for real: the page's
 // structure is known before the data is, so it shouldn't look like it's still
 // arriving.
-
-// The front page's newsprint excerpt is still set from the legacy metrics.
-const EXCERPT = {
-  fontSize: Typography.sizes.excerpt,
-  lineHeight: Typography.lineHeights.excerpt,
-};
 
 const BylineRow = () => (
   <View style={styles.bylineRow}>
@@ -42,14 +35,14 @@ export const EditionPageSkeleton = () => (
       <SkeletonBar variant="meta" width="58%" center />
     </View>
 
-    {/* Lead story — kicker, two headline lines, byline, photo, excerpt. */}
+    {/* Lead story — kicker, two headline lines, byline, photo. The cover
+        shows no preview text (UI_PASS §5). */}
     <View style={styles.story}>
       <SkeletonBar variant="kicker" width={96} />
       <SkeletonBar variant="headline" width="100%" />
       <SkeletonBar variant="headline" width="64%" />
       <BylineRow />
       <SkeletonBlock height={220} style={styles.photo} />
-      <SkeletonLines variant="caption" lines={3} {...EXCERPT} />
     </View>
 
     <SkeletonRule style={styles.sectionRule} />
@@ -60,7 +53,6 @@ export const EditionPageSkeleton = () => (
       <SkeletonBar variant="title" width="92%" />
       <SkeletonBar variant="title" width="48%" />
       <BylineRow />
-      <SkeletonLines variant="caption" lines={2} {...EXCERPT} />
     </View>
 
     {/* In Brief — the two-column grid of short columns. */}
@@ -75,7 +67,7 @@ export const EditionPageSkeleton = () => (
           <SkeletonBlock height={96} />
           <SkeletonBar variant="rowTitle" width="94%" />
           <SkeletonBar variant="rowTitle" width="56%" />
-          <SkeletonLines variant="caption" lines={2} {...EXCERPT} />
+          <SkeletonBar variant="ui" width="60%" />
         </View>
       ))}
     </View>

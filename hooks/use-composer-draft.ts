@@ -41,6 +41,12 @@ type Session = { groupId: string; userId: string };
 
 type Fields = Pick<PostRow, 'blocks' | 'body' | 'image_url' | 'title'>;
 
+// What a save does to posts.filed_at (LOOP_SPEC §2): Done stamps it; a save
+// after the writer edited clears it; any other save (an upload landing after
+// Done) leaves it. A create never leaves it to the column's default, which
+// is there for builds that don't know the column and means "filed".
+type Filing = 'now' | 'keep' | 'clear';
+
 const snapshotOf = (fields: Fields) => JSON.stringify([fields.title, fields.blocks]);
 
 const warn = (what: string) => (err: unknown) => console.warn(what, err);
@@ -60,6 +66,9 @@ export const useComposerDraft = () => {
   const [error, setError] = useState('');
   const [existingPost, setExistingPost] = useState<PostRow | null>(null);
   const [openedWithPost, setOpenedWithPost] = useState(false);
+  // The story was already filed when the page opened — so this week's FILED
+  // stamp has been pressed, and Done stays silent.
+  const [openedFiled, setOpenedFiled] = useState(false);
   const [blocks, setBlocks] = useState<ComposerBlock[]>(() => composerBlocksFrom(null));
   const [title, setTitleState] = useState('');
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
@@ -72,6 +81,8 @@ export const useComposerDraft = () => {
   // never closes over a stale render.
   const sessionRef = useRef<Session | null>(null);
   const existingPostRef = useRef<PostRow | null>(null);
+  // Filed and not edited since: autosaves leave filed_at alone.
+  const filedRef = useRef(false);
   const blocksRef = useRef(blocks);
   const titleRef = useRef('');
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -170,11 +181,22 @@ export const useComposerDraft = () => {
 
   // The one place a draft is written. Callers hold the save slot.
   const write = useCallback(
-    async (session: Session, fields: Fields) => {
+    async (session: Session, fields: Fields, filing: Filing) => {
       const existing = existingPostRef.current;
+      const filedAt =
+        filing === 'now'
+          ? { filed_at: new Date().toISOString() }
+          : filing === 'clear' || !existing
+            ? { filed_at: null }
+            : {};
       const row = existing
-        ? await updatePost(existing.id, fields)
-        : await createPost({ group_id: session.groupId, author_id: session.userId, ...fields });
+        ? await updatePost(existing.id, { ...fields, ...filedAt })
+        : await createPost({
+            group_id: session.groupId,
+            author_id: session.userId,
+            ...fields,
+            filed_at: filedAt.filed_at ?? null,
+          });
       if (sessionRef.current !== session) return;
       existingPostRef.current = row;
       setExistingPost(row);
@@ -208,7 +230,7 @@ export const useComposerDraft = () => {
     isSavingRef.current = true;
     setSaveStatus('saving');
     try {
-      await write(session, fieldsNow());
+      await write(session, fieldsNow(), filedRef.current ? 'keep' : 'clear');
       if (sessionRef.current !== session) return;
       setSaveStatus('saved');
       // Caught more typing while the request was out? Go again. (Only on
@@ -237,7 +259,7 @@ export const useComposerDraft = () => {
     await waitForIdle();
     isSavingRef.current = true;
     try {
-      await write(session, fieldsNow());
+      await write(session, fieldsNow(), filedRef.current ? 'keep' : 'clear');
       return true;
     } catch {
       return false;
@@ -252,6 +274,8 @@ export const useComposerDraft = () => {
       existingPostRef.current = post;
       setExistingPost(post);
       setOpenedWithPost(post !== null);
+      filedRef.current = post?.filed_at != null;
+      setOpenedFiled(filedRef.current);
       commit(composerBlocksFrom(post));
       titleRef.current = post?.title ?? '';
       setTitleState(titleRef.current);
@@ -317,6 +341,7 @@ export const useComposerDraft = () => {
   // ── Edits ──────────────────────────────────────────────────────────────
 
   const edited = useCallback(() => {
+    filedRef.current = false;
     setError('');
     scheduleAutoSave();
   }, [scheduleAutoSave]);
@@ -369,7 +394,8 @@ export const useComposerDraft = () => {
 
   // ── File / remove ──────────────────────────────────────────────────────
 
-  // Done: save now rather than after the autosave's pause. Doesn't wait on
+  // Done: save now rather than after the autosave's pause, and file the
+  // story (posts.filed_at, LOOP_SPEC §2). Doesn't wait on
   // photo uploads: each photo has been uploading since it went in, and any
   // still going join the post on their own (an autosave follows each
   // upload). Resolves to the filed post's id, or null if nothing was filed —
@@ -391,7 +417,8 @@ export const useComposerDraft = () => {
     await waitForIdle();
     isSavingRef.current = true;
     try {
-      await write(session, fieldsNow());
+      await write(session, fieldsNow(), 'now');
+      filedRef.current = true;
       setSaveStatus('saved');
       return existingPostRef.current?.id ?? null;
     } catch {
@@ -434,6 +461,7 @@ export const useComposerDraft = () => {
     error,
     existingPost,
     openedWithPost,
+    openedFiled,
     blocks,
     title,
     saveStatus,

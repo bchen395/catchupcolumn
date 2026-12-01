@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AuthScreenShell } from '@/components/auth-screen-shell';
-import { EmailCodeStep } from '@/components/email-code-step';
+import { CodeSentNote, EmailCodeStep } from '@/components/email-code-step';
 import { FormButton } from '@/components/form-button';
 import { FormField } from '@/components/form-field';
 import { LeadInAction } from '@/components/lead-in-action';
@@ -41,7 +41,7 @@ const SignupScreen = () => {
     return (
       <AuthScreenShell
         title="Check your email"
-        subtitle={`We sent a ${flow.codeLength}-digit code to ${flow.email}. It expires in ${flow.codeExpiryMinutes} minutes.`}
+        subtitle={<CodeSentNote flow={flow} />}
         banner={banner}
       >
         <EmailCodeStep flow={flow} submitLabel="Create my account" />
@@ -52,7 +52,7 @@ const SignupScreen = () => {
   return (
     <AuthScreenShell
       title="Create your account"
-      subtitle="Just your email — we'll send a code. You can add your name and photo next."
+      subtitle={Strings.auth.emailCodeDeck(flow.codeLength)}
       banner={banner}
       footer={
         <LeadInAction

@@ -26,83 +26,23 @@ kept so §2–§5 references stay valid.
 
 ---
 
-## 2. The reminder before the deadline
+## 2. The reminder before the deadline — built 2026-12-01
 
-Build [`NUDGE_SPEC.md`](./NUDGE_SPEC.md) as written. It is complete: table,
-RPC, wiring inside `compile-editions`, copy, tone rules, checklist.
-
-**What changes from that document:**
-
-- **The gate is lifted** (owner, 2026-11-13). It was sequenced after Group
-  Zero, which was skipped. The test Groups start with the reminder on.
-- **Keep the lead time a parameter.** 48h stays the default; tune it from
-  `posts.created_at` once the test Groups have run three or four editions.
-- **Marker table:** create it as `group_slot_notices (group_id, slot_at, kind,
-  sent_at)`, primary key `(group_id, slot_at, kind)`, instead of
-  `edition_nudges`. Section 3 needs the same once-per-slot guarantee for a
-  second kind of notice. Service-role only: RLS on, no policies.
-- **Drafts publish, and the reminder says so** (owner, 2026-11-13). Anything
-  written goes to press at the deadline, filed or not. To tell the two apart,
-  add a nullable `posts.filed_at`, set when the writer presses "File my story"
-  and cleared by a later edit, matching the composer's own `filed` state
-  (`hooks/use-composer-draft.ts:70`). **The compiler ignores it.** The reminder
-  then has three cases, still one push per member per cycle:
-  - filed this cycle: no push;
-  - a draft that isn't filed: `Two days to press` / `Your story for {day} is
-    saved and will run as it stands. Open it if you'd like to finish.` Deep
-    link to that draft;
-  - nothing written: the copy in NUDGE_SPEC.
-- **Home's bylines count filed stories only** (`fetchThisWeeksBylines`,
-  `lib/posts.ts:50`), so "Ruth has written this week" is never about half a
-  sentence. Posts saved by builds without `filed_at` count as filed.
-- **The composer says it once**, near the save status: a saved story runs in
-  {day}'s edition whether or not it's filed. Copy to be set in the paper's
-  voice under BRAND §9 → "The composer".
-
-Everything binding in NUDGE_SPEC stays binding: push only, one per member per
-cycle, who *has* written and never who hasn't, no urgency language.
+Shipped: `posts.filed_at` (set by Done), `group_slot_notices`,
+`claim_due_reminders`, `_shared/loop-notices.ts` wired into
+`compile-editions`, Home's bylines counting filed stories, the tap opening the
+composer. NUDGE_SPEC is deleted; its binding rules sit at the top of
+`loop-notices.ts`. Deploys with Step 3c (HANDOFF).
 
 ---
 
-## 3. Thin weeks and empty weeks
+## 3. Thin weeks and empty weeks — built 2026-12-01
 
-### 3a. A one-story edition reads as a letter
-
-Called for in POSITIONING §3 and never finished. Part of it exists: the reader
-has an `isSingle` branch (`app/edition/[id]/index.tsx:197`) and the email
-subject has a single-writer form (`_shared/edition-email.ts:160`).
-
-- **Audit first.** Render a one-story edition in the reader and through the
-  email fixture renderer. Write down what still says "edition" where it should
-  say "letter".
-- **Push copy for a single-writer edition:** `A letter from {first name}` /
-  `{first name} wrote to {group} this week.` in place of "Your Group is
-  ready!". Lives beside the existing push copy in
-  `_shared/edition-dispatch.ts`.
-- **Reader and email:** the masthead line drops "1 story · 1 writer", which
-  reads as a score. Keep the Group name, the date and the edition number. The
-  rest is a design call inside BRAND §9; no new illustration (illustrations
-  stay out of editions).
-- Add a one-story fixture to the email preview set if there isn't one.
-
-### 3b. A week with nothing
-
-Today `compile_due_editions` records `skipped_no_posts` and nobody is told.
-Keep not publishing. Add:
-
-- **A quiet note to the Group's moderators only**, by push, when a slot is
-  skipped: `No paper this week` / `Nothing was filed for {group}. The press is
-  open for {next day}.` Deep link to the composer. One per skipped slot,
-  guarded by `group_slot_notices` with its own `kind`. Skip single-member
-  Groups. Respect `push_subscribed`.
-- **Not the whole Group.** A broadcast that nobody wrote is the signal that
-  ends a friend Group. The organizer is the one who can act on it.
-- **Home:** `ThisWeekStrip` needs no change. It already says "No stories yet
-  this week — yours could be the first."
-
-**Done when:** a one-writer week arrives as a letter in push, email and reader;
-an empty week sends one push to moderators and nothing to anyone else; invoking
-the cron twice sends neither twice.
+Shipped: a one-writer edition arrives as a letter in the email and the push
+(`isLetter`, `editionPushCopy`; BRAND §8), and the reader's masthead keeps only
+the edition number (Lane C, UI_PASS §5). An empty slot sends one push to the
+moderators only (`claim_empty_week_note`, `sendEmptyWeekNotes`), guarded by
+`group_slot_notices`. Deploys with Step 3c (HANDOFF).
 
 ---
 

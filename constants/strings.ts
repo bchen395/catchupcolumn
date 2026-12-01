@@ -136,15 +136,32 @@ export const Strings = {
     signOut: 'Sign out',
   },
 
+  // Sign-up and sign-in share one deck (UI_PASS §2, the owner's words).
+  auth: {
+    emailCodeDeck: (codeLength: number) =>
+      `We’ll email you a ${codeLength}-digit code — no password needed.`,
+  },
+
   // Agreeing to the Terms at sign-up (App Review Guideline 1.2). Apple asks that
   // people affirmatively agree to terms that rule out objectionable content and
   // abusive users, so the agreement is the button itself: the note names it
   // ("tapping Agree"), and `agreeCta` must keep saying "Agree" to match.
   terms: {
-    note: 'By tapping Agree, you accept our Terms of Service. The short version: we have zero tolerance for abusive or objectionable posts — we take them down, and remove whoever wrote them.',
-    readLink: 'Read the Terms of Service',
-    readLinkHint: 'Opens the Terms in a browser inside the app.',
+    // Short on purpose (UI_PASS §2): the zero-tolerance rules live in Terms
+    // §4–5, which the Review Notes point to.
+    note: 'By tapping Agree, you accept our Terms and Privacy Policy.',
+    termsLink: 'Terms',
+    termsLinkHint: 'Opens the Terms of Service in a browser inside the app.',
+    privacyLink: 'Privacy Policy',
+    privacyLinkHint: 'Opens the Privacy Policy in a browser inside the app.',
     agreeCta: 'Agree and email me a code',
+  },
+
+  // A Group's row on the Groups tab (UI_PASS §7): faces, then when the next
+  // edition comes out. Never who has or hasn't written.
+  groupsList: {
+    nextEdition: (day: string, time: string) => `Next edition ${day}, ${time}`,
+    memberCount: (n: number) => `${n} ${n === 1 ? 'member' : 'members'}`,
   },
 
   // StatusBanner kicker lead-ins (BRAND §9) — warm small-caps voices, never
@@ -245,6 +262,14 @@ export const Strings = {
       `${groupName} · ${weekOf}${storyCount > 1 ? ` · ${storyCount} stories` : ''}`,
   },
 
+  // The Editions tab shows each Group's latest few editions, then this link
+  // to the Group's full list (UI_PASS §4).
+  editionsList: {
+    allEditions: (count: number) => `All ${count} editions →`,
+    allEditionsHint: (groupName: string) => `Opens every ${groupName} edition`,
+    groupTitle: 'All editions',
+  },
+
   // The weekly-ritual voice. Home's dateline strip, the composer's
   // anticipation line, and the filed stamp all talk about the same upcoming
   // edition, so their copy lives together — keep the phrasing in one register
@@ -322,6 +347,11 @@ export const Strings = {
     nextEdition: (day: string, time: string) => `The next edition arrives ${day} at ${time}.`,
   },
 
+  // The push copy actually sent lives server-side (Deno can't import this
+  // file): "Your Group is ready!" in supabase/functions/_shared/
+  // edition-dispatch.ts, the reminder before the deadline ("Two days to
+  // press", LOOP_SPEC §2) in _shared/loop-notices.ts. Keep the registers in
+  // step with Strings.thisWeek.
   push: {
     editionReady: {
       title: 'Your Group is ready!',
@@ -408,7 +438,8 @@ export const Strings = {
   // The sender side: the group screen's "Invite your people" card.
   inviteCard: {
     title: 'Invite your people',
-    body: 'Anyone with this code can join. Read it out over the phone, text it, or show the code below to scan.',
+    // Just the one line (UI_PASS §8); the buttons below say the rest.
+    body: 'Anyone with this code can join.',
     // Small-caps label inside the §11 ticket, above the code.
     ticketLabel: 'Invite code',
     copyHint: 'Tap the ticket to copy the code',

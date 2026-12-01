@@ -33,11 +33,6 @@ type GroupSummary = Pick<
   'id' | 'name' | 'cover_image_url' | 'timezone' | 'publish_day' | 'publish_time'
 >;
 
-const countContributors = (edition: EditionWithPosts): number =>
-  new Set(edition.posts.map((p) => p.author_id)).size;
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
 // For the overlay's non-interactive section snapshots.
 const noop = () => {};
 
@@ -269,15 +264,13 @@ const EditionFrontPage = () => {
               <ThemedText style={styles.mastheadDate}>{weekOf}</ThemedText>
               <View style={styles.datelineRule} />
             </View>
+            {/* Edition number and story count. "· N writers" is gone everywhere
+                (it always equals the story count: one story per person per
+                week), and a one-story edition drops the count too, which reads
+                as a score on a letter (UI_PASS §5, LOOP_SPEC §3a). */}
             <ThemedText style={styles.mastheadMeta}>
               Edition No. {edition.edition_number}
-              {edition.posts.length > 0
-                ? `  ·  ${plural(edition.posts.length, 'story', 'stories')}  ·  ${plural(
-                    countContributors(edition),
-                    'writer',
-                    'writers',
-                  )}`
-                : ''}
+              {edition.posts.length > 1 ? `  ·  ${edition.posts.length} stories` : ''}
             </ThemedText>
           </View>
 

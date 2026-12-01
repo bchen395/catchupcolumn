@@ -244,7 +244,7 @@ const GroupDetailScreen = () => {
       `Leave "${group.name}"?`,
       "You'll no longer be able to read or write for this Group. A moderator can invite you back.",
       [
-        { text: 'Stay', style: 'cancel' },
+        { text: 'Cancel', style: 'cancel' },
         {
           text: 'Leave',
           style: 'destructive',
@@ -444,21 +444,17 @@ const GroupDetailScreen = () => {
                 setEditPublishMinute(m);
               }}
             />
-            <View style={styles.editButtons}>
-              <FormButton
-                title="Save"
-                onPress={handleSaveEdit}
-                loading={saving}
-                style={styles.editButtonHalf}
-              />
-              <FormButton
-                title="Cancel"
-                variant="secondary"
-                onPress={() => setEditing(false)}
-                disabled={saving}
-                style={styles.editButtonHalf}
-              />
-            </View>
+            {/* A full-width Save changes, then a quiet Discard changes that
+                just closes, with no confirmation (UI_PASS §8). Stacked, so
+                neither label is squeezed at large text sizes. */}
+            <FormButton title="Save changes" onPress={handleSaveEdit} loading={saving} />
+            <FormButton
+              title="Discard changes"
+              variant="ghost"
+              onPress={() => setEditing(false)}
+              disabled={saving}
+              style={styles.discardButton}
+            />
             <FormButton
               title={pickingCover ? 'Opening…' : 'Change cover photo'}
               variant="ghost"
@@ -564,12 +560,14 @@ const GroupDetailScreen = () => {
       {/* Leave */}
       {!isModerator ? (
         <View style={[styles.section, styles.dangerZone]}>
+          {/* In error red (UI_PASS §8), the same outlined destructive voice
+              as "Delete this Group"; the pop-up's Leave is iOS's
+              destructive red too. */}
           <FormButton
             title="Leave this Group"
-            variant="ghost"
+            variant="destructive"
             onPress={handleLeave}
             loading={leaving}
-            style={styles.leaveButton}
           />
         </View>
       ) : null}
@@ -629,12 +627,9 @@ const styles = StyleSheet.create({
     paddingTop: Layout.input.paddingV,
     textAlignVertical: 'top',
   },
-  editButtons: {
-    flexDirection: 'row',
-    gap: Layout.padding.sm,
-  },
-  editButtonHalf: {
-    flex: 1,
+  // Centred under the full-width Save; a ghost button sits at flex-start.
+  discardButton: {
+    alignSelf: 'center',
   },
   section: {
     paddingHorizontal: Layout.padding.lg,
@@ -657,8 +652,5 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.hairline,
     borderBottomWidth: 0,
     marginTop: Layout.padding.lg,
-  },
-  leaveButton: {
-    borderColor: Colors.error,
   },
 });

@@ -63,6 +63,52 @@ export const fetchEditionsForUser = async (
   return (data ?? []) as unknown as EditionListItem[];
 };
 
+/**
+ * One Group's editions, newest first, in the Editions-list shape: the full
+ * list behind "All N editions →". Same cap as the cross-Group list.
+ */
+export const fetchEditionsForGroup = async (
+  groupId: string,
+  { limit = EDITIONS_PAGE_SIZE }: { limit?: number } = {},
+): Promise<EditionListItem[]> => {
+  const { data, error } = await supabase
+    .from('editions')
+    .select(
+      `id, group_id, edition_number, published_at, created_at,
+       group:groups!inner(id, name, cover_image_url, timezone),
+       posts(title, body, image_url, blocks, author:users(display_name))`,
+    )
+    .eq('group_id', groupId)
+    .order('published_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? []) as unknown as EditionListItem[];
+};
+
+/**
+ * How many editions each of these Groups has, for "All N editions →". Reads
+ * only `group_id`, so it stays light next to the list query.
+ */
+export const fetchEditionCounts = async (groupIds: string[]): Promise<Map<string, number>> => {
+  const counts = new Map<string, number>();
+  if (groupIds.length === 0) return counts;
+
+  const { data, error } = await supabase.from('editions').select('group_id').in('group_id', groupIds);
+
+  if (error) {
+    throw error;
+  }
+
+  for (const row of data ?? []) {
+    counts.set(row.group_id, (counts.get(row.group_id) ?? 0) + 1);
+  }
+  return counts;
+};
+
 // Hand-written shape for the editions+posts+author join. Drop in favor of
 // generated relationships once `supabase gen types` is wired up (#29).
 type EditionRowWithPosts = EditionRow & {

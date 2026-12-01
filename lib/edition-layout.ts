@@ -81,6 +81,24 @@ export const headlineFor = (post: LeadPostLike): string => {
   return `From ${firstName(post.author.display_name)}`;
 };
 
+// How many opening words stand in for a missing title on the cover.
+const OPENING_WORDS = 8;
+
+// The headline a story wears on the front page and in the Editions list
+// (UI_PASS §5): its title, or else its opening words — about eight, with "…"
+// when it goes on — in place of "From Ruth". Those surfaces show no preview
+// text, so the opening words never print twice. The reader and Home's hero,
+// which do show the text, keep `headlineFor`.
+export const coverHeadlineFor = (post: LeadPostLike): string => {
+  const title = post.title?.trim();
+  if (title) return title;
+  const words = post.body.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (words.length === 0) return headlineFor(post);
+  if (words.length <= OPENING_WORDS) return words.join(' ');
+  // Drop trailing punctuation before the ellipsis: "the lake,…" reads wrong.
+  return `${words.slice(0, OPENING_WORDS).join(' ').replace(/[\s.,;:!?—–-]+$/, '')}…`;
+};
+
 // A short deck/excerpt for the cover. Collapses whitespace, then trims to a
 // word boundary near `maxChars` and adds an ellipsis when it had to cut.
 export const deckFor = (post: LeadPostLike, maxChars = 140): string => {
@@ -90,6 +108,25 @@ export const deckFor = (post: LeadPostLike, maxChars = 140): string => {
   const lastSpace = slice.lastIndexOf(' ');
   const cut = lastSpace > maxChars * 0.6 ? slice.slice(0, lastSpace) : slice;
   return `${cut.trimEnd()}…`;
+};
+
+// An Editions-list row's folio line, in the NYT metadata dress (BRAND §6/§8):
+// `FEB 9 · 6 STORIES`. No writer count (UI_PASS §4): it always equals the
+// story count. The meta variant does the uppercasing.
+export const editionFolio = (item: {
+  published_at: string;
+  edition_number: number;
+  group: { timezone?: string | null };
+  posts?: unknown[] | null;
+}): string => {
+  const date = new Date(item.published_at).toLocaleDateString('en-US', {
+    timeZone: item.group.timezone || undefined,
+    month: 'short',
+    day: 'numeric',
+  });
+  const count = item.posts?.length ?? 0;
+  if (count === 0) return `${date} · Edition No. ${item.edition_number}`;
+  return `${date} · ${count} ${count === 1 ? 'story' : 'stories'}`;
 };
 
 // The "week of" dateline for an edition — "February 3–9, 2026", or

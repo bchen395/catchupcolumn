@@ -5,7 +5,7 @@ import { Layout } from '@/constants/layout';
 import { Strings } from '@/constants/strings';
 import { Typography } from '@/constants/typography';
 import { displayRatioFor, useImageOrientation } from '@/hooks/use-image-orientation';
-import { coverPhotoFor, deckFor, firstName, headlineFor, orderEdition } from '@/lib/edition-layout';
+import { coverPhotoFor, deckFor, headlineFor, orderEdition } from '@/lib/edition-layout';
 import type { EditionListItem } from '@/lib/editions';
 import { photoDisplayPath } from '@/lib/post-blocks';
 
@@ -75,7 +75,6 @@ export const HomeHero = ({ edition, isNew, onPress }: HomeHeroProps) => {
           imageUrl={photoPath}
           photoAspectRatio={orientation === 'landscape' ? displayRatioFor('landscape') : 1}
           onNaturalSize={onNaturalSize}
-          credit={`Photo by ${firstName(lead.author.display_name)}`}
         />
       ) : edition.group.cover_image_url ? (
         <AppImage source={{ uri: edition.group.cover_image_url }} style={styles.coverImage} />

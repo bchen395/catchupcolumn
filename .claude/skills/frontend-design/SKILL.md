@@ -48,7 +48,7 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `themed-view` | A `paperWarm` surface; `card` = paper + hairline edge, for boxed overlay content only. |
 | `app-image` | Any image — expo-image wrapper with fade-in, caching, quiet ink-wash placeholder. |
 | `icon` | Rendering an `IconDescriptor` from `constants/icons.ts`. |
-| `editorial-photo` | Any user photo (BRAND §5): flat, square, hairline edge, optional "Photo by Ruth" credit. Replaces the deleted polaroid. For a post photo pass `photoDisplayPath(photo)` — never `image_url`, the print master; a surface that shows a post as one picture takes `coverPhotoFor(post)`. |
+| `editorial-photo` | Any user photo (BRAND §5): flat, square, hairline edge, no credit line (#81). Replaces the deleted polaroid. For a post photo pass `photoDisplayPath(photo)` — never `image_url`, the print master; a surface that shows a post as one picture takes `coverPhotoFor(post)`. |
 | `illustrations/rolled-paper-glyph` | The colophon/masthead dingbat — the one sanctioned inked mark on editorial surfaces. |
 | `illustrations/paperboy-mark` | The brand mark: paperboy on his bike (vermilion cap). Exports wheel geometry + `WheelSpokes` so the loader can spin the wheels. |
 | `illustrations/paperboy-mailbox-scene` | Empty-editions doodle: the paperboy waiting at a flag-down mailbox. |
@@ -56,12 +56,12 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `illustrations/printing-press-scene` | The long-wait scene (vermilion lever knob). Exports `FlywheelSpokes`/`PressSheet` for the loader's animation. |
 | `illustrations/invite-ticket` | The §11 perforated ticket: drawn frame + dog stub, live-text code (Jost Bold, vermilion). Lives inside `invite-card`. Being replaced by a drawn press pass (BRAND §11, decided 2026-10-03); it stays until the artist's drawing lands. |
 | `illustrations/sleeping-dog-doodle` / `mug-doodle` | §11 hidden corner doodles (editions-list end, profile footer). ≤48px tall, never animated. |
-| `edition-lead` | The front-page lead story block (vermilion kicker — the cover's one accent, headline, byline, excerpt, read cue). |
-| `edition-secondary` | The cover's second story — mid-weight: optional photo, `title` headline, excerpt, read cue. |
-| `edition-brief-column` | One cell of the "IN BRIEF" grid (`rowTitle` headline, byline, 14px excerpt). |
+| `edition-lead` | The front-page lead story block (vermilion kicker — the cover's one accent, headline, byline, photo, read cue; no preview text). |
+| `edition-secondary` | The cover's second story — mid-weight: optional photo, `title` headline, byline, read cue. |
+| `edition-brief-column` | One cell of the "IN BRIEF" grid (optional thumb, `rowTitle` headline, byline). |
 | `edition-briefs-grid` | The "IN BRIEF" section: labeled rule header + two-column rows with hairline rules; odd last brief runs full-width. Reports tapped-cell frames for the enlarge overlay. |
 | `story-article` | One full post in the reader: headline, avatar byline, its pieces via `story-blocks`, then `story-foot-actions`. |
-| `story-blocks` | A post's text and photos in reading order (BRAND §5): text in the `read` voice with the lettrine on the first piece, photos flat in their orientation buckets, "Photo by" once under the first. Always fed `postBlocksOf(post)`. |
+| `story-blocks` | A post's text and photos in reading order (BRAND §5): text in the `read` voice with the lettrine on the first piece, photos flat in their orientation buckets. No photo credit (#81). Always fed `postBlocksOf(post)`. |
 | `story-reader` | Host-agnostic reader body + Next/Previous paging; rendered by both the `[postId]` route and the enlarge overlay. |
 | `story-foot-actions` | The foot of a story (BRAND §9 → Moderation affordances): a hairline rule over one line per action this reader has — `report-story-link` and `block-author-link` unless it's their story, `take-down-story-link` if they moderate the Group. Add a new story action as one more line here, gated the same way; don't give it its own rule or layout. Renders nothing when there's nothing to offer. |
 | `story-foot-link` | One quiet line in that foot: `ui` text in `inkSoft` (`destructive` → `error`), centered, 48px target, `busy` swaps the label for a spinner. Every story action draws through it. |
@@ -72,7 +72,8 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `report-story-sheet` | The report form on a `form-sheet`: optional note, "Send report" (sends in-app through `lib/report.ts`), thanks / failure states, "Email us instead" (the mailto fallback) on failure. |
 | `form-sheet` | A short form on a bottom sheet (BRAND §9): `paper`, top-rounded, hairline header rule, scrolling body, footer pinned above the keyboard (`use-keyboard-inset`), footer labels capped at `SHEET_ACTION_TEXT_CAP` (1.6×). Fades in; no grab handle (it doesn't drag); `dismissible={false}` while work is in flight. |
 | `story-reader-overlay` | The enlarge transition: tapped cover section grows into the full-screen reader (Modal + reanimated); reverse-shrinks on close. |
-| `edition-row` | One row of the Editions list: headline, folio line, and the lead story's first photo as its display copy (which it signs itself — a storage path, never a URL). Memoised. |
+| `edition-row` | One row of the Editions list: headline, folio line (with `new-flag` when unread), and the lead story's first photo as its display copy (which it signs itself — a storage path, never a URL). Memoised. `EditionListRow` builds one from a list-query edition. |
+| `new-flag` | The outlined vermilion NEW pill on an unread edition (Editions rows; Home's hero draws the same). |
 | `custom-tab-bar` | The 5-slot bar with the raised ink-black "+". |
 | `compose-sheet-provider` / `compose-group-sheet` | The "write for…" group-picker sheet the "+" opens. |
 | `composer/*` | The composer (BRAND §9 → "The composer"): `composer-page` (the sheet — headline, rule, the flow of `composer-text-piece` fields and `composer-photo`s), `compose-action-bar` (pinned tools bar: icon-only photo button with its n/4 count, icon-only today's-date button, the soft-grey status; labels capped at 1.6×), `composer-done-button` (the header's "Done", the one finishing action), `composer-masthead` (Group name/switcher + dateline), `composer-status` (the status line's ranking). Editing rules live in `lib/composer-blocks.ts`; draft/autosave/uploads in `hooks/use-composer-draft.ts`; cursor and backspace behaviour in `hooks/use-block-editor.ts`. |
@@ -88,10 +89,11 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `ghost-label` | The ghost button's underlined label (BRAND §9): ink, Medium, a hairline rule set just below the letters; switches to a per-line text underline when the label wraps. Drawn by `form-button` `variant="ghost"` — reach for that, not this. Any tertiary text action, including a link out (`accessibilityRole="link"`), is a ghost `form-button`; don't hand-roll a `Pressable` + text. |
 | `lead-in-action` | A grey lead-in and its action on one line ("Already have an account? **Sign in**"): only the action is a button. Wraps at large text sizes. |
 | `auth-screen-shell` | Shared chrome for auth/onboarding screens. |
-| `terms-agreement` | Sign-up's Terms note and "Read the Terms of Service" link (BRAND §9), set between the email field and the Agree button. The button is the agreement, so sign-up's return key only closes the keyboard. |
+| `terms-agreement` | Sign-up's Terms note and its "Terms · Privacy Policy" links (BRAND §9), set between the email field and the Agree button. The button is the agreement, so sign-up's return key only closes the keyboard. |
+| `action-pair` | Two ghost actions on one line with a middle dot ("Terms · Privacy Policy", "Send a new code · Use a different email"). Each keeps its own 48pt box; wraps at large text. |
 | `code-field` | The 6-digit emailed-code input (digits only, OS autofill, wide tracking). Every screen that takes a code uses it — sign-in, sign-up, set-password. |
 | `password-setting` | Profile's one sign-in setting: "Set a password" / "Change your password" plus the note that it's optional. A password is never offered anywhere else — not in onboarding, never prompted. |
-| `group-card` | A Group row/card in lists. |
+| `group-card` | A Group's row on the Groups tab: name, description, up to five member faces then "+N", and the next-edition line. |
 | `member-row` | One person on the Group page: `Avatar`, name (+ " (you)"), §9 outlined chips (`tags`; `roleTag(role)` for the role), and quiet text actions at the right edge (`actions`; `destructive` for `error`). Add a new member state as another tag and a new moderation verb as another action — don't fork the row. |
 | `group-members` | The Group page's "Members · {n}" section: a `member-row` per person with their role chip, Remove for moderators (the screen confirms and runs it), and — only for the person who blocked them — a "Blocked" chip and "Unblock" (ink, confirmed with an Alert). The blocks come from `hooks/use-my-blocks`, which re-reads on focus. |
 | `removed-members` | The moderator-only "Removed · {n}" section on the Group page, one `member-row` per ban with "Let back in" (confirmed with an Alert). Renders nothing when there are no bans. |

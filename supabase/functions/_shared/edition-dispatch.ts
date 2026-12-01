@@ -389,6 +389,7 @@ export async function sendEditionEmail(
       group_name: payload.group_name,
       posts,
       recipient_display_name: recipient.display_name,
+      recipient_user_id: recipient.user_id,
       unsubscribe_url: unsubscribeUrl,
       edition_web_url: editionWebUrl,
       start_your_own_url: startYourOwnUrl,
@@ -505,18 +506,21 @@ export async function dispatchPendingEmails(
 // ---------------------------------------------------------------------------
 
 const EXPO_PUSH_ENDPOINT = 'https://exp.host/--/api/v2/push/send';
-const EXPO_PUSH_BATCH_SIZE = 100;
+export const EXPO_PUSH_BATCH_SIZE = 100;
 
-type ExpoPushMessage = {
+// Also used by loop-notices.ts (the reminder), whose data carries a
+// compose_group_id instead of an edition_id: the app routes on which key is
+// there (app/_layout.tsx).
+export type ExpoPushMessage = {
   to: string;
   title: string;
   body: string;
-  data: { edition_id: string; group_id: string };
+  data: Record<string, string>;
   sound?: 'default';
   channelId?: string;
 };
 
-async function sendExpoPushBatch(messages: ExpoPushMessage[]): Promise<{
+export async function sendExpoPushBatch(messages: ExpoPushMessage[]): Promise<{
   sent: number;
   failed: number;
   /**
@@ -588,7 +592,7 @@ async function sendExpoPushBatch(messages: ExpoPushMessage[]): Promise<{
 
 // Forget tokens Expo says are gone. Best-effort: a failure here is logged and
 // swallowed, since it must never turn a delivered push into a failed one.
-async function pruneDeadPushTokens(
+export async function pruneDeadPushTokens(
   client: SupabaseClient,
   tokens: string[],
 ): Promise<void> {
@@ -599,6 +603,71 @@ async function pruneDeadPushTokens(
     return;
   }
   console.log(`Pruned ${tokens.length} dead push token(s) (DeviceNotRegistered).`);
+}
+
+// The push's words. An edition is "Your Group is ready!"; a one-writer
+// edition is a letter and says whose (LOOP_SPEC §3a). Two people get the
+// edition line on a letter: the writer (a letter from yourself is odd), and
+// anyone who has blocked them, who would otherwise be shown the name of
+// someone they chose not to see — the edition push carries only the Group's
+// name for exactly that reason (CLAUDE.md → user_blocks).
+export const editionPushCopy = (
+  groupName: string,
+  letterWriter: { id: string; firstName: string } | null,
+  recipientId: string,
+  blockedWriter: boolean,
+): { title: string; body: string } => {
+  if (letterWriter && letterWriter.id !== recipientId && !blockedWriter) {
+    return {
+      title: `A letter from ${letterWriter.firstName}`,
+      body: `${letterWriter.firstName} wrote to ${groupName} this week.`,
+    };
+  }
+  return {
+    title: 'Your Group is ready!',
+    body: `This week's ${groupName} edition just came off the press.`,
+  };
+};
+
+// The edition's sole writer, or null when it has more than one (or none).
+async function letterWriterOf(
+  client: SupabaseClient,
+  editionId: string,
+): Promise<{ id: string; firstName: string } | null> {
+  const { data, error } = await client
+    .from('posts')
+    .select('author_id, author:users(display_name)')
+    .eq('edition_id', editionId);
+  if (error) {
+    // The edition line is always true; never fail a push over the letter's.
+    console.error(`Could not read ${editionId}'s writers for the push: ${error.message}`);
+    return null;
+  }
+  const rows = (data ?? []) as unknown as { author_id: string; author: { display_name: string } | null }[];
+  const ids = new Set(rows.map((r) => r.author_id));
+  if (ids.size !== 1) return null;
+  const name = (rows[0].author?.display_name ?? '').trim().split(/\s+/)[0];
+  return name ? { id: rows[0].author_id, firstName: name } : null;
+}
+
+// Who among these recipients has blocked the writer.
+async function blockersOf(
+  client: SupabaseClient,
+  writerId: string,
+  recipientIds: string[],
+): Promise<Set<string>> {
+  if (recipientIds.length === 0) return new Set();
+  const { data, error } = await client
+    .from('user_blocks')
+    .select('blocker_id')
+    .eq('blocked_id', writerId)
+    .in('blocker_id', recipientIds);
+  if (error) {
+    // Unknown, so treat everyone as a blocker: they all get the edition line.
+    console.error(`Could not read blocks for the letter push: ${error.message}`);
+    return new Set(recipientIds);
+  }
+  return new Set((data ?? []).map((r: { blocker_id: string }) => r.blocker_id));
 }
 
 export async function pushEdition(
@@ -618,10 +687,13 @@ export async function pushEdition(
     return { sent: 0, failed: 0, allSucceeded: true };
   }
 
+  const writer = await letterWriterOf(client, editionId);
+  const blockers = writer
+    ? await blockersOf(client, writer.id, [...new Set(targets.map((t) => t.user_id))])
+    : new Set<string>();
   const messages: ExpoPushMessage[] = targets.map((t) => ({
     to: t.token,
-    title: 'Your Group is ready!',
-    body: `This week's ${t.group_name} edition just came off the press.`,
+    ...editionPushCopy(t.group_name, writer, t.user_id, blockers.has(t.user_id)),
     data: { edition_id: t.edition_id, group_id: t.group_id },
     sound: 'default',
     channelId: 'default',

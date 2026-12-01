@@ -154,13 +154,18 @@ export type PostRow = {
   // read through postBlocksOf() rather than directly.
   blocks: PostBlock[] | null;
   edition_id: string | null;
+  // When the writer last pressed Done in the composer; null on a draft not
+  // filed, or edited since (LOOP_SPEC §2). The compiler ignores it — drafts
+  // publish too. The column defaults to now() so builds that never send it
+  // count as filed, which is why the composer always sends it explicitly.
+  filed_at: string | null;
   created_at: string;
   updated_at: string;
 };
 
 export type PostInsert = Omit<
   PostRow,
-  'id' | 'created_at' | 'updated_at' | 'edition_id' | 'image_url' | 'title' | 'blocks'
+  'id' | 'created_at' | 'updated_at' | 'edition_id' | 'image_url' | 'title' | 'blocks' | 'filed_at'
 > & {
   id?: string;
   created_at?: string;
@@ -169,6 +174,7 @@ export type PostInsert = Omit<
   image_url?: string | null;
   title?: string | null;
   blocks?: PostBlock[] | null;
+  filed_at?: string | null;
 };
 
 export type PostUpdate = Partial<Omit<PostRow, 'id' | 'group_id' | 'author_id'>>;

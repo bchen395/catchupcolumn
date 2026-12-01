@@ -58,6 +58,9 @@ export type EditionEmailPayload = {
   group_name: string;
   posts: EditionEmailPost[];
   recipient_display_name: string;
+  // Who this copy is for. Optional so an older caller still renders; it only
+  // changes a letter's greeting when the reader is the letter's writer.
+  recipient_user_id?: string;
   unsubscribe_url: string;
   // Web (https) link targets — see WEB_BASE_URL in edition-dispatch.ts.
   edition_web_url: string;
@@ -129,6 +132,15 @@ const namesPhrase = (names: string[]): string => {
   return `${names[0]}, ${names[1]}, and ${names.length - 2} others`;
 };
 
+// A one-writer edition reads as a letter, not a thin edition (LOOP_SPEC §3a,
+// POSITIONING §3): the kicker, greeting, subject and preheader say "letter",
+// and the masthead line keeps only the edition number. Counted per recipient,
+// after the worker leaves out writers they've blocked, so what they're told
+// matches what they get. One story per person per week, so one writer is
+// almost always one story.
+export const isLetter = (posts: EditionEmailPost[]): boolean =>
+  posts.length > 0 && new Set(posts.map((p) => p.author_id)).size === 1;
+
 const truncateOnWord = (s: string, max: number): string => {
   if (s.length <= max) return s;
   const cut = s.slice(0, max + 1);
@@ -141,33 +153,48 @@ const truncateOnWord = (s: string, max: number): string => {
 // ---------------------------------------------------------------------------
 
 // Content-led subject with a designed fallback chain:
-//   1. First titled post: “{title}” — and N more stories in {group}
-//   2. No titles:          Stories from Ruth and Sam — {group}
-//   3. Single untitled:    From Ruth — this week in {group}
+//   1. A letter, titled:   “{title}” — a letter from Ruth
+//   2. A letter, untitled: A letter from Ruth — {group}
+//   3. First titled post:  “{title}” — and N more stories in {group}
+//   4. No titles:          Stories from Ruth and Sam — {group}
 export const renderEditionEmailSubject = (
   payload: Pick<EditionEmailPayload, 'group_name' | 'posts'>,
 ): string => {
   const titled = payload.posts.find((p) => p.title?.trim());
+  if (isLetter(payload.posts)) {
+    const writer = firstName(payload.posts[0].author_name);
+    if (titled?.title) return `“${truncateOnWord(titled.title.trim(), 45)}” — a letter from ${writer}`;
+    return `A letter from ${writer} — ${payload.group_name}`;
+  }
   if (titled?.title) {
     const hook = truncateOnWord(titled.title.trim(), 45);
     const others = payload.posts.length - 1;
-    if (others === 0) return `“${hook}” — this week in ${payload.group_name}`;
     const stories = others === 1 ? '1 more story' : `${others} more stories`;
     return `“${hook}” — and ${stories} in ${payload.group_name}`;
   }
 
   const names = contributorFirstNames(payload.posts);
-  if (payload.posts.length === 1 && names.length === 1) {
-    return `From ${names[0]} — this week in ${payload.group_name}`;
-  }
   return `Stories from ${namesPhrase(names)} — ${payload.group_name}`;
 };
 
 // Hidden inbox-preview line: "Edition No. 12 · Sunday, July 5, 2026 · stories
-// from Ruth, Sam, and 2 others".
+// from Ruth, Sam, and 2 others" (a letter: "· a letter from Ruth").
 const renderPreheader = (payload: EditionEmailPayload): string => {
   const names = namesPhrase(contributorFirstNames(payload.posts));
-  return `Edition No. ${payload.edition_number} · ${formatPublishedDate(payload.published_at)} · stories from ${names}`;
+  const from = isLetter(payload.posts) ? `a letter from ${names}` : `stories from ${names}`;
+  return `Edition No. ${payload.edition_number} · ${formatPublishedDate(payload.published_at)} · ${from}`;
+};
+
+// The line under the masthead. A letter names its writer (or, in the writer's
+// own copy, says it's theirs); an edition speaks for the Group.
+const greetingOf = (payload: EditionEmailPayload): string => {
+  const hello = `Hello ${payload.recipient_display_name}`;
+  if (!isLetter(payload.posts)) return `${hello} — here's what your group wrote this week.`;
+  const writer = payload.posts[0];
+  if (payload.recipient_user_id && payload.recipient_user_id === writer.author_id) {
+    return `${hello} — your letter to ${payload.group_name} went out this week.`;
+  }
+  return `${hello} — ${firstName(writer.author_name)} wrote to ${payload.group_name} this week.`;
 };
 
 // ---------------------------------------------------------------------------
@@ -184,21 +211,28 @@ const flankedRow = (inner: string, ruleWidth = 56): string => `
     </tr>
   </table>`;
 
+// The folio line is "EDITION NO. 12 · 6 STORIES", matching the app's front
+// page (UI_PASS §5): no writer count, which always equalled the story count.
+// A letter keeps only "EDITION NO. 12" — "1 story" reads as a score
+// (LOOP_SPEC §3a).
 const renderMasthead = (payload: EditionEmailPayload): string => {
+  const letter = isLetter(payload.posts);
   const storyCount = payload.posts.length;
-  const writerCount = contributorFirstNames(payload.posts).length;
-  const stories = storyCount === 1 ? '1 story' : `${storyCount} stories`;
-  const writers = writerCount === 1 ? '1 writer' : `${writerCount} writers`;
+  const folio = letter
+    ? `Edition No. ${payload.edition_number}`
+    : `Edition No. ${payload.edition_number} &nbsp;·&nbsp; ${storyCount === 1 ? '1 story' : `${storyCount} stories`}`;
+  const kicker = letter ? `A letter from ${escape(firstName(payload.posts[0].author_name))}` : 'New Edition';
   const dateline = `<span style="font-family: ${SERIF}; font-size: 14px; font-style: italic; color: ${INK_SOFT}; white-space: nowrap;">${escape(formatPublishedDate(payload.published_at))}</span>`;
 
   // The email's "new moment" — the app's DELIVERED stamp equivalent. A single
-  // vermilion small-caps kicker (BRAND §8); the masthead's one accent.
+  // vermilion small-caps kicker (BRAND §8); the masthead's one accent. A
+  // letter's kicker names its writer.
   return `
     <td align="center" style="padding: 40px 36px 0 36px;">
-      <p style="margin: 0 0 12px 0; font-family: ${SANS}; font-size: 12px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase; color: ${VERMILION};">New Edition</p>
+      <p style="margin: 0 0 12px 0; font-family: ${SANS}; font-size: 12px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase; color: ${VERMILION};">${kicker}</p>
       <h1 style="margin: 0 0 12px 0; font-family: ${SERIF}; font-size: 36px; line-height: 1.14; font-weight: 700; letter-spacing: -0.5px; color: ${INK};">${escape(payload.group_name)}</h1>
       ${flankedRow(dateline)}
-      <p style="margin: 12px 0 0 0; font-family: ${SANS}; font-size: 12px; font-weight: 600; letter-spacing: 1.8px; text-transform: uppercase; color: ${INK_SOFT};">Edition No. ${payload.edition_number} &nbsp;·&nbsp; ${stories} &nbsp;·&nbsp; ${writers}</p>
+      <p style="margin: 12px 0 0 0; font-family: ${SANS}; font-size: 12px; font-weight: 600; letter-spacing: 1.8px; text-transform: uppercase; color: ${INK_SOFT};">${folio}</p>
       <div style="margin: 18px 0 0 0; border-top: 3px solid ${RULE}; font-size: 0; line-height: 0;">&nbsp;</div>
     </td>`;
 };
@@ -218,20 +252,16 @@ const emailPiecesOf = (post: EditionEmailPost): EmailPiece[] =>
   });
 
 // Flat editorial photo (BRAND §5): square corners, no rotation, no frame, no
-// shadow — just a hairline edge (newsprint photos have edges). The Jost credit
-// ("Photo by Ruth", left-aligned below) runs once per post, under its first
-// photo: one person took them all, and four identical credits read as noise.
-// The taped polaroid is retired.
-const renderPhoto = (src: string, alt: string, credit: string | null): string => `
+// shadow — just a hairline edge (newsprint photos have edges). No credit line:
+// the byline names the writer and every photo is theirs (#81). The alt text
+// still says whose it is. The taped polaroid is retired.
+const renderPhoto = (src: string, alt: string): string => `
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 4px 0 18px 0;">
     <tr>
       <td style="font-size: 0; line-height: 0;">
         <img src="${escape(src)}" alt="${escape(alt)}" width="100%" style="display: block; width: 100%; height: auto; border: 1px solid ${HAIRLINE};">
       </td>
-    </tr>${credit ? `
-    <tr>
-      <td style="padding: 8px 0 0 0; font-family: ${SANS}; font-size: 12px; letter-spacing: 0.4px; color: ${INK_SOFT};">${escape(credit)}</td>
-    </tr>` : ''}
+    </tr>
   </table>`;
 
 // One text piece: paragraphs split on blank lines, single newlines kept.
@@ -277,8 +307,7 @@ const renderPost = (post: EditionEmailPost, isLast: boolean): string => {
       const alt = photoCount === 1
         ? `Photo by ${post.author_name}`
         : `Photo ${photoIndex} of ${photoCount} by ${post.author_name}`;
-      const credit = photoIndex === 1 ? `Photo by ${firstName(post.author_name)}` : null;
-      return renderPhoto(piece.src, alt, credit);
+      return renderPhoto(piece.src, alt);
     })
     .join('');
 
@@ -353,7 +382,7 @@ export const renderEditionEmailHtml = (payload: EditionEmailPayload): string => 
             </tr>
             <tr>
               <td style="padding: 22px 36px 0 36px;">
-                <p style="margin: 0; font-family: ${SERIF}; font-size: 16px; line-height: 24px; font-style: italic; color: ${INK_SOFT};">Hello ${escape(payload.recipient_display_name)} — here&#39;s what your group wrote this week.</p>
+                <p style="margin: 0; font-family: ${SERIF}; font-size: 16px; line-height: 24px; font-style: italic; color: ${INK_SOFT};">${escape(greetingOf(payload))}</p>
               </td>
             </tr>
             ${postsHtml}
@@ -400,7 +429,7 @@ export const renderEditionEmailText = (payload: EditionEmailPayload): string => 
     payload.group_name.toUpperCase(),
     `Edition No. ${payload.edition_number} · ${formatPublishedDate(payload.published_at)}`,
     rule,
-    `Hello ${payload.recipient_display_name} — here's what your group wrote this week.`,
+    greetingOf(payload),
     '',
     sections.join(`\n\n${rule}\n\n`),
     '',

@@ -29,32 +29,6 @@ build 10's runtime only; rides the next OTA, removed before the final build).
 
 ---
 
-## 2. Sign-up, sign-in and the code screen
-
-Copy as decided (owner: "use these as written"):
-
-**Create your account**
-> We'll email you a 6-digit code — no password needed.
-> *[Email address]*
-> By tapping Agree, you accept our Terms and Privacy Policy.
-> *Terms* · *Privacy Policy* — two separate ≥48 pt link buttons
-> **[Agree and email me a code]** — unchanged word for word (the Review Notes quote it)
-> Already have an account? *Sign in*
-
-The long zero-tolerance explanation goes; Terms §4–5 carry it and the Review
-Notes point there. **Privacy Policy is a new link.** The invite banner ("You're
-joining …") still sits above everything when arriving from an invite.
-
-**Check your email**
-> We sent a 6-digit code to **name@example.com**. It expires in 10 minutes. Not there? Check spam.
-> **[Create my account]**
-> *Send a new code* · *Use a different email*
-
-Only "Not there? Check spam." is new; the address is bold.
-
-**Welcome back**: the same subtitle as sign-up, "We'll email you a 6-digit code
-— no password needed." Plus #80.
-
 ## 3. Home
 
 - **Remove the rotating motto line** (all five). The masthead is the date, then
@@ -71,50 +45,16 @@ Only "Not there? Check spam." is new; the address is bold.
 - **The paperboy stays static** (owner: "for now"). Riding in is a post-launch
   maybe.
 
-## 4. Editions tab
 
-- Each Group shows its **latest 3 editions, then "All N editions →"**, which
-  opens that Group's full list. No collapsing.
-- Rows get the same **NEW** marker as Home until read.
-- Drop "writers" from the row's line ("6 STORIES").
-- **One hidden dog stays**, at the very end. A dog per Group is post-launch.
+## 8. A Group (the Group's page) — what's left
 
-## 5. An edition (front page)
-
-- **Drop "· N writers"** from the masthead line everywhere. It always equals
-  the story count (one story per person per week). LOOP_SPEC §3a drops the whole
-  line for one-story editions; do both in one change.
-- **Front-page cards: headline, photo and byline only.** No preview text, no
-  greeked bars.
-- **An untitled story uses its opening words as the headline** (about 8 words,
-  with "…") in place of "From Henry".
-- **No subtitle field.**
-
-## 7. Groups tab
-
-Each Group row gains:
-- **The members' faces:** up to 5 small overlapping avatars, then "+3", in
-  place of "6 MEMBERS".
-- **When the next edition comes out:** "Next edition Sunday, 9 am".
-
-Never anything like "3 of 6 have written".
-
-## 8. A Group (the Group's page)
-
-- Leave pop-up: **Cancel / Leave** (not Stay).
-- **"Leave this Group" in error red** (`#B3261E` via its token, not vermilion),
-  as red text; a red outline only if the ghost style can show one cleanly. The
-  pop-up's Leave is red too (iOS's destructive style).
-- Under "Invite your people": only **"Anyone with this code can join."**
-- **Edit settings:** a full-width **Save changes**, with **Discard changes** as
-  a quiet text button under it. Discard just closes, with no confirmation.
+The rest of §8 shipped (Lane C). Still open:
 - The invite ticket is replaced by the **press pass** in the redrawn set.
 - Share an invitation and the QR code: a test, in phone check batch 3.
 
 ## 10. Profile
 
 - **"From the desk of" stays.**
-- Fix: the initial isn't centered in the avatar circle.
 - The mug: wait for the redraw, then decide (remove if it still feels off).
 
 ## 11. Screens not yet walked

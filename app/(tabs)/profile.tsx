@@ -448,6 +448,11 @@ const ProfileScreen = () => {
 
 export default ProfileScreen;
 
+// Lora Bold's own line box: ascent 1006 + descent 274 per 1000 em. Set to it,
+// the capital's centre lands (1006 − 274 − 700 cap) / 2 ≈ 0.016 em below the
+// box's centre — under half a point at 28pt.
+const LORA_LINE_EM = 1.28;
+
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
@@ -499,11 +504,15 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: Colors.paperWarm,
   },
+  // The line box is Lora's own (LORA_LINE_EM). Set equal to the font size it
+  // pushed the capital ~4pt above the circle's centre (UI_PASS §10, measured
+  // on the simulator); left unset, ThemedText's body line height clips it.
   initials: {
     fontFamily: Typography.families.serifBold,
     fontSize: Typography.sizes.xxl,
-    lineHeight: Typography.sizes.xxl,
+    lineHeight: Math.ceil(Typography.sizes.xxl * LORA_LINE_EM),
     color: Colors.ink,
+    textAlign: 'center',
   },
   kicker: {
     color: Colors.vermilion,

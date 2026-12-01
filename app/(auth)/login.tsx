@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AuthScreenShell } from '@/components/auth-screen-shell';
-import { EmailCodeStep } from '@/components/email-code-step';
+import { CodeSentNote, EmailCodeStep } from '@/components/email-code-step';
 import { FormButton } from '@/components/form-button';
 import { FormField } from '@/components/form-field';
 import { LeadInAction } from '@/components/lead-in-action';
@@ -41,8 +41,6 @@ const LoginScreen = () => {
 
   const flow = useEmailCode({ allowNewUser: false, onVerified: goAfterSignIn });
 
-  const codeSent = `We sent a ${flow.codeLength}-digit code to ${flow.email}. It expires in ${flow.codeExpiryMinutes} minutes.`;
-
   const banner = invite ? (
     <PendingInviteBanner message={Strings.invite.joiningBannerLogin(invite.groupName)} />
   ) : null;
@@ -58,6 +56,7 @@ const LoginScreen = () => {
   if (mode === 'password') {
     return (
       <PasswordSignIn
+        initialEmail={flow.email}
         banner={banner}
         footer={footer}
         onUseCode={(email) => {
@@ -79,7 +78,12 @@ const LoginScreen = () => {
     return (
       <AuthScreenShell
         title="Check your email"
-        subtitle={recovering ? `${codeSent} Once you’re in, you can choose a new password.` : codeSent}
+        subtitle={
+          <CodeSentNote
+            flow={flow}
+            after={recovering ? 'Once you’re in, you can choose a new password.' : undefined}
+          />
+        }
         banner={banner}
       >
         <EmailCodeStep flow={flow} submitLabel="Sign in" />
@@ -93,7 +97,7 @@ const LoginScreen = () => {
       subtitle={
         recovering
           ? 'We’ll email you a code to sign in. Then you can choose a new password.'
-          : 'We’ll email you a code — no password to remember.'
+          : Strings.auth.emailCodeDeck(flow.codeLength)
       }
       banner={banner}
       footer={footer}
