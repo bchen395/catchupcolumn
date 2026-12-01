@@ -52,8 +52,10 @@ export const Icons = {
   errorGeneric: mci('alert-circle-outline'),
   errorNetwork: mci('wifi-off'),
 
-  // Composer — the pinned bar's labeled photo button (never icon-only)
+  // Composer — the tools bar's photo and today's-date buttons (icon-only,
+  // each with a spoken label; UI_PASS 2026-11-08 reversed "never icon-only")
   photo: mci('image-outline'),
+  calendar: mci('calendar-today'),
 
   // Invitations (join flow + the group screen's invite card)
   invite: mci('email-open-outline'),

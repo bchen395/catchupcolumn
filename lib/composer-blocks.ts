@@ -191,6 +191,21 @@ export const setPieceText = (
   text: string,
 ): ComposerBlock[] => blocks.map((b) => (b.kind === 'text' && b.key === key ? { ...b, text } : b));
 
+// A line set into a piece on its own (the calendar button's date): a line
+// break first if the cursor is mid-line, the line, then a break, with the
+// cursor at the start of the line below it.
+export const insertOwnLine = (
+  text: string,
+  position: number,
+  line: string,
+): { text: string; position: number } => {
+  const at = Math.min(Math.max(position, 0), text.length);
+  const before = text.slice(0, at);
+  const lead = before === '' || before.endsWith('\n') ? '' : '\n';
+  const inserted = `${lead}${line}\n`;
+  return { text: before + inserted + text.slice(at), position: at + inserted.length };
+};
+
 export const updatePhoto = (
   blocks: ComposerBlock[],
   key: string,

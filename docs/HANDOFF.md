@@ -318,7 +318,8 @@ Then three lanes, *parallel*:
   (below); if a `/join` link still opens Safari a day after the site deploys,
   delete and reinstall build 10 from TestFlight and try again.
 - **Lane B — composer, then the loop's server half, in this order:**
-  UI_PASS §6 (Done, the stamp, the toolbar, the date button) → LOOP_SPEC §2
+  UI_PASS §6 (Done, the stamp, the toolbar, the date button; **PR open
+  2026-11-30**, JS only, rides the OTA) → LOOP_SPEC §2
   (`group_slot_notices`, `filed_at`, the reminder, **server**) → LOOP_SPEC §3
   (the one-story letter, the empty-week note to moderators, **server**) →
   #81 (the email photo credit, **server**). All touch `compile-editions` or

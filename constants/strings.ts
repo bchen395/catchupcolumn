@@ -264,19 +264,24 @@ export const Strings = {
   },
 
   // The composer (BRAND §9): one page — an optional headline, then your
-  // writing with photos set into it — and a pinned bar with "Add a photo",
-  // a quiet save line, and the one finishing action. You "file" a story,
-  // you don't "save a form"; autosave is the silent safety net.
+  // writing with photos set into it — a small "Done" at the top right, and a
+  // tools-only bar (photo, today's date) with the quiet save status. You
+  // "file" a story, you don't "save a form": autosave is the safety net, and
+  // the first Done of the week presses the FILED stamp.
   compose: {
-    fileCta: 'File my story',
-    updateCta: 'Update my story',
+    done: 'Done',
+    a11yDoneHint: 'Saves your story and closes the keyboard.',
     headlinePlaceholder: 'Add a headline',
     bodyPlaceholder: 'What’s been happening this week?',
     // A story is writing first — the first save needs some words.
     needsWords: 'Write a few words before filing your story.',
     addPhoto: 'Add a photo',
-    // Under the disabled "Add a photo" once a story has all its photos.
-    photoLimit: (max: number) => `Up to ${max} photos per story`,
+    // Beside the photo icon once there's a photo: "1/4". Spoken as "1 of 4 used".
+    photoCount: (n: number, max: number) => `${n}/${max}`,
+    a11yPhotosUsed: (n: number, max: number) => `${n} of ${max} used`,
+    // What a tap on the dimmed photo button says at the limit.
+    photoLimit: (max: number) => `Up to ${max} photos in a story`,
+    insertDate: 'Insert today’s date',
     removePhoto: 'Remove photo',
     retryPhoto: 'Try again',
     photoFailed: 'This photo didn’t upload.',
