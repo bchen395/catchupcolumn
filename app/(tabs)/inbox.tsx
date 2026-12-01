@@ -4,9 +4,10 @@ import { RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 
 import { AppImage } from '@/components/app-image';
 import { useComposeSheet } from '@/components/compose-sheet-provider';
-import { EditionRow } from '@/components/edition-row';
+import { EditionListRow } from '@/components/edition-row';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
+import { FormButton } from '@/components/form-button';
 import { PaperboyMailboxScene } from '@/components/illustrations/paperboy-mailbox-scene';
 import { SleepingDogDoodle } from '@/components/illustrations/sleeping-dog-doodle';
 import { EditionsListSkeleton } from '@/components/skeletons/editions-list-skeleton';
@@ -17,53 +18,47 @@ import { Icons } from '@/constants/icons';
 import { Layout } from '@/constants/layout';
 import { Strings } from '@/constants/strings';
 import { useAuth } from '@/hooks/use-auth';
-import { coverPhotoFor, formatWeekOf, headlineFor, orderEdition } from '@/lib/edition-layout';
-import { fetchEditionsForUser, type EditionListItem } from '@/lib/editions';
-import { photoDisplayPath } from '@/lib/post-blocks';
+import { newEditionIds } from '@/lib/edition-seen';
+import { fetchEditionCounts, fetchEditionsForUser, type EditionListItem } from '@/lib/editions';
 
 type Section = {
   groupId: string;
   groupName: string;
   coverUrl: string | null;
+  // The latest few only; the rest are behind "All N editions →".
   data: EditionListItem[];
+  total: number;
 };
 
-// The row's folio line, in the NYT metadata dress (BRAND §6/§8):
-// `FEB 9 · 6 STORIES · 4 WRITERS`. The meta variant does the uppercasing.
-const folioFor = (item: EditionListItem): string => {
-  const date = new Date(item.published_at).toLocaleDateString('en-US', {
-    timeZone: item.group.timezone || undefined,
-    month: 'short',
-    day: 'numeric',
-  });
-  const posts = item.posts ?? [];
-  if (posts.length === 0) {
-    return `${date} · Edition No. ${item.edition_number}`;
-  }
-  const writers = new Set(posts.map((p) => p.author?.display_name)).size;
-  const stories = `${posts.length} ${posts.length === 1 ? 'story' : 'stories'}`;
-  const bylines = `${writers} ${writers === 1 ? 'writer' : 'writers'}`;
-  return `${date} · ${stories} · ${bylines}`;
-};
+// Each Group shows its latest three editions, then a link to all of them
+// (UI_PASS §4). No collapsing.
+const PER_GROUP = 3;
 
-const buildSections = (editions: EditionListItem[]): Section[] => {
+const buildSections = (editions: EditionListItem[], counts: Map<string, number>): Section[] => {
   const map = new Map<string, Section>();
   for (const e of editions) {
     const existing = map.get(e.group_id);
     if (existing) {
-      existing.data.push(e);
+      if (existing.data.length < PER_GROUP) existing.data.push(e);
     } else {
       map.set(e.group_id, {
         groupId: e.group_id,
         groupName: e.group.name,
         coverUrl: e.group.cover_image_url,
         data: [e],
+        total: 0,
       });
     }
   }
   // Editions already sorted newest-first by query; sections ordered by their
   // newest edition. Compared as instants rather than strings — see the same
   // note on `fetchEditionWithPosts`.
+  for (const section of map.values()) {
+    // The count query can trail the list by a publish; never claim fewer
+    // editions than the list itself holds.
+    const loaded = editions.filter((e) => e.group_id === section.groupId).length;
+    section.total = Math.max(counts.get(section.groupId) ?? 0, loaded);
+  }
   return Array.from(map.values()).sort(
     (a, b) =>
       new Date(b.data[0].published_at).getTime() - new Date(a.data[0].published_at).getTime(),
@@ -75,6 +70,9 @@ const InboxScreen = () => {
   const { user } = useAuth();
   const { openComposeSheet } = useComposeSheet();
   const [editions, setEditions] = useState<EditionListItem[]>([]);
+  const [counts, setCounts] = useState<Map<string, number>>(new Map());
+  // Unread on this device and recent: the rows that wear NEW, as on Home.
+  const [newIds, setNewIds] = useState<Set<string>>(new Set());
   // Monotonic per account: the skeleton shows until the first load settles and
   // never again, so returning to the tab revalidates silently behind the list
   // instead of blanking it.
@@ -86,7 +84,15 @@ const InboxScreen = () => {
     if (!user) return;
     try {
       const data = await fetchEditionsForUser(user.id);
+      const groupIds = Array.from(new Set(data.map((e) => e.group_id)));
+      const [nextCounts, nextNew] = await Promise.all([
+        // A failed count only hides the numbers' accuracy, not the list.
+        fetchEditionCounts(groupIds).catch(() => new Map<string, number>()),
+        newEditionIds(data),
+      ]);
       setEditions(data);
+      setCounts(nextCounts);
+      setNewIds(nextNew);
       setScreenError('');
     } catch (_err) {
       setScreenError(Strings.error.inboxLoad);
@@ -117,24 +123,33 @@ const InboxScreen = () => {
     setRefreshing(false);
   };
 
-  const sections = useMemo(() => buildSections(editions), [editions]);
+  const sections = useMemo(() => buildSections(editions, counts), [editions, counts]);
 
   const renderItem = useCallback(
-    ({ item }: { item: EditionListItem }) => {
-      // Lead with the edition's lead-story headline when there is one — it
-      // sells the issue far better than a bare date. Fall back to the date.
-      // The thumbnail is the lead's first photo, as its display copy.
-      const lead = orderEdition(item.posts ?? []).lead;
-      const photo = lead ? coverPhotoFor(lead) : null;
-      return (
-        <EditionRow
-          headline={lead ? headlineFor(lead) : formatWeekOf(item.published_at, item.group.timezone)}
-          folio={folioFor(item)}
-          leadPhotoPath={photo ? photoDisplayPath(photo) : null}
-          onPress={() => router.push(`/edition/${item.id}`)}
-        />
-      );
-    },
+    ({ item }: { item: EditionListItem }) => (
+      <EditionListRow
+        item={item}
+        isNew={newIds.has(item.id)}
+        onPress={() => router.push(`/edition/${item.id}`)}
+      />
+    ),
+    [router, newIds],
+  );
+
+  // After a Group's latest three: the way to the rest, only when there is one.
+  const renderSectionFooter = useCallback(
+    ({ section }: { section: Section }) =>
+      section.total > section.data.length ? (
+        <View style={styles.sectionFooter}>
+          <View style={styles.rowRule} />
+          <FormButton
+            title={Strings.editionsList.allEditions(section.total)}
+            variant="ghost"
+            accessibilityHint={Strings.editionsList.allEditionsHint(section.groupName)}
+            onPress={() => router.push(`/group/editions/${section.groupId}`)}
+          />
+        </View>
+      ) : null,
     [router],
   );
 
@@ -190,6 +205,7 @@ const InboxScreen = () => {
       keyExtractor={(item) => item.id}
       renderItem={renderItem}
       renderSectionHeader={renderSectionHeader}
+      renderSectionFooter={renderSectionFooter}
       ItemSeparatorComponent={() => <View style={styles.rowRule} />}
       stickySectionHeadersEnabled={false}
       contentContainerStyle={styles.listContent}
@@ -256,6 +272,9 @@ const styles = StyleSheet.create({
   rowRule: {
     height: Layout.rule.hairline,
     backgroundColor: Colors.hairline,
+  },
+  sectionFooter: {
+    gap: Layout.padding.xs,
   },
   listFooter: {
     marginTop: Layout.padding.lg,

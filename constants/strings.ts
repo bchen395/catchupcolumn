@@ -255,6 +255,14 @@ export const Strings = {
       `${groupName} · ${weekOf}${storyCount > 1 ? ` · ${storyCount} stories` : ''}`,
   },
 
+  // The Editions tab shows each Group's latest few editions, then this link
+  // to the Group's full list (UI_PASS §4).
+  editionsList: {
+    allEditions: (count: number) => `All ${count} editions →`,
+    allEditionsHint: (groupName: string) => `Opens every ${groupName} edition`,
+    groupTitle: 'All editions',
+  },
+
   // The weekly-ritual voice. Home's dateline strip, the composer's
   // anticipation line, and the filed stamp all talk about the same upcoming
   // edition, so their copy lives together — keep the phrasing in one register
