@@ -197,7 +197,7 @@ Three lists that are often confused. The first is permanent; the second is waiti
   does not exist). The arithmetic is in [`docs/POSITIONING.md`](docs/POSITIONING.md)
   §5 so it doesn't get relitigated. The Volume offer in the edition email is a
   house ad for our own object, not an exception to this.
-- Writing prompts **from the app** and timed exercises. A question posed by one of the Group's own people is content, not a prompt — see "To be tested" below. Home's rotating `deckLines` are flavor copy in the paper's own voice, *not* prompts (see the comment in `constants/strings.ts`)
+- Writing prompts **from the app** and timed exercises. A question posed by one of the Group's own people is content, not a prompt — see "To be tested" below. Home's rotating motto and "Write for this week" lines were removed on 2026-11-08 because they had drifted into prompts; Home's only invitation now is the plain "Write yours" link in the this-week strip
 - AI "write for you" — the writing being yours is the entire point
 
 **To be tested (reopened 2026-11-13 — do not build until the test Groups say so).** Reasoning in [`docs/POSITIONING.md`](docs/POSITIONING.md) §0:
