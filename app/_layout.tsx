@@ -113,13 +113,17 @@ const RootLayout = () => {
     }
   }, [fontsLoaded, loading]);
 
-  // A tapped edition push opens that edition. The listener only hears taps
-  // while the app runs; the tap that launched it is read back with
-  // getLastNotificationResponse. Either way the tap waits in pendingTap
-  // until it can open (see the effect below the redirect gate).
-  const [pendingTap, setPendingTap] = useState<{ responseId: string; editionId: string } | null>(
-    null,
-  );
+  // A tapped edition push opens that edition; a tapped reminder (LOOP_SPEC
+  // §2, `compose_group_id`) opens the composer for that Group, which loads
+  // the person's draft. The listener only hears taps while the app runs; the
+  // tap that launched it is read back with getLastNotificationResponse.
+  // Either way the tap waits in pendingTap until it can open (see the effect
+  // below the redirect gate).
+  const [pendingTap, setPendingTap] = useState<
+    | { responseId: string; editionId: string; composeGroupId?: undefined }
+    | { responseId: string; composeGroupId: string; editionId?: undefined }
+    | null
+  >(null);
   const handledResponse = useRef<string | null>(null);
   const openedResponse = useRef<string | null>(null);
   useEffect(() => {
@@ -130,13 +134,16 @@ const RootLayout = () => {
       handledResponse.current = responseId;
       Notifications.clearLastNotificationResponse();
       const data = response.notification.request.content.data as
-        | { edition_id?: unknown }
+        | { edition_id?: unknown; compose_group_id?: unknown }
         | undefined;
       // The payload is pushed to us, not read from our own database, so only
-      // an edition id goes into the route — never a path someone else wrote.
+      // an id goes into the route — never a path someone else wrote.
       const editionId = data?.edition_id;
+      const composeGroupId = data?.compose_group_id;
       if (typeof editionId === 'string' && UUID_RE.test(editionId)) {
         setPendingTap({ responseId, editionId });
+      } else if (typeof composeGroupId === 'string' && UUID_RE.test(composeGroupId)) {
+        setPendingTap({ responseId, composeGroupId });
       }
     };
     take(Notifications.getLastNotificationResponse());
@@ -190,7 +197,7 @@ const RootLayout = () => {
     }
   }, [session, ready, requiresOnboarding, holdAuthRedirect, segments]);
 
-  // Opens a tapped edition once the gate above has let the person in. On a
+  // Opens a tapped edition (or the composer, for a reminder) once the gate above has let the person in. On a
   // cold start that means waiting until it has moved them off the auth
   // screens, so the edition lands on top of the tabs (back goes home)
   // instead of being replaced by them. Before the Stack exists, or signed
@@ -200,7 +207,11 @@ const RootLayout = () => {
     if (!ready || !session || consumingInvite) return;
     if (segments.length === 0 || segments[0] === '(auth)') return;
     openedResponse.current = pendingTap.responseId;
-    router.push(`/edition/${pendingTap.editionId}`);
+    if (pendingTap.editionId) {
+      router.push(`/edition/${pendingTap.editionId}`);
+    } else {
+      router.navigate({ pathname: '/(tabs)/post', params: { groupId: pendingTap.composeGroupId } });
+    }
   }, [pendingTap, ready, session, consumingInvite, segments, router]);
 
   // Fonts not ready → render nothing to avoid FOUC. Once fonts are loaded

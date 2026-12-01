@@ -94,7 +94,9 @@ const PostScreen = () => {
   const selectedGroup = groups.find((g) => g.id === selectedGroupId) ?? null;
   const nextPublish = selectedGroup ? nextPublishForGroup(selectedGroup) : null;
   const post = draft.existingPost;
-  const filedBefore = post !== null && (draft.openedWithPost || filedPostId === post.id);
+  // Filed already this week (when the page opened, or from this page): Done
+  // saves without the stamp.
+  const filedBefore = post !== null && (draft.openedFiled || filedPostId === post.id);
   const photoCount = photosIn(draft.blocks).length;
   const editable = !draft.filing && !draft.deleting;
   const showPage = selectedGroupId !== null && !draft.loading && !draft.loadFailed;

@@ -6,6 +6,8 @@
 //   2. Emails the resulting Edition (and any prior Editions whose send
 //      failed and still have retry budget) to all subscribed members.
 //   3. Sends Expo push notifications for any Edition still pending push.
+//   4. Sends the reminder before the deadline to Groups whose next slot is
+//      two days out (docs/LOOP_SPEC.md §2, _shared/loop-notices.ts).
 //
 // Invocation:
 //   • Automatic — Supabase Cron invokes this HTTP endpoint every 15 minutes.
@@ -24,6 +26,7 @@ import {
   dispatchPendingEmails,
   dispatchPendingPushes,
 } from '../_shared/edition-dispatch.ts';
+import { sendDueReminders, type ReminderResult } from '../_shared/loop-notices.ts';
 
 type CompileResult = {
   compiled: number;
@@ -132,9 +135,24 @@ Deno.serve(async (req: Request) => {
 
   try {
     const compileResult = await compileEditions(adminClient);
+    // Before the sweeps, which can run out the time budget. Its own failure
+    // is reported, never allowed to stop an edition going out.
+    let reminderResult: ReminderResult | { error: string };
+    try {
+      reminderResult = await sendDueReminders(adminClient);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error('Reminders failed:', message);
+      reminderResult = { error: message };
+    }
     const emailResult = await dispatchPendingEmails(adminClient, resendApiKey, functionsBaseUrl, deadline);
     const pushResult = await dispatchPendingPushes(adminClient, deadline);
-    return json(200, { compile: compileResult, email: emailResult, push: pushResult });
+    return json(200, {
+      compile: compileResult,
+      reminders: reminderResult,
+      email: emailResult,
+      push: pushResult,
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error('compile-editions failed:', message);

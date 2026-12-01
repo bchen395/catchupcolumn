@@ -505,18 +505,21 @@ export async function dispatchPendingEmails(
 // ---------------------------------------------------------------------------
 
 const EXPO_PUSH_ENDPOINT = 'https://exp.host/--/api/v2/push/send';
-const EXPO_PUSH_BATCH_SIZE = 100;
+export const EXPO_PUSH_BATCH_SIZE = 100;
 
-type ExpoPushMessage = {
+// Also used by loop-notices.ts (the reminder), whose data carries a
+// compose_group_id instead of an edition_id: the app routes on which key is
+// there (app/_layout.tsx).
+export type ExpoPushMessage = {
   to: string;
   title: string;
   body: string;
-  data: { edition_id: string; group_id: string };
+  data: Record<string, string>;
   sound?: 'default';
   channelId?: string;
 };
 
-async function sendExpoPushBatch(messages: ExpoPushMessage[]): Promise<{
+export async function sendExpoPushBatch(messages: ExpoPushMessage[]): Promise<{
   sent: number;
   failed: number;
   /**
@@ -588,7 +591,7 @@ async function sendExpoPushBatch(messages: ExpoPushMessage[]): Promise<{
 
 // Forget tokens Expo says are gone. Best-effort: a failure here is logged and
 // swallowed, since it must never turn a delivered push into a failed one.
-async function pruneDeadPushTokens(
+export async function pruneDeadPushTokens(
   client: SupabaseClient,
   tokens: string[],
 ): Promise<void> {

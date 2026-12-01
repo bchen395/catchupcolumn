@@ -43,9 +43,13 @@ export type WeeklyByline = {
 
 /**
  * Who has written for the upcoming editions of these Groups — authors of
- * uncompiled posts (edition_id IS NULL), deduped, in the order they first
- * filed. Feeds Home's "Ruth and Sam have written this week" line; it never
- * names who *hasn't* written.
+ * uncompiled posts (edition_id IS NULL) that are filed (filed_at set: they
+ * pressed Done, LOOP_SPEC §2), deduped, in the order they first wrote. So
+ * "Ruth has written this week" is never about half a sentence. A draft still
+ * runs at the deadline; it just isn't announced. Feeds Home's bylines and its
+ * "Write yours" link (hidden once the viewer is here); never names who
+ * *hasn't* written. Posts from builds without filed_at count as filed (the
+ * column's default).
  */
 export const fetchThisWeeksBylines = async (groupIds: string[]): Promise<WeeklyByline[]> => {
   if (groupIds.length === 0) return [];
@@ -55,6 +59,7 @@ export const fetchThisWeeksBylines = async (groupIds: string[]): Promise<WeeklyB
     .select('author_id, created_at, author:users(display_name, avatar_url)')
     .in('group_id', groupIds)
     .is('edition_id', null)
+    .not('filed_at', 'is', null)
     .order('created_at', { ascending: true });
 
   if (error) {
@@ -88,7 +93,10 @@ export const fetchThisWeeksBylines = async (groupIds: string[]): Promise<WeeklyB
 // ---------------------------------------------------------------------------
 
 export const createPost = async (
-  input: Pick<PostInsert, 'group_id' | 'author_id' | 'body' | 'image_url' | 'title' | 'blocks'>,
+  input: Pick<
+    PostInsert,
+    'group_id' | 'author_id' | 'body' | 'image_url' | 'title' | 'blocks' | 'filed_at'
+  >,
 ): Promise<PostRow> => {
   const { data, error } = await supabase
     .from('posts')
