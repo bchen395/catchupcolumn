@@ -13,9 +13,6 @@ import { ThemedText } from './themed-text';
 type Props = {
   // The post's pieces in reading order — from postBlocksOf(), never raw.
   blocks: PostBlock[];
-  // "Photo by Ruth". Set once per post, under its first photo: every photo in
-  // a post is its author's, so repeating the line under each would be noise.
-  credit: string;
 };
 
 // Spacing above one block — a plain margin, so it works on a photo or a line
@@ -43,9 +40,8 @@ const spaceAbove = (prev: PostBlock | undefined, block: PostBlock): number => {
 // bucket; a portrait comes in to a narrower centered measure so it doesn't
 // tower over the page. Each text piece is set in the 17/26 reading voice, and
 // the first one opens on the raised initial, wherever it falls.
-export const StoryBlocks = ({ blocks, credit }: Props) => {
+export const StoryBlocks = ({ blocks }: Props) => {
   const firstText = blocks.findIndex((b) => b.type === 'text');
-  const firstPhoto = blocks.findIndex((b) => b.type === 'photo');
 
   return (
     <View>
@@ -60,7 +56,6 @@ export const StoryBlocks = ({ blocks, credit }: Props) => {
           <StoryPhoto
             key={`photo-${i}-${block.path}`}
             photo={block}
-            credit={i === firstPhoto ? credit : undefined}
             style={space}
           />
         );
@@ -69,15 +64,7 @@ export const StoryBlocks = ({ blocks, credit }: Props) => {
   );
 };
 
-const StoryPhoto = ({
-  photo,
-  credit,
-  style,
-}: {
-  photo: PostPhotoBlock;
-  credit?: string;
-  style: Space;
-}) => {
+const StoryPhoto = ({ photo, style }: { photo: PostPhotoBlock; style: Space }) => {
   // The ~1280px display copy; the 2600px master is for print. A photo that
   // carries its size reserves its exact plate from the first frame.
   const path = photoDisplayPath(photo);
@@ -85,7 +72,6 @@ const StoryPhoto = ({
   return (
     <EditorialPhoto
       imageUrl={path}
-      credit={credit}
       photoAspectRatio={displayRatioFor(orientation ?? 'landscape')}
       onNaturalSize={onNaturalSize}
       style={[style, orientation === 'portrait' && styles.photoPortrait]}

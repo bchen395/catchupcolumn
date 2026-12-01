@@ -94,7 +94,7 @@ const LONG_BODY = Array.from({ length: 8 }, (_, i) =>
 // joined by a blank line, `image_url` the first photo's master. `layout` is
 // the reading order — 't' a text piece (taken from `texts` in turn), 'p' a
 // photo. Photos whose 1-based positions are in `unsigned` get no signed URL,
-// as if signing had failed, so the credit moves to the next photo.
+// as if signing had failed, so the email leaves them out.
 let photoSeed = 100;
 const multiPhotoPost = (
   layout: string,
