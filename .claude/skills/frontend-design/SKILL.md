@@ -17,7 +17,7 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
    - `typography.ts` — Lora + Jost (identical on all platforms) and the v2 `scale` (exposed as ThemedText variants); legacy `sizes`/`lineHeights` linger where no scale token fits yet.
    - `layout.ts` — spacing, radii (read the Shape Consistency Lock comment), rule weights (`Layout.rule`), row/button heights, input metrics, shadows.
    - `icons.ts` — semantic icon registry. Add glyphs there, reference by key.
-   - `strings.ts` — reusable, tone-sensitive user-facing copy (incl. `Strings.thisWeek`, the weekly-ritual voice, and `Strings.home`'s rotating daily lines picked with `dailyPick` — day-seeded, never random per render).
+   - `strings.ts` — reusable, tone-sensitive user-facing copy (incl. `Strings.thisWeek`, the weekly-ritual voice; Home's rotating daily lines were removed 2026-11-08, and `dailyPick` now only rotates the Group-name placeholder).
    - `loading.ts` — printing-press loader knobs (`LoadingConfig`) and skeleton knobs (`SkeletonConfig`).
    - `motion.ts` — animation durations + easing, and the house motion style comment (BRAND §11).
 3. **`lib/haptics.ts`** — the three haptic verbs (`tap`/`select`/`confirm`) and when each fires (BRAND §11).
@@ -101,7 +101,8 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `day-selector` | The 7-day publish-day picker (create-group and settings share it). |
 | `time-picker-modal` / `snap-column` | Scroll-wheel time picker (`snap-column` is its internal wheel). |
 | `home-hero` | Home's hero slot (BRAND §8 "Home is a front page"): the latest edition as a story-led miniature front (lead photo → cover → type-only fallbacks), plus the `FirstEditionHero` coming-soon variant for week one. |
-| `this-week-strip` | Home's rule-framed dateline: next publish moment, decorative face row of this week's writers, the rule-riding paperboy (Home's one doodle), and the bylines sentence (never who hasn't written). |
+| `this-week-strip` | Home's rule-framed dateline: next publish moment, decorative face row of this week's writers, the rule-riding paperboy (Home's one doodle), the bylines sentence (never who hasn't written), and a ghost "Write yours" until you've written. |
+| `also-new-editions` | Under Home's hero: one "Also new: {Group} →" line per other Group's recent unread edition. |
 | `invite-hero` | The invitation as a one-page special edition (vermilion kicker, `display` masthead, flat cover photo, member byline, cadence dateline). |
 | `avatar-stack` | Overlapping member faces for the invitation byline; decorative (hidden from screen readers). |
 | `pending-invite-banner` | The hairline-band "Joining {name}" strip on auth screens while an invite is pending. |

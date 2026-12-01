@@ -209,30 +209,19 @@ export const Strings = {
     evening: (name: string) => (name ? `Good evening, ${name}` : 'Good evening'),
   },
 
-  // Home's editorial voice — the rotating lines that keep the screen feeling
-  // freshly typeset each day. These are flavor copy in the paper's own voice,
-  // NOT writing prompts (prompts are a deliberate non-feature): the CTA never
-  // changes, only the warmth around it. Each set rotates by day via
-  // `dailyIndex` so the whole day reads one edition of the copy.
+  // Home's copy. The rotating motto and the "Write for this week" block were
+  // removed on 2026-11-08 (UI_PASS §3): the write lines had drifted into
+  // writing prompts, which the app never poses (CLAUDE.md → Non-features).
   home: {
+    // The hero's kicker: "Hot off the press" while it's unread, then
+    // "Latest edition" once you've opened it.
     kicker: 'Hot off the press',
-    // Under the greeting — the paper's masthead motto of the day.
-    deckLines: [
-      'Your weekly newsletter, made together.',
-      'Everyone has stories worth printing.',
-      'The little things make the best headlines.',
-      'Ordinary weeks make wonderful reading.',
-      'Someone out there loves your news.',
-    ],
-    // The write block's subline — a warm nudge, never urgency.
-    writeLines: [
-      'Add your note before this week’s edition goes out.',
-      'What made you smile this week?',
-      'Even two sentences will make someone’s day.',
-      'The small stuff counts — tell them about your week.',
-      'A photo and a line or two is plenty.',
-      'What’s something they don’t know yet?',
-    ],
+    kickerRead: 'Latest edition',
+    // One line per other Group with an unread edition, under the hero.
+    alsoNew: 'Also new:',
+    alsoNewAction: (groupName: string) => `${groupName} →`,
+    // The this-week strip's quiet link, shown only until you've written.
+    writeYours: 'Write yours',
     // The hero slot before a Group's first edition exists — a coming-soon
     // front page (the one sanctioned illustration hero: no member photos yet).
     firstEdition: {

@@ -58,7 +58,8 @@ export const HomeHero = ({ edition, isNew, onPress }: HomeHeroProps) => {
     >
       <View style={styles.rule} />
       <View style={styles.kickerRow}>
-        <ThemedText variant="kicker">{Strings.home.kicker}</ThemedText>
+        {/* Unread: hot off the press. Read: just the latest (UI_PASS §3). */}
+        <ThemedText variant="kicker">{isNew ? Strings.home.kicker : Strings.home.kickerRead}</ThemedText>
         {isNew ? (
           // The NEW pill — a sanctioned vermilion live-moment (BRAND §2),
           // outlined per §9's chip rule, never filled.
@@ -102,7 +103,7 @@ export const HomeHero = ({ edition, isNew, onPress }: HomeHeroProps) => {
 // The hero slot before any edition exists — a coming-soon front page for the
 // first week. This is the one sanctioned illustration hero: there are no
 // member photos yet, so the slot is still chrome (BRAND §4). Not pressable;
-// the write block below is the action.
+// the this-week strip's "Write yours" is the action.
 export const FirstEditionHero = () => (
   <View style={styles.block}>
     <View style={styles.rule} />

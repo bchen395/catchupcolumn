@@ -231,7 +231,7 @@ Three things worth keeping out of the git log:
 
 - **The Group-name placeholder rotates.** `Strings.groupCreate.nameExamples`
   alternates "The Sunday Dispatch" and "The Williams Family Weekly" by day via
-  `dailyPick`, the same helper Home's deck lines use. Neither audience reads as
+  `dailyPick` (Home's rotating deck lines, which used the same helper, were removed 2026-11-08). Neither audience reads as
   the afterthought, and nobody had to pick a winner.
 - **The store listing now leads with the line that was buried.** "No feeds to
   scroll. No strangers. No ads." is the first line of the full description

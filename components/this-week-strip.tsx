@@ -8,6 +8,7 @@ import type { WeeklyByline } from '@/lib/posts';
 import type { GroupWithMembers } from '@/types';
 
 import { Avatar } from './avatar';
+import { FormButton } from './form-button';
 import { PaperboyMark } from './illustrations/paperboy-mark';
 import { ThemedText } from './themed-text';
 
@@ -34,14 +35,19 @@ type ThisWeekStripProps = {
   groups: GroupWithMembers[];
   bylines: WeeklyByline[];
   currentUserId: string | null;
+  // Opens the "Write for…" sheet. The link shows only until you've written.
+  onWrite: () => void;
 };
 
 // Home's dateline: when the presses next roll, and who has written so far.
-// A newspaper device, not a widget — framed by rules, centered, no buttons
-// (the write card below is the call to action). It announces and gently
-// invites; it never names who hasn't written. The face row is decorative
+// A newspaper device, not a widget — framed by rules, centered. Its one action
+// is a quiet "Write yours", there only until you've written this week
+// (UI_PASS §3; it replaced the old write block, whose rotating lines had
+// drifted into prompts). "Written" follows the bylines, which count filed
+// stories (LOOP_SPEC §2). It announces and gently invites; it never names who
+// hasn't written. The face row is decorative
 // (avatar-stack's rule): the names sentence carries the meaning.
-export const ThisWeekStrip = ({ groups, bylines, currentUserId }: ThisWeekStripProps) => {
+export const ThisWeekStrip = ({ groups, bylines, currentUserId, onWrite }: ThisWeekStripProps) => {
   const soonest = soonestPublish(groups);
   if (!soonest) return null;
 
@@ -105,6 +111,9 @@ export const ThisWeekStrip = ({ groups, bylines, currentUserId }: ThisWeekStripP
       <ThemedText variant="deck" style={styles.bylines}>
         {sentence}
       </ThemedText>
+      {youWrote ? null : (
+        <FormButton title={Strings.home.writeYours} variant="ghost" onPress={onWrite} style={styles.write} />
+      )}
       <View style={styles.rule} />
     </View>
   );
@@ -150,5 +159,10 @@ const styles = StyleSheet.create({
   },
   bylines: {
     textAlign: 'center',
+  },
+  // The strip centres its children; the ghost button's own flex-start
+  // would pull it left.
+  write: {
+    alignSelf: 'center',
   },
 });

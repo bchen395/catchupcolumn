@@ -55,22 +55,6 @@ Only "Not there? Check spam." is new; the address is bold.
 **Welcome back**: the same subtitle as sign-up, "We'll email you a 6-digit code
 — no password needed." Plus #80.
 
-## 3. Home
-
-- **Remove the rotating motto line** (all five). The masthead is the date, then
-  the greeting.
-- **The kicker:** "Hot off the press" while the hero edition is unread, "Latest
-  edition" once read. NEW stays beside it.
-- **Remove the "Write for this week" block** and its rotating lines (they had
-  drifted into writing prompts, which CLAUDE.md rules out). In its place, a
-  quiet **"Write yours"** link in the this-week strip, shown **only until you've
-  written this week**. With LOOP_SPEC §2, "written" means filed (a Done).
-  Update CLAUDE.md's `deckLines` mention when this lands.
-- **Several new editions at once:** the hero shows the newest; under it, one
-  line per other unread edition, "Also new: {Group} →", gone once read.
-- **The paperboy stays static** (owner: "for now"). Riding in is a post-launch
-  maybe.
-
 ## 4. Editions tab
 
 - Each Group shows its **latest 3 editions, then "All N editions →"**, which
