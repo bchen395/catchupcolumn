@@ -14,6 +14,11 @@ export const Layout = {
     hairline: 1,
     heavy: 2,
   },
+  // The ghost (text) button's underline (BRAND §9, decided 2026-11-08): a
+  // hairline ink rule set this far under the line box, so it clears the
+  // descenders the way a typeset underline would — RN's own underline can't be
+  // moved off the baseline.
+  textActionUnderlineGap: 2,
   padding: {
     xs: 4,
     sm: 8,

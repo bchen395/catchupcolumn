@@ -13,6 +13,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { BackButton } from '@/components/back-button';
 import { FormButton } from '@/components/form-button';
+import { LeadInAction } from '@/components/lead-in-action';
 import { FormField } from '@/components/form-field';
 import { InviteHero } from '@/components/invite-hero';
 import { InviteSkeleton } from '@/components/skeletons/invite-skeleton';
@@ -235,11 +236,10 @@ const JoinGroupScreen = () => {
                           title={Strings.invite.createAccountCta}
                           onPress={handleCreateAccount}
                         />
-                        <FormButton
-                          title={Strings.invite.signInCta}
-                          variant="ghost"
+                        <LeadInAction
+                          leadIn={Strings.invite.signInLeadIn}
+                          action={Strings.invite.signInAction}
                           onPress={handleSignIn}
-                          style={styles.centeredGhost}
                         />
                       </>
                     ) : details?.is_member ? (
@@ -259,11 +259,10 @@ const JoinGroupScreen = () => {
                         loading={joining}
                       />
                     )}
-                    <FormButton
-                      title={Strings.invite.notRightGroup}
-                      variant="ghost"
+                    <LeadInAction
+                      leadIn={Strings.invite.notRightGroupLeadIn}
+                      action={Strings.invite.notRightGroupAction}
                       onPress={() => backToEntry()}
-                      style={styles.centeredGhost}
                     />
                   </View>
 
@@ -302,11 +301,10 @@ const JoinGroupScreen = () => {
                   {!user ? (
                     // A logged-out invitee (e.g. deep link with a bad code)
                     // must never be stranded without a way into their account.
-                    <FormButton
-                      title={Strings.invite.signInCta}
-                      variant="ghost"
+                    <LeadInAction
+                      leadIn={Strings.invite.signInLeadIn}
+                      action={Strings.invite.signInAction}
                       onPress={() => router.push('/(auth)/login')}
-                      style={styles.centeredGhost}
                     />
                   ) : null}
                 </Animated.View>
@@ -358,9 +356,6 @@ const styles = StyleSheet.create({
     marginTop: Layout.padding.md,
     gap: Layout.padding.sm,
     alignItems: 'stretch',
-  },
-  centeredGhost: {
-    alignSelf: 'center',
   },
   alreadyMember: {
     ...Typography.scale.deck,

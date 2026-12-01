@@ -29,18 +29,6 @@ build 10's runtime only; rides the next OTA, removed before the final build).
 
 ---
 
-## 1. Everywhere: text buttons that look tappable
-
-The 19 ghost buttons are bare ink text, so in "Already have an account? Sign
-in" nothing shows which part to tap.
-
-- **The lead-in** ("Already have an account?") goes soft grey, regular weight.
-- **The action** stays ink, medium weight, with a **thin underline offset a
-  little below the letters**. No colour needed, which is what accessibility
-  guidance asks for.
-- Done once in the shared button component, so all 19 change together. Build
-  this **first**: it touches every screen.
-
 ## 2. Sign-up, sign-in and the code screen
 
 Copy as decided (owner: "use these as written"):

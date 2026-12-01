@@ -6,10 +6,10 @@ import { AuthScreenShell } from '@/components/auth-screen-shell';
 import { EmailCodeStep } from '@/components/email-code-step';
 import { FormButton } from '@/components/form-button';
 import { FormField } from '@/components/form-field';
+import { LeadInAction } from '@/components/lead-in-action';
 import { PasswordSignIn } from '@/components/password-sign-in';
 import { PendingInviteBanner } from '@/components/pending-invite-banner';
 import { StatusBanner } from '@/components/status-banner';
-import { ThemedText } from '@/components/themed-text';
 import { Layout } from '@/constants/layout';
 import { Strings } from '@/constants/strings';
 import { useEmailCode } from '@/hooks/use-email-code';
@@ -48,10 +48,11 @@ const LoginScreen = () => {
   ) : null;
 
   const footer = (
-    <>
-      <ThemedText variant="caption">Need an account?</ThemedText>
-      <FormButton title="Create one" variant="ghost" onPress={() => router.push('/(auth)/signup')} />
-    </>
+    <LeadInAction
+      leadIn="Need an account?"
+      action="Create one"
+      onPress={() => router.push('/(auth)/signup')}
+    />
   );
 
   if (mode === 'password') {

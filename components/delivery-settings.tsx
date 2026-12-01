@@ -1,6 +1,7 @@
 import * as Linking from 'expo-linking';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { FormButton } from '@/components/form-button';
 import { StatusBanner } from '@/components/status-banner';
 import { SwitchRow } from '@/components/switch-row';
 import { ThemedText } from '@/components/themed-text';
@@ -59,14 +60,13 @@ export const DeliverySettings = ({
         <ThemedText variant="ui" style={styles.quiet}>
           {Strings.delivery.pushBlocked}
         </ThemedText>
-        <Pressable
+        <FormButton
+          title={Strings.delivery.openSettings}
+          variant="ghost"
           onPress={openSettings}
           accessibilityRole="link"
           accessibilityHint={Strings.delivery.openSettingsHint}
-          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-        >
-          <ThemedText variant="uiStrong">{Strings.delivery.openSettings}</ThemedText>
-        </Pressable>
+        />
       </View>
     ) : null}
     {error ? <StatusBanner variant="error" message={error} /> : null}
@@ -91,15 +91,5 @@ const styles = StyleSheet.create({
   },
   quiet: {
     color: Colors.inkSoft,
-  },
-  // Tertiary: bare ink text, SemiBold (BRAND §9). The 48px box is the target.
-  link: {
-    alignSelf: 'flex-start',
-    minHeight: Layout.touchTargetMin,
-    justifyContent: 'center',
-  },
-  // A bare text control: a 92% dip would be invisible without a fill.
-  pressed: {
-    opacity: 0.7,
   },
 });
