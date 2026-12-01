@@ -219,7 +219,8 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
       `verified`, 2026-10-30.)*
 - [ ] **Close the loop's leaks before the test Groups** (re-keyed 2026-11-13):
       an https invite link with a web join page, the pre-publish reminder
-      ([docs/NUDGE_SPEC.md](docs/NUDGE_SPEC.md), gate lifted), a one-story
+      (built 2026-12-01: `posts.filed_at`, `claim_due_reminders`,
+      `supabase/functions/_shared/loop-notices.ts`; deploys in HANDOFF Step 3c), a one-story
       edition that reads as a letter, a moderators-only note for an empty week.
       [docs/LOOP_SPEC.md](docs/LOOP_SPEC.md)
 - [ ] **[owner] Start two or three test Groups when the art lands** — friends,

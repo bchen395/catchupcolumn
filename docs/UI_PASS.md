@@ -29,89 +29,9 @@ build 10's runtime only; rides the next OTA, removed before the final build).
 
 ---
 
-## 2. Sign-up, sign-in and the code screen
+## 8. A Group (the Group's page) — what's left
 
-Copy as decided (owner: "use these as written"):
-
-**Create your account**
-> We'll email you a 6-digit code — no password needed.
-> *[Email address]*
-> By tapping Agree, you accept our Terms and Privacy Policy.
-> *Terms* · *Privacy Policy* — two separate ≥48 pt link buttons
-> **[Agree and email me a code]** — unchanged word for word (the Review Notes quote it)
-> Already have an account? *Sign in*
-
-The long zero-tolerance explanation goes; Terms §4–5 carry it and the Review
-Notes point there. **Privacy Policy is a new link.** The invite banner ("You're
-joining …") still sits above everything when arriving from an invite.
-
-**Check your email**
-> We sent a 6-digit code to **name@example.com**. It expires in 10 minutes. Not there? Check spam.
-> **[Create my account]**
-> *Send a new code* · *Use a different email*
-
-Only "Not there? Check spam." is new; the address is bold.
-
-**Welcome back**: the same subtitle as sign-up, "We'll email you a 6-digit code
-— no password needed." Plus #80.
-
-## 4. Editions tab
-
-- Each Group shows its **latest 3 editions, then "All N editions →"**, which
-  opens that Group's full list. No collapsing.
-- Rows get the same **NEW** marker as Home until read.
-- Drop "writers" from the row's line ("6 STORIES").
-- **One hidden dog stays**, at the very end. A dog per Group is post-launch.
-
-## 5. An edition (front page)
-
-- **Drop "· N writers"** from the masthead line everywhere. It always equals
-  the story count (one story per person per week). LOOP_SPEC §3a drops the whole
-  line for one-story editions; do both in one change.
-- **Front-page cards: headline, photo and byline only.** No preview text, no
-  greeked bars.
-- **An untitled story uses its opening words as the headline** (about 8 words,
-  with "…") in place of "From Henry".
-- **No subtitle field.**
-
-## 6. Compose
-
-- **No "File my story" and no Save button.** A small **Done** at the top right,
-  like Notes. Done saves at once, closes the keyboard, and the status shows.
-  **Autosave stays.**
-- **The FILED stamp** lands on the **first Done of each week** only; later
-  Dones are silent. With LOOP_SPEC §2, Done is what sets `posts.filed_at`
-  (the spec says "File my story"; read it as Done).
-- **The bottom bar is tools only:** the photo icon, then the calendar icon on
-  the left; the status on the right, soft grey, no box: "Saving…" → "Saved".
-  No "· in Sunday's edition": the masthead already says "Your story will run in
-  Sunday's edition."
-- **Photo button: icon only**, ≥48 pt, VoiceOver "Add a photo". Once there's a
-  photo, a count beside it: "1/4"… (VoiceOver "2 of 4 used"). At 4/4 it dims,
-  and a tap says "Up to 4 photos in a story".
-- **Today's date button:** an icon-only calendar, VoiceOver "Insert today's
-  date". Inserts the date in the phone's own format and language
-  (`Wednesday, Nov 11`; a UK phone gets `Wednesday 11 Nov`) **on its own line**,
-  starting a new line if mid-paragraph, with the cursor on the line below.
-
-## 7. Groups tab
-
-Each Group row gains:
-- **The members' faces:** up to 5 small overlapping avatars, then "+3", in
-  place of "6 MEMBERS".
-- **When the next edition comes out:** "Next edition Sunday, 9 am".
-
-Never anything like "3 of 6 have written".
-
-## 8. A Group (the Group's page)
-
-- Leave pop-up: **Cancel / Leave** (not Stay).
-- **"Leave this Group" in error red** (`#B3261E` via its token, not vermilion),
-  as red text; a red outline only if the ghost style can show one cleanly. The
-  pop-up's Leave is red too (iOS's destructive style).
-- Under "Invite your people": only **"Anyone with this code can join."**
-- **Edit settings:** a full-width **Save changes**, with **Discard changes** as
-  a quiet text button under it. Discard just closes, with no confirmation.
+The rest of §8 shipped (Lane C). Still open:
 - The invite ticket is replaced by the **press pass** in the redrawn set.
 - Share an invitation and the QR code: a test, in phone check batch 3.
 
@@ -129,7 +49,6 @@ Never anything like "3 of 6 have written".
 ## 10. Profile
 
 - **"From the desk of" stays.**
-- Fix: the initial isn't centered in the avatar circle.
 - The mug: wait for the redraw, then decide (remove if it still feels off).
 
 ## 11. Screens not yet walked

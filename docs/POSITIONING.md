@@ -14,7 +14,6 @@ work-item doc gets deleted when its work lands (COPY_PASS.md did, 2026-09-16):
 | Doc | What it holds |
 | --- | --- |
 | [ORGANIZER_PLAYBOOK.md](./ORGANIZER_PLAYBOOK.md) | The one page an organizer follows to start and run a Group. Handed to Group B (§6) as-is. |
-| [NUDGE_SPEC.md](./NUDGE_SPEC.md) | §3's build spec — table DDL, RPC, wiring, verification. |
 | [LOOP_SPEC.md](./LOOP_SPEC.md) | The pre-test-Group build (2026-11-13): https invite link, the reminder, thin and empty weeks. |
 | [LAUNCH.md](./LAUNCH.md) | The submission runbook and the owner's vendor setup. |
 | [PRESUBMISSION_CHECKLIST.md](./PRESUBMISSION_CHECKLIST.md) | The tickable gates for submission day. |
@@ -267,9 +266,10 @@ fires *after* an edition publishes — which is exactly too late to affect it.
 
 ### What it is, in four constraints
 
-The build spec — table DDL, RPC signature, wiring, checklist — is
-**[NUDGE_SPEC.md](./NUDGE_SPEC.md)**, which gets deleted when it ships. The four
-decisions in it that are strategy rather than implementation:
+The build spec was NUDGE_SPEC.md, deleted when the reminder was built on
+2026-12-01 (migration `20261201032953_filed_at_and_reminder.sql`,
+`supabase/functions/_shared/loop-notices.ts`, which carries its binding tone
+rules). The four decisions in it that are strategy rather than implementation:
 
 - **It rides inside `compile-editions`.** No new cron, no new function, no new
   secret. The retention feature costs one function call.

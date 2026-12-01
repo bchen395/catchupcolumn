@@ -17,7 +17,8 @@ import { Strings } from '@/constants/strings';
 
 type AuthScreenShellProps = {
   title: string;
-  subtitle: string;
+  // A string, or text with nested spans (the code screen bolds the address).
+  subtitle: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   // Persistent context above the header — the pending-invite "Joining {name}"

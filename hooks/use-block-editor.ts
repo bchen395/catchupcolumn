@@ -13,6 +13,7 @@ import { Strings } from '@/constants/strings';
 import type { ComposerDraft, PickedAsset } from '@/hooks/use-composer-draft';
 import {
   backspaceAtStart,
+  insertOwnLine,
   photoPosition,
   textPiecesIn,
   type Caret,
@@ -238,6 +239,20 @@ export const useBlockEditor = ({ draft, viewportRef, scrollRef, keyboardInset }:
     if (caret) placeCaret(caret);
   };
 
+  // The calendar button: a line of its own at the cursor (or the end of the
+  // writing), with the cursor on the line below.
+  const insertLine = (at: Caret | null, line: string) => {
+    const piece = at
+      ? textPiecesIn(blocks).find((p) => p.key === at.key)
+      : lastTextPiece(blocks);
+    if (!piece) return;
+    const position = at && at.key === piece.key ? at.position : piece.text.length;
+    const next = insertOwnLine(piece.text, position, line);
+    if (selected) setSelectedPhoto(null);
+    draft.setText(piece.key, next.text);
+    placeCaret({ key: piece.key, position: next.position });
+  };
+
   // Tapping blank paper: the cursor goes to the end of the writing.
   const focusEnd = () => {
     const last = lastTextPiece(blocks);
@@ -267,6 +282,7 @@ export const useBlockEditor = ({ draft, viewportRef, scrollRef, keyboardInset }:
     removePhoto,
     captureCaret,
     insertPhotos,
+    insertLine,
     focusEnd,
     focusStart,
     onScroll,

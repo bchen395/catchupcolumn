@@ -32,8 +32,9 @@ with moderator handoff.
 [docs/POSITIONING.md](docs/POSITIONING.md) §6 ("Group Zero") is the validation gate
 in front of App Store submission — four consecutive editions of a real Group
 before anything is submitted. The friends-first copy pass landed 2026-09-16; the
-remaining code work is the pre-publish nudge
-([docs/NUDGE_SPEC.md](docs/NUDGE_SPEC.md)), which is sequenced *after* Group Zero.
+pre-publish reminder was built 2026-12-01
+(`supabase/functions/_shared/loop-notices.ts`); the order of the remaining work is
+[docs/HANDOFF.md](docs/HANDOFF.md) → Next steps.
 
 ## Tech Stack
 

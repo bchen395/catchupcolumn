@@ -2,37 +2,37 @@ import { Strings } from '@/constants/strings';
 import type { SaveStatus } from '@/hooks/use-composer-draft';
 import { photosIn, textPiecesIn, type ComposerBlock } from '@/lib/composer-blocks';
 
-export type ComposerStatus = { text: string; tone: 'quiet' | 'error'; settle: boolean };
+export type ComposerStatus = { text: string; tone: 'quiet' | 'error' };
 
-// The action bar's one status line — reassurance, not a quota. The bar is
-// pinned in both keyboard states and never scrolls away, so this line is the
-// only save status the screen needs. Most important first: a failed save, a
-// photo that didn't upload, photos waiting on words, uploads, an autosave in
-// flight, the settled "Filed for …" (held until the next edit), then "Saved".
+// The bar's one status line — reassurance, not a quota. The bar is pinned in
+// both keyboard states and never scrolls away, so this line is the only save
+// status the screen needs. Most important first: a failed save, a photo that
+// didn't upload, a tap on the full photo button, photos waiting on words,
+// uploads, a save in flight, then "Saved". No "· in Sunday's edition": the
+// masthead already says when the story runs (UI_PASS 2026-11-08).
 export const composerStatus = ({
   blocks,
   saveStatus,
-  filed,
-  dayLabel,
+  note,
 }: {
   blocks: ComposerBlock[];
   saveStatus: SaveStatus;
-  filed: boolean;
-  dayLabel: string | null;
+  // A passing note from the bar itself (the photo limit), shown until it lapses.
+  note: string | null;
 }): ComposerStatus => {
-  const quiet = (text: string, settle = false): ComposerStatus => ({ text, tone: 'quiet', settle });
+  const quiet = (text: string): ComposerStatus => ({ text, tone: 'quiet' });
   const photos = photosIn(blocks);
   const uploading = photos.filter((p) => p.upload === 'uploading').length;
   const wordless = textPiecesIn(blocks).every((p) => p.text.trim() === '');
 
-  if (saveStatus === 'error') return { text: Strings.compose.autosaveError, tone: 'error', settle: false };
+  if (saveStatus === 'error') return { text: Strings.compose.autosaveError, tone: 'error' };
   if (photos.some((p) => p.upload === 'failed')) {
-    return { text: Strings.compose.photoFailedStatus, tone: 'error', settle: false };
+    return { text: Strings.compose.photoFailedStatus, tone: 'error' };
   }
+  if (note) return quiet(note);
   if (wordless && photos.some((p) => p.upload === 'waiting')) return quiet(Strings.compose.photosWaitForWords);
   if (uploading > 0) return quiet(Strings.compose.uploadingPhotos(uploading));
   if (saveStatus === 'saving') return quiet(Strings.compose.saving);
-  if (filed && dayLabel) return quiet(Strings.thisWeek.filedStamp(dayLabel), true);
   if (saveStatus === 'saved') return quiet(Strings.compose.saved);
   return quiet('');
 };
