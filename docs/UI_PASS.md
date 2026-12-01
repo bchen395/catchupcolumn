@@ -125,7 +125,6 @@ Never anything like "3 of 6 have written".
 ## 10. Profile
 
 - **"From the desk of" stays.**
-- Fix: the initial isn't centered in the avatar circle.
 - The mug: wait for the redraw, then decide (remove if it still feels off).
 
 ## 11. Screens not yet walked
