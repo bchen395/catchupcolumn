@@ -11,6 +11,8 @@ import { validateEmail } from '@/hooks/use-email-code';
 import { mapAuthErrorMessage, signInWithEmail } from '@/lib/auth';
 
 type PasswordSignInProps = {
+  // Whatever was typed on the code form, so switching over keeps it (#80).
+  initialEmail: string;
   banner: ReactNode;
   footer: ReactNode;
   // Both hand over whatever email was typed, so the code flow starts with it.
@@ -24,13 +26,14 @@ type PasswordSignInProps = {
 // The password form: the optional second way in, for anyone who set a
 // password. Reached from the login screen's "Use a password instead".
 export const PasswordSignIn = ({
+  initialEmail,
   banner,
   footer,
   onUseCode,
   onForgotPassword,
   onSignedIn,
 }: PasswordSignInProps) => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState('');

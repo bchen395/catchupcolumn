@@ -17,6 +17,8 @@ export const Typography = {
     serifItalic: 'Lora_400Regular_Italic',
     serifSemiBold: 'Lora_600SemiBold',
     serifBold: 'Lora_700Bold',
+    // Bold inside an italic deck: the address on the code screen (UI_PASS §2).
+    serifBoldItalic: 'Lora_700Bold_Italic',
     sans: 'Jost_400Regular',
     sansMedium: 'Jost_500Medium',
     sansSemiBold: 'Jost_600SemiBold',

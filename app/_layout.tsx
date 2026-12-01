@@ -11,6 +11,7 @@ import {
   Lora_400Regular_Italic,
   Lora_600SemiBold,
   Lora_700Bold,
+  Lora_700Bold_Italic,
 } from '@expo-google-fonts/lora';
 import * as Sentry from '@sentry/react-native';
 import { useFonts } from 'expo-font';
@@ -87,6 +88,7 @@ const RootLayout = () => {
     Lora_400Regular_Italic,
     Lora_600SemiBold,
     Lora_700Bold,
+    Lora_700Bold_Italic,
     Jost_400Regular,
     Jost_500Medium,
     Jost_600SemiBold,
