@@ -131,17 +131,6 @@ Never anything like "3 of 6 have written".
 - The invite ticket is replaced by the **press pass** in the redrawn set.
 - Share an invitation and the QR code: a test, in phone check batch 3.
 
-## 9. The invite page (signed out)
-
-- **Signed-out visitors see first names and faces** of who's already there
-  ("Henry and Maya are already here", with their photos). Last names stay for
-  signed-in people. **Server:** widen `get_invite_preview` on purpose (the
-  migration that narrowed it says widening must be deliberate), and update the
-  privacy policy and `docs/PRIVACY.md`, which say the preview shows no members.
-- **Open question for the owner, from LOOP_SPEC §1:** the new web join page
-  calls the same anon RPC, so it would show the faces on the open web to anyone
-  with the link. Decide before building §1 whether the web page shows them too.
-
 ## 10. Profile
 
 - **"From the desk of" stays.**
@@ -152,8 +141,8 @@ Never anything like "3 of 6 have written".
 
 Onboarding (name and photo), join by code, the welcome screen after joining,
 Set a password, and the story reader (beyond #81/#82). The 11-08 walk stopped
-at the invite page. Walk them **after LOOP_SPEC §1 lands**, since it changes
-the join path.
+at the invite page. Walk them **after LOOP_SPEC §1 lands** (built 2026-11-30
+with §9, Lane A), through the new `/join` link.
 
 ## Post-launch (also in todo.md)
 

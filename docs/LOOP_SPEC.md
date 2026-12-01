@@ -17,52 +17,12 @@ done.
 
 ---
 
-## 1. An invite link that works without the app
+## 1. An invite link that works without the app — built 2026-11-30
 
-**Today.** `buildInviteLink` (`lib/groups.ts:429`) returns
-`catchupcolumn://group/join?code=…`. iMessage does not make it tappable, and
-without the app it goes nowhere. `web/` has no join page; the association file
-covers only `/edition/*`. The share message works around this by leading with
-the code (`Strings.groupInvite.shareMessage`, `constants/strings.ts:416`).
-
-**Build.**
-
-- **Link format:** `https://www.catchupcolumn.com/join/{CODE}` (`www`, never the
-  apex). `buildInviteLink` returns this. The QR code on the invite card encodes
-  the same URL.
-- **Web page `web/join/index.html`**, with a `vercel.json` rewrite
-  `/join/:path*` → `/join`, modelled on `web/edition/index.html`:
-  - Reads the code from the path and calls `get_invite_preview` (already
-    anon-callable) to show the Group's name, description, cover and member
-    count. This needs the Supabase URL and anon key in `web/config.js`; both
-    are public by design.
-  - Shows the code large, with a "Copy the code" button, and the steps in one
-    line each: get the app, sign up, you're in.
-  - Store buttons from `config.js`. Add a `testFlightUrl` key so the same page
-    serves the test Groups before the store listing exists.
-  - On a phone, tries `catchupcolumn://group/join?code=…` first, as the edition
-    bouncer does, for installs where the universal link didn't fire.
-  - Invalid or inactive code: say so plainly and point back to whoever sent it.
-    `noindex`, like the edition page.
-- **Universal link:** add `/join/*` to `web/.well-known/apple-app-site-association`.
-  `associatedDomains` already lists `applinks:www.catchupcolumn.com`
-  (`app.json:23`), so no entitlement change is expected. The app must route the
-  incoming `/join/{CODE}` path to the existing `app/group/join` screen with the
-  code filled in. Verify on a device whether this can ship by OTA or needs a
-  build.
-- **Share message:** rewrite now that the link is tappable. Link first, code
-  second, for example: `You're invited to "{name}" on Catch Up Column: {link}
-  (or enter code {code} in the app).` Update the comment above it.
-- **After install:** the code is not carried through the App Store. The page
-  shows the code and the app's join screen accepts it; `savePendingInvite`
-  and `use-auto-join-invite` already carry it through sign-up. No clipboard
-  reading and no install-attribution SDK.
-
-**Not in this section:** Android `assetlinks.json` (Android is deferred).
-
-**Done when:** a text containing the link is tappable in iMessage; with the app
-it opens the join screen for that Group; without it, it opens a page that names
-the Group and gets the person to the app with the code in hand.
+Built in Lane A with UI_PASS §9: the https link, `web/join/`, `/join/*` in the
+AASA, `app/+native-intent.tsx`, the link-first share message. What's left lives
+in HANDOFF (the deploy in Step 3c, the phone checks in Steps 4–5). Numbering
+kept so §2–§5 references stay valid.
 
 ---
 

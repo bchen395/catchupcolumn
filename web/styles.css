@@ -256,3 +256,62 @@ p { margin: 0 0 16px; }
 }
 .doc-nav a:hover { text-decoration: underline; }
 .doc-nav .sep { color: var(--ink-muted); margin: 0 6px; }
+
+/* Join page (/join/{code}) — the invitation as the app draws it (InviteHero):
+   a flat cover photo, the description as an italic deck, overlapping faces. */
+.join-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--hairline);
+  margin: 0 0 20px;
+}
+.join-deck {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.join-faces {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 10px;
+}
+/* Avatars are the only round photos (BRAND §5). The paper ring separates
+   overlapping faces, as in the app's AvatarStack. */
+.join-face {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--paper-warm);
+  object-fit: cover;
+  background: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+.join-face + .join-face { margin-left: -12px; }
+.join-code-heading {
+  margin-top: 28px;
+  font-size: 22px;
+}
+.join-code {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(28px, 8vw, 40px);
+  letter-spacing: 4px;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+button.btn {
+  border: 0;
+  cursor: pointer;
+}
+button.btn-secondary { border: 1px solid var(--hairline); }
+/* These set their own display, which would otherwise beat .hidden above. */
+.join-cover.hidden,
+.join-faces.hidden { display: none; }

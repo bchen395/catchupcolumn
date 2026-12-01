@@ -10,6 +10,7 @@ import type {
     GroupWithMembers,
     InvitePreview,
     InvitePreviewDetails,
+    InvitePreviewRpcRow,
     UserRow,
 } from '@/types';
 
@@ -392,7 +393,9 @@ export const fetchMyRole = async (
 };
 
 // Minimal preview — works without a session so an invite link can show a
-// logged-out invitee what they're joining before asking them to sign up.
+// logged-out invitee what they're joining before asking them to sign up:
+// name, description, cover, count, and the first names and faces of up to six
+// members (UI_PASS §9). The web join page calls the same RPC.
 export const fetchInvitePreview = async (
   inviteCode: string
 ): Promise<InvitePreview | null> => {
@@ -403,8 +406,18 @@ export const fetchInvitePreview = async (
     throw error;
   }
 
-  const rows = data as InvitePreview[] | null;
-  return rows?.[0] ?? null;
+  const row = (data as InvitePreviewRpcRow[] | null)?.[0];
+  if (!row) return null;
+  // First names only from this tier. `?? []` covers a server that predates
+  // 20261130120000: the invitation then falls back to the count-only line.
+  const { member_sample: faces, ...rest } = row;
+  return {
+    ...rest,
+    member_sample: (faces ?? []).map((f) => ({
+      display_name: f.first_name,
+      avatar_url: f.avatar_url,
+    })),
+  };
 };
 
 // Rich preview for signed-in invitees: cadence, is_member, member sample.
@@ -422,12 +435,17 @@ export const fetchInvitePreviewDetails = async (
   return rows?.[0] ?? null;
 };
 
-// The single seam for the invite-link format. Hardcoded scheme on purpose:
-// Linking.createURL would yield an exp:// URL in dev, which is wrong for a
-// link sent to someone else's phone. A future https universal link changes
-// only this function.
+// The single seam for the invite-link format (LOOP_SPEC §1): an https link,
+// tappable in iMessage and anywhere else. With the app installed it's a
+// universal link (/join/* in web/.well-known/apple-app-site-association), and
+// app/+native-intent.tsx turns it into /group/join?code=…. Without the app it
+// opens web/join, which names the Group and hands over the code. `www`, never
+// the apex: universal links don't follow the apex's redirect. Never
+// Linking.createURL, which yields an exp:// URL in dev.
+export const INVITE_LINK_BASE = 'https://www.catchupcolumn.com/join/';
+
 export const buildInviteLink = (inviteCode: string): string =>
-  `catchupcolumn://group/join?code=${encodeURIComponent(normalizeInviteCode(inviteCode))}`;
+  `${INVITE_LINK_BASE}${encodeURIComponent(normalizeInviteCode(inviteCode))}`;
 
 export const joinGroupByInviteCode = async (
   inviteCode: string

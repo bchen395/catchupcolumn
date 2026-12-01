@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>You’re invited — Catch Up Column</title>
+    <meta name="robots" content="noindex">
+    <!-- Link previews (iMessage, WhatsApp) read these before any script runs,
+         so they stay generic: the Group's name and people appear only on the
+         page itself. -->
+    <meta name="description" content="You’re invited to a Group on Catch Up Column — a weekly paper, written by your people.">
+    <meta property="og:title" content="You’re invited to a Group on Catch Up Column">
+    <meta property="og:description" content="A weekly paper, written by your people.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <main class="sheet">
+      <p class="kicker">You’re invited</p>
+      <h1 id="group-name" class="masthead-name">Opening your invitation…</h1>
+      <hr class="masthead-rule">
+
+      <!-- The invitation, filled in once the code is found. Mirrors the app's
+           InviteHero: cover, description as the deck, then who's already here. -->
+      <div id="invitation" class="hidden">
+        <img id="cover" class="join-cover hidden" alt="">
+        <p id="description" class="join-deck hidden"></p>
+        <div id="faces" class="join-faces hidden" aria-hidden="true"></div>
+        <p id="members-line" class="join-deck hidden"></p>
+      </div>
+
+      <p id="status" class="muted" role="status"></p>
+
+      <!-- The code, and how to use it. Shown for a found invitation; the code
+           is the only thing that survives the trip through the App Store. -->
+      <section id="code-block" class="hidden" aria-labelledby="code-heading">
+        <h2 id="code-heading" class="join-code-heading">Your invite code</h2>
+        <p id="code" class="join-code"></p>
+        <p>
+          <button id="copy" type="button" class="btn btn-secondary">Copy the code</button>
+        </p>
+
+        <ol class="steps">
+          <li>Get the Catch Up Column app.</li>
+          <li>Sign up with your email.</li>
+          <li>Enter the code, and you’re in.</li>
+        </ol>
+
+        <p id="open-app-row" class="hidden"><a id="open-app" class="btn" href="#">Open in the app</a></p>
+        <div id="store-buttons"></div>
+        <p id="coming-soon" class="muted small hidden">The app isn’t in the App Store yet. Ask whoever sent you this how to get it, and keep this code handy.</p>
+      </section>
+
+      <footer class="colophon">
+        <div class="ornament">❦</div>
+        <p class="folio">Catch Up Column</p>
+        <p class="small" style="margin-top: 12px;"><a href="/" style="color: inherit;">What is Catch Up Column?</a></p>
+      </footer>
+    </main>
+
+    <script>
+      // The invite link's no-app landing page: /join/{code} (LOOP_SPEC §1).
+      // With the app installed, iOS opens /join/* in the app instead (the
+      // universal link in /.well-known/apple-app-site-association), so this
+      // page is mostly for someone who doesn't have it yet.
+      //
+      // Everything from the database goes in through textContent or a checked
+      // image URL, never as HTML: a Group's name and description are written
+      // by its members.
+      (function () {
+        var c = window.CUC || {};
+        var el = function (id) { return document.getElementById(id); };
+        var show = function (id) { el(id).classList.remove('hidden'); };
+
+        var match = location.pathname.match(/^\/join\/([A-Za-z0-9]{4,64})\/?$/);
+        var code = match ? match[1] : null;
+
+        function notFound() {
+          el('group-name').textContent = 'This invitation isn’t working';
+          el('status').textContent =
+            'We couldn’t find a Group with this link. It may have been mistyped, or the code may have changed. Ask whoever sent it for a fresh one.';
+        }
+
+        if (!code) {
+          notFound();
+          return;
+        }
+
+        var displayCode = code.toUpperCase();
+        var appLink = c.appScheme + '://group/join?code=' + encodeURIComponent(code);
+
+        // Photos come only from our own storage. avatar_url and cover_image_url
+        // can hold any URL through the API, and an outside image would tell its
+        // server who opened this invitation.
+        var storagePrefix = (c.supabaseUrl || '') + '/storage/v1/object/public/';
+        function ownImage(url) {
+          return typeof url === 'string' &&
+            !!c.supabaseUrl &&
+            (url.indexOf(storagePrefix + 'avatars/') === 0 ||
+              url.indexOf(storagePrefix + 'group-covers/') === 0)
+            ? url
+            : null;
+        }
+
+        // The same phrasing as the app's invitation (invite-hero.tsx,
+        // Strings.invite.membersLine / membersCountOnly).
+        function membersLine(names, total) {
+          if (names.length === 0 || total < 1) {
+            if (total === 1) return 'One person is already here.';
+            return total > 1 ? total + ' people are already here.' : '';
+          }
+          if (total === 1) return names[0] + ' is already here.';
+          if (total === 2 && names.length >= 2) return names[0] + ' and ' + names[1] + ' are already here.';
+          if (total === 3 && names.length >= 3) {
+            return names[0] + ', ' + names[1] + ' and ' + names[2] + ' are already here.';
+          }
+          if (names.length < 2) return total + ' people are already here.';
+          var others = total - 2;
+          return names[0] + ', ' + names[1] + ' and ' + others + (others === 1 ? ' other' : ' others') + ' are already here.';
+        }
+
+        function renderFaces(sample) {
+          var wrap = el('faces');
+          sample.slice(0, 5).forEach(function (m) {
+            var url = ownImage(m.avatar_url);
+            var face;
+            if (url) {
+              face = document.createElement('img');
+              face.src = url;
+              face.alt = '';
+            } else {
+              face = document.createElement('span');
+              face.textContent = (m.first_name || '?').charAt(0).toUpperCase();
+            }
+            face.className = 'join-face';
+            wrap.appendChild(face);
+          });
+          if (wrap.childNodes.length) show('faces');
+        }
+
+        function renderStoreButtons() {
+          var wrap = el('store-buttons');
+          var any = false;
+          function add(url, label, secondary) {
+            if (!url) return;
+            var a = document.createElement('a');
+            a.className = secondary ? 'btn btn-secondary' : 'btn';
+            a.href = url;
+            a.textContent = label;
+            wrap.appendChild(a);
+            any = true;
+          }
+          add(c.appStoreUrl, 'Get it on the App Store', false);
+          if (!c.appStoreUrl) add(c.testFlightUrl, 'Get the app (TestFlight)', false);
+          add(c.playStoreUrl, 'Get it on Google Play', true);
+          if (!any) show('coming-soon');
+        }
+
+        function renderInvitation(g) {
+          document.title = g.name + ' — You’re invited · Catch Up Column';
+          el('group-name').textContent = g.name;
+
+          var cover = ownImage(g.cover_image_url);
+          if (cover) {
+            el('cover').src = cover;
+            show('cover');
+          }
+          if (g.description) {
+            el('description').textContent = g.description;
+            show('description');
+          }
+
+          var sample = Array.isArray(g.member_sample) ? g.member_sample : [];
+          var names = sample
+            .map(function (m) { return m && typeof m.first_name === 'string' ? m.first_name : ''; })
+            .filter(Boolean);
+          renderFaces(sample);
+          var line = membersLine(names, g.member_count || 0);
+          if (line) {
+            el('members-line').textContent = line;
+            show('members-line');
+          }
+          show('invitation');
+
+          el('code').textContent = displayCode;
+          el('code').setAttribute('aria-label', 'Invite code ' + displayCode.split('').join(' '));
+          renderStoreButtons();
+          show('code-block');
+        }
+
+        el('copy').addEventListener('click', function () {
+          var button = el('copy');
+          function done() {
+            button.textContent = 'Copied';
+            el('status').textContent = 'Code copied.';
+            setTimeout(function () { button.textContent = 'Copy the code'; }, 2000);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(displayCode).then(done, function () {});
+          }
+        });
+
+        el('open-app').setAttribute('href', appLink);
+
+        el('status').textContent = 'Looking up your invitation…';
+        fetch(c.supabaseUrl + '/rest/v1/rpc/get_invite_preview', {
+          method: 'POST',
+          headers: {
+            apikey: c.supabaseAnonKey,
+            Authorization: 'Bearer ' + c.supabaseAnonKey,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ p_invite_code: code }),
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (rows) {
+            var g = Array.isArray(rows) ? rows[0] : null;
+            if (!g) {
+              notFound();
+              return;
+            }
+            el('status').textContent = '';
+            renderInvitation(g);
+
+            // On a phone, try the app first, as the edition page does: the
+            // universal link may not have fired (opened from inside another
+            // app's browser, or the app installed after the link was tapped).
+            // If the page is still here a beat later, the code and store
+            // buttons are already on it.
+            if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+              show('open-app-row');
+              setTimeout(function () {
+                try { location.href = appLink; } catch (e) { /* stay on the page */ }
+              }, 300);
+            }
+          })
+          .catch(function () {
+            el('group-name').textContent = 'You’re invited';
+            el('status').textContent =
+              'We couldn’t reach the press just now. Check your connection and reload this page.';
+          });
+      })();
+    </script>
+  </body>
+</html>
