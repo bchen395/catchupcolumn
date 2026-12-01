@@ -346,8 +346,11 @@ export const Strings = {
     alreadyMember: 'Good news — you’re already a member.',
     goToGroupCta: 'Go to your Group',
     createAccountCta: 'Create an account to join',
-    signInCta: 'Already have an account? Sign in',
-    notRightGroup: 'Not the right Group? Enter a different code',
+    // Lead-in + action pairs (LeadInAction): only the second half is a button.
+    signInLeadIn: 'Already have an account?',
+    signInAction: 'Sign in',
+    notRightGroupLeadIn: 'Not the right Group?',
+    notRightGroupAction: 'Enter a different code',
     joiningBannerSignup: (name: string) => `Joining ${name} — create your account to continue.`,
     joiningBannerLogin: (name: string) => `Joining ${name} — sign in to continue.`,
     errorNotFound: 'We couldn’t find a Group with that code. Double-check it with whoever invited you.',

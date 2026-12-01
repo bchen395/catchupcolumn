@@ -1,6 +1,14 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  type AccessibilityRole,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
+import { GhostLabel } from '@/components/ghost-label';
 import { ThemedText } from '@/components/themed-text';
 import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
@@ -18,6 +26,10 @@ type FormButtonProps = {
   // Caps Dynamic Type for a button pinned in chrome (the composer's bar), so
   // it can't grow over the content it serves. Uncapped everywhere else.
   maxFontSizeMultiplier?: number;
+  // A ghost button that leaves the app or the screen's task (the Terms, the
+  // phone's Settings) is announced as a link.
+  accessibilityRole?: Extract<AccessibilityRole, 'button' | 'link'>;
+  accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -29,9 +41,12 @@ export const FormButton = ({
   disabled = false,
   accessory,
   maxFontSizeMultiplier,
+  accessibilityRole = 'button',
+  accessibilityHint,
   style,
 }: FormButtonProps) => {
   const inactive = disabled || loading;
+  const ghost = variant === 'ghost';
 
   // Filled buttons (primary/destructive) are the screen's key actions and get
   // a light tap; secondary/ghost are quieter affordances and stay silent so
@@ -43,7 +58,8 @@ export const FormButton = ({
 
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={accessibilityRole}
+      accessibilityHint={accessibilityHint}
       // Named explicitly: while loading, the label is swapped for a spinner,
       // and a screen reader would otherwise find a nameless button.
       accessibilityLabel={title}
@@ -53,7 +69,7 @@ export const FormButton = ({
       style={({ pressed }) => [
         styles.base,
         variantStyles[variant],
-        pressed && !inactive ? styles.pressed : null,
+        pressed && !inactive ? (ghost ? styles.pressedBare : styles.pressed) : null,
         inactive ? styles.disabled : null,
         style,
       ]}
@@ -63,13 +79,17 @@ export const FormButton = ({
       ) : (
         <>
           {accessory}
-          <ThemedText
-            variant="label"
-            style={textStyles[variant]}
-            maxFontSizeMultiplier={maxFontSizeMultiplier}
-          >
-            {title}
-          </ThemedText>
+          {ghost ? (
+            <GhostLabel title={title} maxFontSizeMultiplier={maxFontSizeMultiplier} />
+          ) : (
+            <ThemedText
+              variant="label"
+              style={textStyles[variant]}
+              maxFontSizeMultiplier={maxFontSizeMultiplier}
+            >
+              {title}
+            </ThemedText>
+          )}
         </>
       )}
     </Pressable>
@@ -77,7 +97,9 @@ export const FormButton = ({
 };
 
 // BRAND §9: primary = ink-filled pill, secondary = hairline-outlined pill,
-// ghost = bare ink text (tertiary). Vermilion never fills a button.
+// ghost = ink text, Medium, with a hairline ink underline set just below the
+// letters (tertiary; decided 2026-11-08) — the underline, not a colour, says
+// it's tappable. Vermilion never fills a button and never marks a ghost one.
 // Destructive isn't in the v2 spec; it wears the secondary (outlined) shape
 // with the `error` voice on the label so danger reads in words, not a slab.
 const styles = StyleSheet.create({
@@ -95,6 +117,10 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.92,
   },
+  // Bare text has no fill for a 92% dip to show on.
+  pressedBare: {
+    opacity: 0.7,
+  },
   disabled: {
     opacity: 0.55,
   },
@@ -109,6 +135,7 @@ const variantStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.hairline,
   },
+  // The padded box, not the word, is the ≥48pt target.
   ghost: {
     backgroundColor: 'transparent',
     borderWidth: 0,

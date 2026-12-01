@@ -6,10 +6,10 @@ import { AuthScreenShell } from '@/components/auth-screen-shell';
 import { EmailCodeStep } from '@/components/email-code-step';
 import { FormButton } from '@/components/form-button';
 import { FormField } from '@/components/form-field';
+import { LeadInAction } from '@/components/lead-in-action';
 import { PendingInviteBanner } from '@/components/pending-invite-banner';
 import { StatusBanner } from '@/components/status-banner';
 import { TermsAgreement } from '@/components/terms-agreement';
-import { ThemedText } from '@/components/themed-text';
 import { Layout } from '@/constants/layout';
 import { Strings } from '@/constants/strings';
 import { useEmailCode } from '@/hooks/use-email-code';
@@ -55,10 +55,11 @@ const SignupScreen = () => {
       subtitle="Just your email — we'll send a code. You can add your name and photo next."
       banner={banner}
       footer={
-        <>
-          <ThemedText variant="caption">Already have an account?</ThemedText>
-          <FormButton title="Sign in" variant="ghost" onPress={() => router.push('/(auth)/login')} />
-        </>
+        <LeadInAction
+          leadIn="Already have an account?"
+          action="Sign in"
+          onPress={() => router.push('/(auth)/login')}
+        />
       }
     >
       <View style={styles.form}>
