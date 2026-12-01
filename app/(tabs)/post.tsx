@@ -48,8 +48,9 @@ const todayLine = () =>
 
 // The composer (BRAND §9): this week's page for one Group — a headline, one
 // flow of writing with photos set into it, Done at the top right, and a
-// pinned tools bar (photo, today's date, the save status). The draft (lib + hooks/use-composer-draft) and the
-// editing behaviour (hooks/use-block-editor) live apart from this layout.
+// pinned tools bar (photo, today's date, the save status). The draft (lib +
+// hooks/use-composer-draft) and the editing behaviour (hooks/use-block-editor)
+// live apart from this layout.
 const PostScreen = () => {
   const router = useRouter();
   const navigation = useNavigation();
