@@ -90,26 +90,6 @@ Only "Not there? Check spam." is new; the address is bold.
   with "…") in place of "From Henry".
 - **No subtitle field.**
 
-## 6. Compose
-
-- **No "File my story" and no Save button.** A small **Done** at the top right,
-  like Notes. Done saves at once, closes the keyboard, and the status shows.
-  **Autosave stays.**
-- **The FILED stamp** lands on the **first Done of each week** only; later
-  Dones are silent. With LOOP_SPEC §2, Done is what sets `posts.filed_at`
-  (the spec says "File my story"; read it as Done).
-- **The bottom bar is tools only:** the photo icon, then the calendar icon on
-  the left; the status on the right, soft grey, no box: "Saving…" → "Saved".
-  No "· in Sunday's edition": the masthead already says "Your story will run in
-  Sunday's edition."
-- **Photo button: icon only**, ≥48 pt, VoiceOver "Add a photo". Once there's a
-  photo, a count beside it: "1/4"… (VoiceOver "2 of 4 used"). At 4/4 it dims,
-  and a tap says "Up to 4 photos in a story".
-- **Today's date button:** an icon-only calendar, VoiceOver "Insert today's
-  date". Inserts the date in the phone's own format and language
-  (`Wednesday, Nov 11`; a UK phone gets `Wednesday 11 Nov`) **on its own line**,
-  starting a new line if mid-paragraph, with the cursor on the line below.
-
 ## 7. Groups tab
 
 Each Group row gains:

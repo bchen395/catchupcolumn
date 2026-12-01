@@ -46,8 +46,8 @@ const snapshotOf = (fields: Fields) => JSON.stringify([fields.title, fields.bloc
 const warn = (what: string) => (err: unknown) => console.warn(what, err);
 
 /**
- * The composer's draft: loading this week's post, the 1.2s autosave, the
- * explicit "File my story", removal, and the photo uploads. Every save writes
+ * The composer's draft: loading this week's post, the 1.2s autosave, Done
+ * (an immediate save), removal, and the photo uploads. Every save writes
  * `toPostFields` of the editor's blocks (lib/composer-blocks.ts →
  * blocksToSave), so `body` and `image_url` never drift from `blocks`.
  */
@@ -65,9 +65,6 @@ export const useComposerDraft = () => {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [filing, setFiling] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  // "Filed for Sunday's edition" holds from a successful File until the next
-  // edit.
-  const [filed, setFiled] = useState(false);
   // Bumped when a blank page has loaded, so the editor can put the cursor in.
   const [freshPage, setFreshPage] = useState(0);
 
@@ -264,7 +261,6 @@ export const useComposerDraft = () => {
       // Seed the baseline so opening a post doesn't save it.
       savedSnapshotRef.current = post ? snapshotOf(fieldsNow()) : '';
       setSaveStatus('idle');
-      setFiled(false);
       if (focus && !post) setFreshPage((n) => n + 1);
     },
     [commit, fieldsNow],
@@ -321,7 +317,6 @@ export const useComposerDraft = () => {
   // ── Edits ──────────────────────────────────────────────────────────────
 
   const edited = useCallback(() => {
-    setFiled(false);
     setError('');
     scheduleAutoSave();
   }, [scheduleAutoSave]);
@@ -374,15 +369,19 @@ export const useComposerDraft = () => {
 
   // ── File / remove ──────────────────────────────────────────────────────
 
-  // The explicit "File my story". Doesn't wait on photo uploads: each photo
-  // has been uploading since it went in, and any still going join the post
-  // on their own (an autosave follows each upload). Resolves to the filed
-  // post's id, or null if it wasn't filed.
+  // Done: save now rather than after the autosave's pause. Doesn't wait on
+  // photo uploads: each photo has been uploading since it went in, and any
+  // still going join the post on their own (an autosave follows each
+  // upload). Resolves to the filed post's id, or null if nothing was filed —
+  // silently for a blank page (Done there just closes the keyboard), with a
+  // nudge when there's a headline or photos but no words yet.
   const file = useCallback(async (): Promise<string | null> => {
     const session = sessionRef.current;
     if (!session) return null;
-    if (fieldsNow().body === '') {
-      setError(Strings.compose.needsWords);
+    const fields = fieldsNow();
+    if (fields.body === '') {
+      const started = fields.title !== null || photosIn(blocksRef.current).length > 0;
+      if (started) setError(Strings.compose.needsWords);
       return null;
     }
     clearTimer();
@@ -394,7 +393,6 @@ export const useComposerDraft = () => {
     try {
       await write(session, fieldsNow());
       setSaveStatus('saved');
-      setFiled(true);
       return existingPostRef.current?.id ?? null;
     } catch {
       setError(Strings.error.postSave);
@@ -441,7 +439,6 @@ export const useComposerDraft = () => {
     saveStatus,
     filing,
     deleting,
-    filed,
     freshPage,
     load,
     setTitle,
