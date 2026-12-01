@@ -29,32 +29,6 @@ build 10's runtime only; rides the next OTA, removed before the final build).
 
 ---
 
-## 2. Sign-up, sign-in and the code screen
-
-Copy as decided (owner: "use these as written"):
-
-**Create your account**
-> We'll email you a 6-digit code — no password needed.
-> *[Email address]*
-> By tapping Agree, you accept our Terms and Privacy Policy.
-> *Terms* · *Privacy Policy* — two separate ≥48 pt link buttons
-> **[Agree and email me a code]** — unchanged word for word (the Review Notes quote it)
-> Already have an account? *Sign in*
-
-The long zero-tolerance explanation goes; Terms §4–5 carry it and the Review
-Notes point there. **Privacy Policy is a new link.** The invite banner ("You're
-joining …") still sits above everything when arriving from an invite.
-
-**Check your email**
-> We sent a 6-digit code to **name@example.com**. It expires in 10 minutes. Not there? Check spam.
-> **[Create my account]**
-> *Send a new code* · *Use a different email*
-
-Only "Not there? Check spam." is new; the address is bold.
-
-**Welcome back**: the same subtitle as sign-up, "We'll email you a 6-digit code
-— no password needed." Plus #80.
-
 ## 3. Home
 
 - **Remove the rotating motto line** (all five). The masthead is the date, then

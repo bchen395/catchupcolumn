@@ -136,14 +136,24 @@ export const Strings = {
     signOut: 'Sign out',
   },
 
+  // Sign-up and sign-in share one deck (UI_PASS §2, the owner's words).
+  auth: {
+    emailCodeDeck: (codeLength: number) =>
+      `We’ll email you a ${codeLength}-digit code — no password needed.`,
+  },
+
   // Agreeing to the Terms at sign-up (App Review Guideline 1.2). Apple asks that
   // people affirmatively agree to terms that rule out objectionable content and
   // abusive users, so the agreement is the button itself: the note names it
   // ("tapping Agree"), and `agreeCta` must keep saying "Agree" to match.
   terms: {
-    note: 'By tapping Agree, you accept our Terms of Service. The short version: we have zero tolerance for abusive or objectionable posts — we take them down, and remove whoever wrote them.',
-    readLink: 'Read the Terms of Service',
-    readLinkHint: 'Opens the Terms in a browser inside the app.',
+    // Short on purpose (UI_PASS §2): the zero-tolerance rules live in Terms
+    // §4–5, which the Review Notes point to.
+    note: 'By tapping Agree, you accept our Terms and Privacy Policy.',
+    termsLink: 'Terms',
+    termsLinkHint: 'Opens the Terms of Service in a browser inside the app.',
+    privacyLink: 'Privacy Policy',
+    privacyLinkHint: 'Opens the Privacy Policy in a browser inside the app.',
     agreeCta: 'Agree and email me a code',
   },
 

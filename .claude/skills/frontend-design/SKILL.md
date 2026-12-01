@@ -88,7 +88,8 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `ghost-label` | The ghost button's underlined label (BRAND §9): ink, Medium, a hairline rule set just below the letters; switches to a per-line text underline when the label wraps. Drawn by `form-button` `variant="ghost"` — reach for that, not this. Any tertiary text action, including a link out (`accessibilityRole="link"`), is a ghost `form-button`; don't hand-roll a `Pressable` + text. |
 | `lead-in-action` | A grey lead-in and its action on one line ("Already have an account? **Sign in**"): only the action is a button. Wraps at large text sizes. |
 | `auth-screen-shell` | Shared chrome for auth/onboarding screens. |
-| `terms-agreement` | Sign-up's Terms note and "Read the Terms of Service" link (BRAND §9), set between the email field and the Agree button. The button is the agreement, so sign-up's return key only closes the keyboard. |
+| `terms-agreement` | Sign-up's Terms note and its "Terms · Privacy Policy" links (BRAND §9), set between the email field and the Agree button. The button is the agreement, so sign-up's return key only closes the keyboard. |
+| `action-pair` | Two ghost actions on one line with a middle dot ("Terms · Privacy Policy", "Send a new code · Use a different email"). Each keeps its own 48pt box; wraps at large text. |
 | `code-field` | The 6-digit emailed-code input (digits only, OS autofill, wide tracking). Every screen that takes a code uses it — sign-in, sign-up, set-password. |
 | `password-setting` | Profile's one sign-in setting: "Set a password" / "Change your password" plus the note that it's optional. A password is never offered anywhere else — not in onboarding, never prompted. |
 | `group-card` | A Group row/card in lists. |
