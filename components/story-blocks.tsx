@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
@@ -21,6 +21,11 @@ type Props = {
 // Spacing above one block — a plain margin, so it works on a photo or a line
 // of text alike.
 type Space = { marginTop: number };
+
+// Room above a paragraph that opens on the lettrine (#82). The 36pt initial
+// sits on the reading line's 26pt box and rises ~10pt above it; without this
+// the top of the letter is clipped. Scales with Dynamic Type, as the type does.
+const LETTRINE_HEADROOM = 12;
 
 // Characters a lettrine never raises — the story would open on a lone mark.
 const NO_LETTRINE = /[\s"'“”‘’(){}[\].,!?;:—–-]/;
@@ -94,8 +99,15 @@ const StoryPhoto = ({
 };
 
 // The raised initial is an inline "lettrine", not a true CSS-float drop cap
-// (React Native has no float). It reads as the same flourish without risking a
-// clipped glyph. Skipped when the text opens on punctuation/whitespace.
+// (React Native has no float). Skipped when the text opens on punctuation or
+// whitespace.
+//
+// Its line height is the reading line's, not its own (#82, measured on the
+// simulator 2026-11-30): iOS takes a paragraph's line spacing from its first
+// character, so a 40pt lettrine line set every line of the opening paragraph
+// 40pt apart instead of 26. At 26 the paragraph reads like every other; the
+// headroom keeps the taller letter from being clipped, and only the first line
+// stands a few points taller.
 const StoryText = ({
   text,
   lettrine,
@@ -109,9 +121,12 @@ const StoryText = ({
   // By code point, so an opening emoji is never split into half a glyph.
   const initial = Array.from(trimmed)[0] ?? '';
   const raise = lettrine && initial !== '' && !NO_LETTRINE.test(initial);
+  const { fontScale } = useWindowDimensions();
 
   return (
-    <ThemedText style={[styles.read, style]}>
+    <ThemedText
+      style={[styles.read, style, raise && { paddingTop: LETTRINE_HEADROOM * fontScale }]}
+    >
       {raise ? <ThemedText style={styles.dropCap}>{initial}</ThemedText> : null}
       {raise ? trimmed.slice(initial.length) : text}
     </ThemedText>
@@ -136,7 +151,7 @@ const styles = StyleSheet.create({
   dropCap: {
     fontFamily: Typography.families.serifBold,
     fontSize: 36,
-    lineHeight: 40,
+    lineHeight: Typography.lineHeights.read,
     color: Colors.ink,
   },
 });

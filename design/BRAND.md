@@ -63,6 +63,8 @@ Type scale:
 
 Body text never below 16px; `meta`/`caption`/`kicker` are the only sub-16 sizes and are never sentence-length reading copy. Dynamic Type scales everything; only cover excerpts carry a scale cap (see v1 §6 rationale — decision survives), and the composer's pinned action bar caps its labels at 1.6× (§9).
 
+**The lettrine** (the story's raised first letter, Lora Bold 36 in ink) sits on the reading line's 26pt line height, never its own, with 12pt of headroom above the paragraph (scaled with Dynamic Type) so the letter isn't clipped. Decided by the owner 2026-11-30 (#82): iOS takes a paragraph's line spacing from its first character, so the old 40pt lettrine line set the whole opening paragraph 40pt apart while every later paragraph read at 26. Now only the first line stands a few points taller.
+
 ## 4. Illustration system — the paperboy's world
 
 The warmth engine, and the only place the app is allowed to be cute.
