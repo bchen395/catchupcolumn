@@ -90,6 +90,12 @@ Only "Not there? Check spam." is new; the address is bold.
   with "…") in place of "From Henry".
 - **No subtitle field.**
 
+## 8. A Group (the Group's page) — what's left
+
+The rest of §8 shipped (Lane C). Still open:
+- The invite ticket is replaced by the **press pass** in the redrawn set.
+- Share an invitation and the QR code: a test, in phone check batch 3.
+
 ## 9. The invite page (signed out)
 
 - **Signed-out visitors see first names and faces** of who's already there
