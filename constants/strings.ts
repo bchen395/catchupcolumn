@@ -147,6 +147,13 @@ export const Strings = {
     agreeCta: 'Agree and email me a code',
   },
 
+  // A Group's row on the Groups tab (UI_PASS §7): faces, then when the next
+  // edition comes out. Never who has or hasn't written.
+  groupsList: {
+    nextEdition: (day: string, time: string) => `Next edition ${day}, ${time}`,
+    memberCount: (n: number) => `${n} ${n === 1 ? 'member' : 'members'}`,
+  },
+
   // StatusBanner kicker lead-ins (BRAND §9) — warm small-caps voices, never
   // technical. Success wears the info dress; the words carry the good news.
   banner: {
@@ -408,7 +415,8 @@ export const Strings = {
   // The sender side: the group screen's "Invite your people" card.
   inviteCard: {
     title: 'Invite your people',
-    body: 'Anyone with this code can join. Read it out over the phone, text it, or show the code below to scan.',
+    // Just the one line (UI_PASS §8); the buttons below say the rest.
+    body: 'Anyone with this code can join.',
     // Small-caps label inside the §11 ticket, above the code.
     ticketLabel: 'Invite code',
     copyHint: 'Tap the ticket to copy the code',
