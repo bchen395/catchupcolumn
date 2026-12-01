@@ -209,6 +209,14 @@ export const Strings = {
     evening: (name: string) => (name ? `Good evening, ${name}` : 'Good evening'),
   },
 
+  // The Editions tab shows each Group's latest few editions, then this link
+  // to the Group's full list (UI_PASS §4).
+  editionsList: {
+    allEditions: (count: number) => `All ${count} editions →`,
+    allEditionsHint: (groupName: string) => `Opens every ${groupName} edition`,
+    groupTitle: 'All editions',
+  },
+
   // Home's editorial voice — the rotating lines that keep the screen feeling
   // freshly typeset each day. These are flavor copy in the paper's own voice,
   // NOT writing prompts (prompts are a deliberate non-feature): the CTA never

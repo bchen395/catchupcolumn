@@ -56,9 +56,9 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `illustrations/printing-press-scene` | The long-wait scene (vermilion lever knob). Exports `FlywheelSpokes`/`PressSheet` for the loader's animation. |
 | `illustrations/invite-ticket` | The §11 perforated ticket: drawn frame + dog stub, live-text code (Jost Bold, vermilion). Lives inside `invite-card`. Being replaced by a drawn press pass (BRAND §11, decided 2026-10-03); it stays until the artist's drawing lands. |
 | `illustrations/sleeping-dog-doodle` / `mug-doodle` | §11 hidden corner doodles (editions-list end, profile footer). ≤48px tall, never animated. |
-| `edition-lead` | The front-page lead story block (vermilion kicker — the cover's one accent, headline, byline, excerpt, read cue). |
-| `edition-secondary` | The cover's second story — mid-weight: optional photo, `title` headline, excerpt, read cue. |
-| `edition-brief-column` | One cell of the "IN BRIEF" grid (`rowTitle` headline, byline, 14px excerpt). |
+| `edition-lead` | The front-page lead story block (vermilion kicker — the cover's one accent, headline, byline, photo, read cue; no preview text). |
+| `edition-secondary` | The cover's second story — mid-weight: optional photo, `title` headline, byline, read cue. |
+| `edition-brief-column` | One cell of the "IN BRIEF" grid (optional thumb, `rowTitle` headline, byline). |
 | `edition-briefs-grid` | The "IN BRIEF" section: labeled rule header + two-column rows with hairline rules; odd last brief runs full-width. Reports tapped-cell frames for the enlarge overlay. |
 | `story-article` | One full post in the reader: headline, avatar byline, its pieces via `story-blocks`, then `story-foot-actions`. |
 | `story-blocks` | A post's text and photos in reading order (BRAND §5): text in the `read` voice with the lettrine on the first piece, photos flat in their orientation buckets, "Photo by" once under the first. Always fed `postBlocksOf(post)`. |
@@ -72,7 +72,8 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `report-story-sheet` | The report form on a `form-sheet`: optional note, "Send report" (sends in-app through `lib/report.ts`), thanks / failure states, "Email us instead" (the mailto fallback) on failure. |
 | `form-sheet` | A short form on a bottom sheet (BRAND §9): `paper`, top-rounded, hairline header rule, scrolling body, footer pinned above the keyboard (`use-keyboard-inset`), footer labels capped at `SHEET_ACTION_TEXT_CAP` (1.6×). Fades in; no grab handle (it doesn't drag); `dismissible={false}` while work is in flight. |
 | `story-reader-overlay` | The enlarge transition: tapped cover section grows into the full-screen reader (Modal + reanimated); reverse-shrinks on close. |
-| `edition-row` | One row of the Editions list: headline, folio line, and the lead story's first photo as its display copy (which it signs itself — a storage path, never a URL). Memoised. |
+| `edition-row` | One row of the Editions list: headline, folio line (with `new-flag` when unread), and the lead story's first photo as its display copy (which it signs itself — a storage path, never a URL). Memoised. `EditionListRow` builds one from a list-query edition. |
+| `new-flag` | The outlined vermilion NEW pill on an unread edition (Editions rows; Home's hero draws the same). |
 | `custom-tab-bar` | The 5-slot bar with the raised ink-black "+". |
 | `compose-sheet-provider` / `compose-group-sheet` | The "write for…" group-picker sheet the "+" opens. |
 | `composer/*` | The composer (BRAND §9 → "The composer"): `composer-page` (the sheet — headline, rule, the flow of `composer-text-piece` fields and `composer-photo`s), `compose-action-bar` (pinned tools bar: icon-only photo button with its n/4 count, icon-only today's-date button, the soft-grey status; labels capped at 1.6×), `composer-done-button` (the header's "Done", the one finishing action), `composer-masthead` (Group name/switcher + dateline), `composer-status` (the status line's ranking). Editing rules live in `lib/composer-blocks.ts`; draft/autosave/uploads in `hooks/use-composer-draft.ts`; cursor and backspace behaviour in `hooks/use-block-editor.ts`. |

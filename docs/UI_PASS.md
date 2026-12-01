@@ -71,24 +71,6 @@ Only "Not there? Check spam." is new; the address is bold.
 - **The paperboy stays static** (owner: "for now"). Riding in is a post-launch
   maybe.
 
-## 4. Editions tab
-
-- Each Group shows its **latest 3 editions, then "All N editions →"**, which
-  opens that Group's full list. No collapsing.
-- Rows get the same **NEW** marker as Home until read.
-- Drop "writers" from the row's line ("6 STORIES").
-- **One hidden dog stays**, at the very end. A dog per Group is post-launch.
-
-## 5. An edition (front page)
-
-- **Drop "· N writers"** from the masthead line everywhere. It always equals
-  the story count (one story per person per week). LOOP_SPEC §3a drops the whole
-  line for one-story editions; do both in one change.
-- **Front-page cards: headline, photo and byline only.** No preview text, no
-  greeked bars.
-- **An untitled story uses its opening words as the headline** (about 8 words,
-  with "…") in place of "From Henry".
-- **No subtitle field.**
 
 ## 7. Groups tab
 

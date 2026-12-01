@@ -4,13 +4,12 @@ import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
 import { Typography } from '@/constants/typography';
 import { displayRatioFor, useImageOrientation } from '@/hooks/use-image-orientation';
-import { coverPhotoFor, deckFor, headlineFor } from '@/lib/edition-layout';
+import { coverHeadlineFor, coverPhotoFor } from '@/lib/edition-layout';
 import { photoDisplayPath } from '@/lib/post-blocks';
 import type { PostWithAuthor } from '@/types';
 
 import { Avatar } from './avatar';
 import { EditorialPhoto } from './editorial-photo';
-import { GreekedLines } from './greeked-lines';
 import { ThemedText } from './themed-text';
 
 type Props = {
@@ -18,31 +17,19 @@ type Props = {
   onPress: () => void;
 };
 
-// The front-page lead: kicker, heavy headline, byline, the photo, then a short
-// newsprint excerpt that dissolves into greeked lines — the story visibly
-// continues in the reader. Landscape and square photos run the full measure
-// with the text below; a portrait photo sits in its own column with the text
-// running beside it, newspaper-style. The whole block is the tap target.
-// The photo is the post's first (its display copy); the rest wait in the
-// reader.
+// The front-page lead: kicker, heavy headline, byline, then the photo. No
+// preview text (UI_PASS §5, 2026-11-08): the cover is headline, photo and
+// byline, and the story is in the reader. Landscape and square photos run the
+// full measure; a portrait photo runs at a column's width so it doesn't
+// become a poster. The whole block is the tap target. The photo is the post's
+// first (its display copy); the rest wait in the reader.
 export const EditionLead = ({ post, onPress }: Props) => {
-  const headline = headlineFor(post);
+  const headline = coverHeadlineFor(post);
   const photo = coverPhotoFor(post);
   const photoPath = photo ? photoDisplayPath(photo) : null;
   const { orientation, onNaturalSize } = useImageOrientation(photoPath, photo);
   // Until the photo reports its shape, lay out as landscape — the common case.
   const portrait = orientation === 'portrait';
-
-  // Newsprint teaser + greeked continuation. Capped scaling so accessibility
-  // sizes grow it without blowing up the page; full reading is the 17px reader.
-  const teaser = (lines: number) => (
-    <>
-      <ThemedText style={styles.deck} numberOfLines={lines} maxFontSizeMultiplier={1.6}>
-        {deckFor(post, 160)}
-      </ThemedText>
-      <GreekedLines lines={3} style={styles.greek} />
-    </>
-  );
 
   return (
     <Pressable
@@ -58,30 +45,14 @@ export const EditionLead = ({ post, onPress }: Props) => {
         <ThemedText style={styles.byline} numberOfLines={2}>By {post.author.display_name}</ThemedText>
       </View>
 
-      {photoPath && portrait ? (
-        // Portrait: the photo holds one column, the teaser runs beside it.
-        <View style={styles.sideBySide}>
-          <EditorialPhoto
-            imageUrl={photoPath}
-            photoAspectRatio={displayRatioFor('portrait')}
-            onNaturalSize={onNaturalSize}
-            style={styles.portraitPhoto}
-          />
-          <View style={styles.sideText}>{teaser(8)}</View>
-        </View>
-      ) : (
-        <>
-          {photoPath ? (
-            <EditorialPhoto
-              imageUrl={photoPath}
-              photoAspectRatio={displayRatioFor(orientation ?? 'landscape')}
-              onNaturalSize={onNaturalSize}
-              style={styles.photo}
-            />
-          ) : null}
-          {teaser(3)}
-        </>
-      )}
+      {photoPath ? (
+        <EditorialPhoto
+          imageUrl={photoPath}
+          photoAspectRatio={displayRatioFor(orientation ?? 'landscape')}
+          onNaturalSize={onNaturalSize}
+          style={[styles.photo, portrait && styles.portraitPhoto]}
+        />
+      ) : null}
 
       <ThemedText style={styles.readCue}>READ THE STORY →</ThemedText>
     </Pressable>
@@ -102,20 +73,11 @@ const styles = StyleSheet.create({
   // like a printed plate, no bleed, no tilt (BRAND §5).
   photo: {
     marginTop: Layout.padding.xs,
-    marginBottom: Layout.padding.md,
   },
-  sideBySide: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Layout.padding.md,
-    marginTop: Layout.padding.xs,
-  },
+  // A portrait plate at full measure would fill the screen; a column's
+  // width keeps the cover a page.
   portraitPhoto: {
-    width: '46%',
-  },
-  sideText: {
-    flex: 1,
-    gap: Layout.padding.sm,
+    width: '62%',
   },
   // The front page's one vermilion kicker (BRAND §2 budget) — the lead earns
   // the accent; every other cover label stays ink.
@@ -139,16 +101,6 @@ const styles = StyleSheet.create({
     fontFamily: Typography.families.serifItalic,
     fontSize: Typography.sizes.body,
     color: Colors.inkSoft,
-  },
-  deck: {
-    fontFamily: Typography.families.serif,
-    fontSize: Typography.sizes.excerpt,
-    lineHeight: Typography.lineHeights.excerpt,
-    color: Colors.inkSoft,
-  },
-  // Half-line of air so the bars sit on the text's rhythm.
-  greek: {
-    marginTop: 2,
   },
   // An affordance label in the tertiary-button voice: bare ink small caps.
   // Not vermilion — the kicker already spends the lead's accent (BRAND §2).
