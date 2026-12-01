@@ -74,13 +74,19 @@ and published.**
   shown, no Report or Block on your own story), photos on Home, Editions and
   the composer, profile save, sign-out. The owner tested the four deployed
   functions (publish, email, push, report) before the OTA.
-- **Not checked on build 10 since the OTA** (the owner chose to defer them):
-  that the OTA applied at all, push arriving, tapping a push with the app
-  killed and open, pushes stopping after sign-out, an https link opening the
-  app, password sign-in. **Push receive and push tap are the two that matter
-  before release:** #89 changed how the push token is saved and how a tapped
-  push is routed, and nothing but a phone can show either. The rest fold into
-  §3.
+- **Checked on build 10 by the owner, 2026-11-30 (Next steps, Step 1):**
+  - The OTA applied: after two cold launches, Set a password shows #77's
+    read-only Email field.
+  - Push arrives as T1 after Publish now (two editions, "Push test 1" and "2",
+    left in T1's Test Group). Tapping it opens the edition from a killed app
+    (from Notification Center) and from the background. So #89's token save
+    and push routing work.
+  - **Strong Password: still not offered** on Change your password, an
+    account that already had a password saved in the Keychain. **Accepted for
+    1.0** (owner, 2026-11-30; bugs.md L6). Not tried: a first-time Set a
+    password, or the update-saved-password prompt after *Forgot your password?*.
+- Still unchecked on build 10, folded into Step 5's batch 3: pushes stopping
+  after sign-out, an https link opening the app, password sign-in.
 - T1's Test Group now has Edition No. 1 ("Simulator walkthrough", one photo).
 
 **Code:** `main` at `383da9c` (#89), plus the 2026-11-14 records PR. CI is
@@ -210,9 +216,8 @@ passed apart from the keyboard (fixed in #74). T1's query passed 2026-11-04:
 The exceptions:
 - Set a password gets no strong-password suggestion or Keychain save. It was
   accepted for 1.0 on 11-04, then **fixed in #77 on 11-05** after a re-run
-  (bugs.md L6). **Re-check it on the phone after the OTA:** the Strong
-  Password suggestion, the save, and the update-saved-password prompt after
-  *Forgot your password?*. The sign-in screen offers to save and autofills,
+  (bugs.md L6). **Re-checked 2026-11-30: still no Strong Password;
+  accepted for 1.0** (Live state above). The sign-in screen offers to save and autofills,
   so the entitlement works.
 - 2026-11-05: a session over a day old asked for a code on Set a password,
   and the right code saved (a wrong code wasn't tried).
@@ -261,7 +266,7 @@ Finished and kept for the record: phone check batches 1 and 2 (11-03/04), App
 Store Connect fields (11-04/05), the review account and demo Group (11-08), the
 hardening pass and first OTA (11-14).
 
-### Step 1. Close out the 11-14 OTA — [owner], 10 minutes, on the phone
+### Step 1. Close out the 11-14 OTA — [owner] — **done 2026-11-30** (Live state)
 
 1. Cold-launch build 10 twice. Home loading means the OTA applied.
 2. Publish in T1's Test Group; see the push arrive; tap it once with the app

@@ -288,7 +288,15 @@ isn't mistaken for an oversight. The operator's side of them is in
   Passing it is required. The pre-insert `created_by === auth.uid()` assertion
   plus the RLS `with check` are the correct belt-and-braces. **No change.**
 
-### ~~L6. Set a password gets no strong-password suggestion or Keychain save~~ — FIXED 2026-11-05 (#77), device re-check pending
+### L6. Set a password gets no strong-password suggestion — ACCEPTED for 1.0 (2026-11-30)
+- **Device re-check (owner, 2026-11-30, build 10 with the OTA): #77 didn't
+  fix it.** Change your password, on an account whose password was already
+  saved in the Keychain, showed the read-only Email field but iOS offered no
+  Strong Password. The saved password itself was there. **Accepted for 1.0**
+  (owner): people type their own password, sign-in autofills, and a password
+  is optional. The untried fallback stays an editable username field. Not
+  re-checked: a first-time Set a password, and the update prompt after
+  *Forgot your password?*. Revisit alongside Sign in with Apple.
 - **Update (owner, 2026-11-05): fixed after all,** since the fix rides the
   batched OTA at no extra cost. #77 adds the read-only Email field below.
   Re-check after the OTA. If iOS ignores a non-editable username field, the
