@@ -252,20 +252,16 @@ const emailPiecesOf = (post: EditionEmailPost): EmailPiece[] =>
   });
 
 // Flat editorial photo (BRAND §5): square corners, no rotation, no frame, no
-// shadow — just a hairline edge (newsprint photos have edges). The Jost credit
-// ("Photo by Ruth", left-aligned below) runs once per post, under its first
-// photo: one person took them all, and four identical credits read as noise.
-// The taped polaroid is retired.
-const renderPhoto = (src: string, alt: string, credit: string | null): string => `
+// shadow — just a hairline edge (newsprint photos have edges). No credit line:
+// the byline names the writer and every photo is theirs (#81). The alt text
+// still says whose it is. The taped polaroid is retired.
+const renderPhoto = (src: string, alt: string): string => `
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 4px 0 18px 0;">
     <tr>
       <td style="font-size: 0; line-height: 0;">
         <img src="${escape(src)}" alt="${escape(alt)}" width="100%" style="display: block; width: 100%; height: auto; border: 1px solid ${HAIRLINE};">
       </td>
-    </tr>${credit ? `
-    <tr>
-      <td style="padding: 8px 0 0 0; font-family: ${SANS}; font-size: 12px; letter-spacing: 0.4px; color: ${INK_SOFT};">${escape(credit)}</td>
-    </tr>` : ''}
+    </tr>
   </table>`;
 
 // One text piece: paragraphs split on blank lines, single newlines kept.
@@ -311,8 +307,7 @@ const renderPost = (post: EditionEmailPost, isLast: boolean): string => {
       const alt = photoCount === 1
         ? `Photo by ${post.author_name}`
         : `Photo ${photoIndex} of ${photoCount} by ${post.author_name}`;
-      const credit = photoIndex === 1 ? `Photo by ${firstName(post.author_name)}` : null;
-      return renderPhoto(piece.src, alt, credit);
+      return renderPhoto(piece.src, alt);
     })
     .join('');
 

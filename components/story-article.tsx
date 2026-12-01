@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
 import { Typography } from '@/constants/typography';
-import { firstName, headlineFor } from '@/lib/edition-layout';
+import { headlineFor } from '@/lib/edition-layout';
 import { postBlocksOf } from '@/lib/post-blocks';
 import type { PostWithAuthor } from '@/types';
 
@@ -19,8 +19,8 @@ type Props = {
 // One contributor's full story, as read in the reader. Headline (the post's
 // title or a warm byline fallback), an avatar byline, then the post itself:
 // its writing and up to four photos in the order they were set, the first
-// photo credited and the first text piece opening on a raised initial
-// (StoryBlocks). Posts from before multi-photo read as they always did —
+// text piece opening on a raised initial (StoryBlocks). No photo credit: the
+// byline names the writer, and every photo is theirs (#81). Posts from before multi-photo read as they always did —
 // their one photo above the text. Report and Take down sit at the foot
 // (StoryFootActions).
 export const StoryArticle = ({ post }: Props) => {
@@ -40,10 +40,7 @@ export const StoryArticle = ({ post }: Props) => {
         </View>
       </View>
 
-      <StoryBlocks
-        blocks={postBlocksOf(post)}
-        credit={`Photo by ${firstName(author.display_name)}`}
-      />
+      <StoryBlocks blocks={postBlocksOf(post)} />
 
       <StoryFootActions post={post} />
     </View>

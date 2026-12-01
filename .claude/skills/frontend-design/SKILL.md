@@ -48,7 +48,7 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `themed-view` | A `paperWarm` surface; `card` = paper + hairline edge, for boxed overlay content only. |
 | `app-image` | Any image — expo-image wrapper with fade-in, caching, quiet ink-wash placeholder. |
 | `icon` | Rendering an `IconDescriptor` from `constants/icons.ts`. |
-| `editorial-photo` | Any user photo (BRAND §5): flat, square, hairline edge, optional "Photo by Ruth" credit. Replaces the deleted polaroid. For a post photo pass `photoDisplayPath(photo)` — never `image_url`, the print master; a surface that shows a post as one picture takes `coverPhotoFor(post)`. |
+| `editorial-photo` | Any user photo (BRAND §5): flat, square, hairline edge, no credit line (#81). Replaces the deleted polaroid. For a post photo pass `photoDisplayPath(photo)` — never `image_url`, the print master; a surface that shows a post as one picture takes `coverPhotoFor(post)`. |
 | `illustrations/rolled-paper-glyph` | The colophon/masthead dingbat — the one sanctioned inked mark on editorial surfaces. |
 | `illustrations/paperboy-mark` | The brand mark: paperboy on his bike (vermilion cap). Exports wheel geometry + `WheelSpokes` so the loader can spin the wheels. |
 | `illustrations/paperboy-mailbox-scene` | Empty-editions doodle: the paperboy waiting at a flag-down mailbox. |
@@ -61,7 +61,7 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `edition-brief-column` | One cell of the "IN BRIEF" grid (`rowTitle` headline, byline, 14px excerpt). |
 | `edition-briefs-grid` | The "IN BRIEF" section: labeled rule header + two-column rows with hairline rules; odd last brief runs full-width. Reports tapped-cell frames for the enlarge overlay. |
 | `story-article` | One full post in the reader: headline, avatar byline, its pieces via `story-blocks`, then `story-foot-actions`. |
-| `story-blocks` | A post's text and photos in reading order (BRAND §5): text in the `read` voice with the lettrine on the first piece, photos flat in their orientation buckets, "Photo by" once under the first. Always fed `postBlocksOf(post)`. |
+| `story-blocks` | A post's text and photos in reading order (BRAND §5): text in the `read` voice with the lettrine on the first piece, photos flat in their orientation buckets. No photo credit (#81). Always fed `postBlocksOf(post)`. |
 | `story-reader` | Host-agnostic reader body + Next/Previous paging; rendered by both the `[postId]` route and the enlarge overlay. |
 | `story-foot-actions` | The foot of a story (BRAND §9 → Moderation affordances): a hairline rule over one line per action this reader has — `report-story-link` and `block-author-link` unless it's their story, `take-down-story-link` if they moderate the Group. Add a new story action as one more line here, gated the same way; don't give it its own rule or layout. Renders nothing when there's nothing to offer. |
 | `story-foot-link` | One quiet line in that foot: `ui` text in `inkSoft` (`destructive` → `error`), centered, 48px target, `busy` swaps the label for a spinner. Every story action draws through it. |
