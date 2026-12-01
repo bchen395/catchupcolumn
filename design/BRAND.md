@@ -143,6 +143,8 @@ Flat editorial. **The polaroid (tape, tilt, white frame) is fully retired** — 
   example and a family example by day (`Strings.groupCreate.nameExamples`) so
   neither audience reads as the afterthought.
 - **No gamification** — v1's rule survives verbatim: no streaks, badges, counters, confetti. The ritual devices (dateline strip, NEW pill, stamps) express the weekly rhythm; presence is celebrated, absence is invisible.
+- **A one-writer week is a letter, not a thin edition** (LOOP_SPEC §3a, built 2026-12-01). The email's kicker is `A LETTER FROM RUTH` in place of `NEW EDITION`, its folio keeps only `EDITION NO. 12` ("1 story · 1 writer" reads as a score), the greeting says "Ruth wrote to {group} this week" (the writer's own copy: "your letter to {group} went out this week"), and the subject and preheader say "a letter from Ruth". The push is `A letter from Ruth` / `Ruth wrote to {group} this week.`, except to Ruth and to anyone who has blocked her, who get "Your Group is ready!". Counted per reader, after their blocks. No new illustration: editions stay drawing-free.
+- **An empty week tells only the moderators** (LOOP_SPEC §3b): one push, `No paper this week` / `Nothing was filed for {group}. The press is open for next {day}.`, opening the composer. Never the whole Group: a broadcast that nobody wrote is what ends a friend Group.
 
 ## 9. Components
 

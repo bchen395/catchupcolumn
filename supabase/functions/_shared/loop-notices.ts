@@ -2,6 +2,7 @@
 //
 // The weekly loop's pushes other than "Your Group is ready!" (docs/LOOP_SPEC.md):
 //   • the reminder before the deadline (§2) — sendDueReminders
+//   • the note to moderators when a week had nothing (§3b) — sendEmptyWeekNotes
 //
 // Called from compile-editions on every cron tick, with the service-role
 // client (claim_due_reminders is granted to service_role only). Push only,
@@ -126,4 +127,82 @@ export async function sendDueReminders(client: SupabaseClient): Promise<Reminder
     console.log(`Reminders: ${recipients.length} member(s), ${sent} push(es) sent, ${failed} failed.`);
   }
   return { recipients: recipients.length, pushes_sent: sent, pushes_failed: failed };
+}
+
+// ---------------------------------------------------------------------------
+// The empty week (LOOP_SPEC §3b)
+// ---------------------------------------------------------------------------
+
+// Mirrors compile-editions' tolerance: the note is claimed in the same window
+// the compile just skipped.
+const EMPTY_WEEK_TOLERANCE_MINUTES = 30;
+
+type EmptyWeekNote = {
+  group_id: string;
+  group_name: string;
+  slot_day: string;
+  recipients: { user_id: string; tokens: string[] | null }[];
+};
+
+// To the moderators only, never the Group. Quiet: no blame, no count, and the
+// way back in is the next line.
+export const emptyWeekCopy = (groupName: string, slotDay: string): { title: string; body: string } => ({
+  title: 'No paper this week',
+  body: `Nothing was filed for ${groupName}. The press is open for next ${slotDay}.`,
+});
+
+export type EmptyWeekResult = { groups: number; pushes_sent: number; pushes_failed: number };
+
+// For each Group the compile just skipped for having no posts, claim the
+// slot's note (claim_empty_week_note decides whether there is one) and push
+// it. Claimed before sending, never released, like the reminder.
+export async function sendEmptyWeekNotes(
+  client: SupabaseClient,
+  skippedGroupIds: string[],
+): Promise<EmptyWeekResult> {
+  const messages: ExpoPushMessage[] = [];
+  let groups = 0;
+  for (const groupId of skippedGroupIds) {
+    const { data, error } = await client.rpc('claim_empty_week_note', {
+      p_group_id: groupId,
+      p_tolerance_minutes: EMPTY_WEEK_TOLERANCE_MINUTES,
+    });
+    if (error) {
+      console.error(`claim_empty_week_note failed for ${groupId}: ${error.message}`);
+      continue;
+    }
+    const note = data as EmptyWeekNote | null;
+    if (!note) continue;
+    groups += 1;
+    const { title, body } = emptyWeekCopy(note.group_name, note.slot_day);
+    for (const r of note.recipients) {
+      for (const to of r.tokens ?? []) {
+        messages.push({
+          to,
+          title,
+          body,
+          // Opens the composer for the Group: the press is open.
+          data: { compose_group_id: note.group_id },
+          sound: 'default',
+          channelId: 'default',
+        });
+      }
+    }
+  }
+
+  let sent = 0;
+  let failed = 0;
+  const deadTokens: string[] = [];
+  for (let i = 0; i < messages.length; i += EXPO_PUSH_BATCH_SIZE) {
+    const result = await sendExpoPushBatch(messages.slice(i, i + EXPO_PUSH_BATCH_SIZE));
+    sent += result.sent;
+    failed += result.failed;
+    deadTokens.push(...result.deadTokens);
+  }
+  await pruneDeadPushTokens(client, deadTokens);
+
+  if (groups > 0) {
+    console.log(`Empty-week notes: ${groups} Group(s), ${sent} push(es) sent, ${failed} failed.`);
+  }
+  return { groups, pushes_sent: sent, pushes_failed: failed };
 }

@@ -35,12 +35,23 @@ const SIGNED_PHOTO = (seed: number, w = 1280, h = 960) => {
   return url + 'x'.repeat(Math.max(0, SIGNED_URL_LENGTH - url.length));
 };
 
+// One id per writer, so a fixture with two writers is an edition and one with
+// one writer is a letter (isLetter counts author ids, LOOP_SPEC §3a).
+const authorIds = new Map<string, string>();
+const authorIdFor = (name: string): string => {
+  if (!authorIds.has(name)) {
+    const n = String(authorIds.size + 2).repeat(8).slice(0, 8);
+    authorIds.set(name, `${n}-2222-2222-2222-222222222222`);
+  }
+  return authorIds.get(name)!;
+};
+
 let postSeq = 0;
 const post = (overrides: Partial<EditionEmailPost>): EditionEmailPost => {
   postSeq += 1;
   return {
     id: `post-${postSeq}`,
-    author_id: '22222222-2222-2222-2222-222222222222',
+    author_id: authorIdFor(overrides.author_name ?? 'Ruth Williams'),
     title: null,
     body: 'The tomatoes finally came in this week. Your grandfather says he grew them; the truth is the rain did.',
     image_url: null,
@@ -66,7 +77,7 @@ const payload = (
     group_id: '11111111-1111-1111-1111-111111111111',
     group_name: 'The Sunday Dispatch',
     posts,
-    recipient_display_name: 'Ruth',
+    recipient_display_name: 'Alex',
     unsubscribe_url: 'https://example.supabase.co/functions/v1/unsubscribe?token=00000000-0000-0000-0000-000000000000',
     edition_web_url: 'https://www.catchupcolumn.com/edition/00000000-0000-0000-0000-000000000000',
     start_your_own_url: 'https://www.catchupcolumn.com/start',

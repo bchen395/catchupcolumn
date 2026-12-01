@@ -3,7 +3,7 @@
 // reminderCopy: the three cases of LOOP_SPEC §2, and the name list matching
 // Home's (three named, then "N others").
 
-const { reminderCopy } = await import('./loop-notices.ts');
+const { emptyWeekCopy, reminderCopy } = await import('./loop-notices.ts');
 
 const assertEquals = (actual: unknown, expected: unknown) => {
   if (actual !== expected) throw new Error(`expected ${String(expected)}, got ${String(actual)}`);
@@ -42,4 +42,10 @@ Deno.test('nothing written: who has, never who hasn’t', () => {
     reminderCopy({ ...base, writer_names: ['Ruth', 'Sam', 'Ana', 'Lee', 'Kim'] }).body,
     'Ruth, Sam, Ana, and 2 others have written this week — there’s still time to add yours.',
   );
+});
+
+Deno.test('the empty week: moderators hear it quietly, with the way back in', () => {
+  const copy = emptyWeekCopy('The Crew', 'Sunday');
+  assertEquals(copy.title, 'No paper this week');
+  assertEquals(copy.body, 'Nothing was filed for The Crew. The press is open for next Sunday.');
 });

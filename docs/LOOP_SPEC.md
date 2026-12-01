@@ -76,45 +76,13 @@ composer. NUDGE_SPEC is deleted; its binding rules sit at the top of
 
 ---
 
-## 3. Thin weeks and empty weeks
+## 3. Thin weeks and empty weeks — built 2026-12-01
 
-### 3a. A one-story edition reads as a letter
-
-Called for in POSITIONING §3 and never finished. Part of it exists: the reader
-has an `isSingle` branch (`app/edition/[id]/index.tsx:197`) and the email
-subject has a single-writer form (`_shared/edition-email.ts:160`).
-
-- **Audit first.** Render a one-story edition in the reader and through the
-  email fixture renderer. Write down what still says "edition" where it should
-  say "letter".
-- **Push copy for a single-writer edition:** `A letter from {first name}` /
-  `{first name} wrote to {group} this week.` in place of "Your Group is
-  ready!". Lives beside the existing push copy in
-  `_shared/edition-dispatch.ts`.
-- **Reader and email:** the masthead line drops "1 story · 1 writer", which
-  reads as a score. Keep the Group name, the date and the edition number. The
-  rest is a design call inside BRAND §9; no new illustration (illustrations
-  stay out of editions).
-- Add a one-story fixture to the email preview set if there isn't one.
-
-### 3b. A week with nothing
-
-Today `compile_due_editions` records `skipped_no_posts` and nobody is told.
-Keep not publishing. Add:
-
-- **A quiet note to the Group's moderators only**, by push, when a slot is
-  skipped: `No paper this week` / `Nothing was filed for {group}. The press is
-  open for {next day}.` Deep link to the composer. One per skipped slot,
-  guarded by `group_slot_notices` with its own `kind`. Skip single-member
-  Groups. Respect `push_subscribed`.
-- **Not the whole Group.** A broadcast that nobody wrote is the signal that
-  ends a friend Group. The organizer is the one who can act on it.
-- **Home:** `ThisWeekStrip` needs no change. It already says "No stories yet
-  this week — yours could be the first."
-
-**Done when:** a one-writer week arrives as a letter in push, email and reader;
-an empty week sends one push to moderators and nothing to anyone else; invoking
-the cron twice sends neither twice.
+Shipped: a one-writer edition arrives as a letter in the email and the push
+(`isLetter`, `editionPushCopy`; BRAND §8), and the reader's masthead keeps only
+the edition number (Lane C, UI_PASS §5). An empty slot sends one push to the
+moderators only (`claim_empty_week_note`, `sendEmptyWeekNotes`), guarded by
+`group_slot_notices`. Deploys with Step 3c (HANDOFF).
 
 ---
 
