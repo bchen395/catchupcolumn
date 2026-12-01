@@ -16,8 +16,9 @@ type Props = {
   description: string | null;
   coverImageUrl: string | null;
   memberCount: number;
-  // Signed-in invitees get faces + names; anon previews pass undefined and
-  // fall back to the count-only line.
+  // Faces and names of up to six members, signed in or not (UI_PASS §9; the
+  // anon tier sends first names only). Empty or undefined falls back to the
+  // count-only line.
   memberSample?: InvitePreviewMember[];
   // "A new edition every Sunday morning." — omitted for anon previews.
   cadenceLine?: string | null;

@@ -438,11 +438,12 @@ export const Strings = {
     qrShowCta: 'Show a code to scan',
     qrHideCta: 'Hide the code',
     qrCaption: 'Have them point their phone camera here.',
-    // Code-first on purpose: custom-scheme links aren't tappable in iMessage,
-    // so the code must carry the invite on its own; the link is a bonus for
-    // places that do linkify it.
+    // Link first, code second (LOOP_SPEC §1). The link is https, so iMessage
+    // makes it tappable: with the app it opens the invitation, without it a
+    // web page that names the Group and gets them the app. The code is the
+    // backstop for anyone who types it in after installing.
     shareMessage: (name: string, code: string, link: string) =>
-      `You’re invited to “${name}” on Catch Up Column! Open the app and enter code ${code}. Or tap this link: ${link}`,
+      `You’re invited to “${name}” on Catch Up Column: ${link} (or enter code ${code} in the app).`,
   },
 
   // The Group page's member list, and the moderator's removal tools (BRAND §9

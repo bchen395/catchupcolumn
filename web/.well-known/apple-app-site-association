@@ -2,17 +2,25 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["6RDS3S724Z.com.catchupcolumn.app"],
+        "appIDs": [
+          "6RDS3S724Z.com.catchupcolumn.app"
+        ],
         "components": [
           {
             "/": "/edition/*",
-            "comment": "Edition permalinks open directly in the app; everything else (/, /privacy, /terms, /support, /delete-account) stays in the browser."
+            "comment": "Edition permalinks open directly in the app."
+          },
+          {
+            "/": "/join/*",
+            "comment": "Invite links (LOOP_SPEC §1) open the app's join screen; app/+native-intent.tsx maps /join/{code} to /group/join?code=. Everything else (/, /privacy, /terms, /support, /delete-account) stays in the browser."
           }
         ]
       }
     ]
   },
   "webcredentials": {
-    "apps": ["6RDS3S724Z.com.catchupcolumn.app"]
+    "apps": [
+      "6RDS3S724Z.com.catchupcolumn.app"
+    ]
   }
 }

@@ -36,8 +36,9 @@ import { goBackOr } from '@/lib/navigation';
 import { savePendingInvite } from '@/lib/pending-invite';
 import type { InvitePreview, InvitePreviewDetails } from '@/types';
 
-// The join screen is the invite-link landing page (catchupcolumn://group/join
-// ?code=X) and the manual "I was read a code over the phone" path. Two modes:
+// The join screen is the invite-link landing page (https://www.catchupcolumn
+// .com/join/X, rewritten by app/+native-intent.tsx; older links use
+// catchupcolumn://group/join?code=X) and the manual "I was read a code over the phone" path. Two modes:
 // code entry, and — once a code resolves — the invitation itself, rendered as
 // a special edition of the Group's paper (InviteHero). Reachable logged-out
 // on purpose: an invitee should see what they're joining before signup.
@@ -61,7 +62,8 @@ const JoinGroupScreen = () => {
   const [overSkeleton, setOverSkeleton] = useState(false);
   const [joining, setJoining] = useState(false);
 
-  // Details (cadence, faces, is_member) only exist for signed-in lookups.
+  // Details (cadence, is_member) only exist for signed-in lookups. Faces and
+  // first names come with both tiers (UI_PASS §9).
   const details = preview && 'is_member' in preview ? preview : null;
 
   const lookup = async (rawCode: string): Promise<void> => {
@@ -216,7 +218,7 @@ const JoinGroupScreen = () => {
                     description={preview.description}
                     coverImageUrl={preview.cover_image_url}
                     memberCount={preview.member_count}
-                    memberSample={details?.member_sample}
+                    memberSample={preview.member_sample}
                     cadenceLine={
                       details
                         ? Strings.invite.cadence(

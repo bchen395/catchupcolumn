@@ -105,10 +105,10 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `home-hero` | Home's hero slot (BRAND §8 "Home is a front page"): the latest edition as a story-led miniature front (lead photo → cover → type-only fallbacks), plus the `FirstEditionHero` coming-soon variant for week one. |
 | `this-week-strip` | Home's rule-framed dateline: next publish moment, decorative face row of this week's writers, the rule-riding paperboy (Home's one doodle), the bylines sentence (never who hasn't written), and a ghost "Write yours" until you've written. |
 | `also-new-editions` | Under Home's hero: one "Also new: {Group} →" line per other Group's recent unread edition. |
-| `invite-hero` | The invitation as a one-page special edition (vermilion kicker, `display` masthead, flat cover photo, member byline, cadence dateline). |
+| `invite-hero` | The invitation as a one-page special edition (vermilion kicker, `display` masthead, flat cover photo, member faces and first names — signed in or out, UI_PASS §9 — and the cadence dateline, signed in only). `web/join/` draws the same page for the browser. |
 | `avatar-stack` | Overlapping member faces for the invitation byline; decorative (hidden from screen readers). |
 | `pending-invite-banner` | The hairline-band "Joining {name}" strip on auth screens while an invite is pending. |
-| `invite-card` | The group screen's sender-side invite card: tap-to-copy code, code-first share, QR on a hard-white paper card. Its copy says what the code is for, never that "anyone" can join with it — a removed person can't. |
+| `invite-card` | The group screen's sender-side invite card: tap-to-copy code, link-first share (the https `/join/{code}` link, then the code), QR of the same link on a hard-white paper card. Its copy says what the code is for, never that "anyone" can join with it — a removed person can't. |
 
 ## Decisions newer than BRAND.md (drift notes)
 

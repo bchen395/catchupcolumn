@@ -252,6 +252,7 @@ Open:
 | 11-08 | **The UI pass, decided screen by screen:** all in `docs/UI_PASS.md`. Also: **Sign in with Apple** is the first update after launch, not 1.0; **dark mode** waits until after launch; the paperboy stays static. The illustrations are drawn by someone the owner knows personally: **no fee and no fixed dates**; the owner asks for pieces when they're needed (this replaces the "commission, finals ~11-07" framing in §7 and ILLUSTRATION_REWORK) |
 | 11-13 | **Real test Groups before submission, after the art** (POSITIONING §0): two or three Groups (the owner's friends, the owner's partner's friends, one family) on **external TestFlight**, so Beta App Review is back. The wait is spent building `docs/LOOP_SPEC.md`. **A draft still publishes** at the deadline (`posts.filed_at`, ignored by the compiler). Revenue leads with a monthly printed paper |
 | 11-14 | **Publish the OTA now** rather than after the UI pass, iOS only, and **defer the phone checks** of it (Live state lists them). `unsubscribe` still waits for release day |
+| 11-30 | **Faces and first names on the public web join page too** (UI_PASS §9), not only in the app: the app's signed-out preview and `web/join` call the same anon RPC, so hiding them on the web would be presentation, not protection. The page is `noindex`; the privacy policy says what an invite shows |
 | 11-05 | **Drop the EU for 1.0** rather than publish a trader address, phone and email on EU product pages: 147 of 175 regions (UK, Norway, Iceland, Liechtenstein and Switzerland stay). When the EU comes back, the email is support@. **Fix the Keychain gap after all** (#77, rides the OTA). **Hold Expo patch drift** in `expo.install.exclude` until the final build (#78) |
 
 ## Next steps — the one launch list (2026-11-15)
@@ -304,9 +305,18 @@ Then three lanes, *parallel*:
 
 - **Lane A — invite and join:** LOOP_SPEC §1 (https link, `web/join`, AASA,
   routing, share message) together with UI_PASS §9 (faces on the signed-out
-  invite preview, **server**). Needs the owner's answer on faces on the web
-  page first (Decisions the owner owes). Merging `web/` publishes it. Check on
-  the phone whether `/join/*` works by OTA or needs the final build.
+  invite preview, **server**). **Built 2026-11-30**, one PR; faces on the web
+  page too (owner, 11-30). Merging it publishes `web/` (the join page, the
+  AASA with `/join/*`, the privacy policy). Server half: migration
+  `20261130120000_invite_preview_faces.sql`, pushed in 3c; until then the app
+  and the page show the count-only line. **OTA or final build:** expected to
+  work on build 10 by OTA, since build 10 already carries
+  `applinks:www.catchupcolumn.com` (the `/edition/…` link passed in batch 2)
+  and the routing is JS (`app/+native-intent.tsx`). The open question is only
+  when the phone sees the new AASA: Apple's CDN refreshes it on its own
+  schedule, and a phone re-reads it on install or update. Check in Step 4
+  (below); if a `/join` link still opens Safari a day after the site deploys,
+  delete and reinstall build 10 from TestFlight and try again.
 - **Lane B — composer, then the loop's server half, in this order:**
   UI_PASS §6 (Done, the stamp, the toolbar, the date button; **merged
   2026-11-30, #97**, JS only, rides the OTA) → LOOP_SPEC §2 (**merged
@@ -338,6 +348,11 @@ Then three lanes, *parallel*:
 In Expo Go on the simulator, then on the phone after the OTA:
 - the screens never walked (UI_PASS §11): onboarding, join, welcome, Set a
   password, the reader, **through the new `/join` link**;
+- **the `/join` link on the phone** (after the site deploys and the OTA
+  lands): tapped in iMessage with the app installed it opens the invitation
+  (record "works by OTA" in Lane A above); with the app deleted it opens
+  `web/join`, naming the Group with the code and Copy button. Expo Go can't
+  open https links, so this is phone-only;
 - every screen changed in Step 3.
 
 New notes go into UI_PASS as decisions first, then get built. Keep this to one
@@ -432,7 +447,6 @@ once 3a is merged.
 
 | Decision | Needed by | Where |
 | --- | --- | --- |
-| Faces and first names on the **public web** join page too, or only in the app | Step 3, Lane A | UI_PASS §9 |
 | Second device or tester for batch 3 | Step 5 | Step 5.3 |
 | Which friends and family make up the two or three test Groups, and who organizes each | Step 6 | POSITIONING §0 |
 | A written grant of rights for the drawings (App Store Connect says Content rights: Yes) | Step 7 | ILLUSTRATION_REWORK |

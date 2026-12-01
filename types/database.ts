@@ -221,17 +221,28 @@ export type GroupBanWithUser = GroupBanRow & {
 // Invite-link previews (get_invite_preview / get_invite_preview_details).
 // The anon tier deliberately carries no invite_code, created_by, or member
 // identities — see 20260710000000_invite_preview_rpcs.sql.
-export type InvitePreview = {
+export type InvitePreviewMember = {
+  display_name: string;
+  avatar_url: string | null;
+};
+
+// What get_invite_preview (the anon tier) returns. Its member_sample carries
+// first names only, cut on the server (20261130120000); a server that predates
+// that migration leaves member_sample out.
+export type InvitePreviewRpcRow = {
   group_id: string;
   name: string;
   description: string | null;
   cover_image_url: string | null;
   member_count: number;
+  member_sample?: { first_name: string; avatar_url: string | null }[];
 };
 
-export type InvitePreviewMember = {
-  display_name: string;
-  avatar_url: string | null;
+// The anon preview as the app uses it: fetchInvitePreview turns each first
+// name into an InvitePreviewMember, so the invitation renders both tiers alike.
+// display_name holds the first name only here.
+export type InvitePreview = Omit<InvitePreviewRpcRow, 'member_sample'> & {
+  member_sample: InvitePreviewMember[];
 };
 
 export type InvitePreviewDetails = InvitePreview & {
@@ -242,7 +253,6 @@ export type InvitePreviewDetails = InvitePreview & {
   // The caller was removed from this Group, so the join would refuse them.
   // Their member_sample comes back empty.
   is_removed: boolean;
-  member_sample: InvitePreviewMember[];
 };
 
 export type EditionWithPosts = EditionRow & {
@@ -293,7 +303,7 @@ export type Database = {
       };
       get_invite_preview: {
         Args: { p_invite_code: string };
-        Returns: InvitePreview[];
+        Returns: InvitePreviewRpcRow[];
       };
       get_invite_preview_details: {
         Args: { p_invite_code: string };

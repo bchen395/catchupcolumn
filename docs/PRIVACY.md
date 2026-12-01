@@ -1,7 +1,7 @@
 # Privacy Policy — Catch Up Column
 
 **Effective date:** July 3, 2026
-**Last updated:** November 2, 2026
+**Last updated:** November 30, 2026
 
 Catch Up Column ("the app", "we", "us") is a private group newsletter you write
 together with family and friends. This policy explains what we collect, why, and
@@ -61,6 +61,13 @@ Catch Up Column is private by design. Your posts and photos are visible only to
 members of the specific group you post them in. Editions are delivered only to the
 members of that group. There is no public feed and no discovery of your content by
 strangers. If someone reports a story, we read it to act on the report.
+
+**Invitations.** A group's invite link or code is how people join it, so anyone
+who has one can see a short preview of that group: its name, description and
+cover photo, how many people are in it, and the first names and profile photos
+of up to six members. Full names, posts, photos you post and editions stay
+visible to members only. Invite pages on our website ask search engines not to
+index them.
 
 ## Service providers (data processors)
 
