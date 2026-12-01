@@ -62,7 +62,9 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
       and onboarding, the deep links, every Gate 7 Auth item, and #68's
       notifications-blocked note. The two security-notification switches were
       found off and turned back on (LAUNCH step 5, item 4). The Keychain gap
-      was fixed in #77 (2026-11-05), to re-check after the OTA (bugs.md L6).
+      got #77 (2026-11-05); re-checked 2026-11-30 after the OTA, still no
+      Strong Password, accepted for 1.0 (bugs.md L6). The OTA, push arrival
+      and push taps passed on build 10 the same day.
       The multi-account batch is left
 - [ ] **Release day: deploy `unsubscribe`** —
       `npx supabase functions deploy unsubscribe --use-api --remote` (asks
