@@ -9,7 +9,8 @@ built while the illustration rework is in progress, so the test Groups (owner's
 friends, partner's friends, one family) start on a loop that works.
 
 Build order is the section order. Sections 1–3 are the core; section 4 is small
-and rides along; section 5 lists what is deliberately left out.
+and rides along; section 5 lists what is deliberately left out. Sections 1–4
+are built; what's left is deploys and phone checks, tracked in HANDOFF.
 
 Read the matching skill before each part: `db-migrations`, `edge-functions`,
 `frontend-design`, `data-layer`, and `verify-changes` before calling any of it
@@ -46,27 +47,25 @@ moderators only (`claim_empty_week_note`, `sendEmptyWeekNotes`), guarded by
 
 ---
 
-## 4. Small things that ride along
+## 4. Small things that ride along — built 2026-12-01
 
-- **A way to write from the email.** The edition email footer gains one line
-  above the existing links: `Next edition: {day}. Write for it →`, linking to
-  `https://www.catchupcolumn.com/write`. That path is added to the association
-  file and opens the composer; without the app it shows the same get-the-app
-  block as the join page. This is a signpost, not the web composer
-  (POSITIONING §4), which stays gated. Check the fixtures still clear Gmail's
-  clip limit.
-- **A readout for any Group.** `scripts/group-zero/readout.sql` is hard-coded
-  to named Groups. Generalize it to take a Group id and return, per edition:
-  writers, stories, members at the time, and when in the week each post was
-  written relative to the slot. This is the only measurement the test Groups
-  will have; reading is still measured by asking.
-- **Resend's free plan** (100 a day, shared with sign-in codes) holds for three
-  test Groups. Move to a paid plan before the store release. No build work;
-  add the line to `docs/LAUNCH.md`.
-- **Push permission is asked once**, at sign-in, and never again. With the
-  reminder shipping, a denial costs more. In "Your delivery" on the Group
-  page, when the system permission is off, say so and link to Settings. No
-  repeated prompts.
+Built in Step 3b (HANDOFF). Numbering kept so §5 references stay valid.
+
+- **A way to write from the email.** The colophon's line `Next edition:
+  Sunday. Write for it →` links to `/write/{group_id}` (`edition-email.ts`;
+  the day is `groups.publish_day`, read by the worker, so no migration).
+  `/write` and `/write/*` are in the AASA, `app/+native-intent.tsx` sends them
+  to the composer, and `web/write/` is the no-app page. Deploys with the next
+  `compile-editions` / `publish-edition-now` deploy (HANDOFF 3b).
+- **A readout for any Group.** `scripts/group-zero/readout.sql` takes Group ids
+  on the command line; its `editions` query gives writers, stories, members
+  at the time, and started/filed hours before the slot, for every edition.
+- **Resend's paid plan** before the store release: the line is in
+  `docs/LAUNCH.md` step 5.
+- **Push permission is asked once** — already true since #68: asked at sign-in
+  only, never re-prompted (iOS shows its prompt once), and "Your delivery"
+  says when the phone blocks notifications, with Open Settings
+  (`components/delivery-settings.tsx`).
 
 ---
 

@@ -8,6 +8,7 @@ The link targets for the edition email (`WEB_BASE_URL` in the edge functions):
 | `/start` | `vercel.json` redirect → `/` | Stable colophon URL from sent emails; never change it. |
 | `/edition/{id}` | `vercel.json` rewrite → `edition/index.html` | Deep-link bouncer: tries `catchupcolumn://edition/{id}`, falls back to get-the-app buttons. |
 | `/join/{code}` | `vercel.json` rewrite → `join/index.html` | The invite link (`buildInviteLink`). Without the app: names the Group (anon `get_invite_preview`: name, cover, description, first names and faces), shows the code with a Copy button and the three steps, and on a phone tries `catchupcolumn://group/join?code=…`. `noindex`. With the app, the universal link opens the join screen instead. |
+| `/write/{group_id}` | `vercel.json` rewrite → `write/index.html` | The edition email's "Next edition: Sunday. Write for it →" (LOOP_SPEC §4). With the app, the universal link opens the composer for that Group (`app/+native-intent.tsx`). Without it: says stories are written in the app, the three steps and the store/TestFlight buttons, and on a phone tries `catchupcolumn://post?groupId=…`. Reads nothing about the Group. `noindex`. Plain `/write` works too. |
 | `/privacy` | `privacy.html` | Privacy Policy — App Store Connect / Play Console privacy URL, and the in-app `privacyUrl` (`constants/strings.ts`). |
 | `/terms` | `terms.html` | Terms of Service — in-app `termsUrl`. |
 | `/support` | `support.html` | Support page — App Store Connect Support URL, and the in-app `supportUrl`. |
@@ -64,9 +65,10 @@ The association files live at `.well-known/` and ship with this site:
 | `.well-known/apple-app-site-association` | iOS (no extension — served as `application/json` via the `headers` rule in `vercel.json`) | `application/json` |
 | `.well-known/assetlinks.json` | Android | `application/json` (automatic) |
 
-The AASA opens `/edition/*` and `/join/*` in the app (`/join/*` added
-2026-11-30, LOOP_SPEC §1; `app/+native-intent.tsx` maps `/join/{code}` to the
-join screen). The marketing and legal pages (`/`, `/privacy`, `/terms`,
+The AASA opens `/edition/*`, `/join/*`, `/write` and `/write/*` in the app
+(`/join/*` added 2026-11-30, LOOP_SPEC §1; `/write` 2026-12-01, §4;
+`app/+native-intent.tsx` maps `/join/{code}` to the join screen and
+`/write/{group_id}` to the composer). The marketing and legal pages (`/`, `/privacy`, `/terms`,
 `/support`, `/delete-account`) intentionally stay in the browser. To route more
 paths into the app later, add entries to the AASA `components` array; Android
 needs no path list.
@@ -122,6 +124,8 @@ curl -s -o /dev/null -w '%{http_code}\n' https://www.catchupcolumn.com/edition/0
 # → 200 (a 404 means the rewrite destination regressed)
 curl -s -o /dev/null -w '%{http_code}\n' https://www.catchupcolumn.com/join/abcd1234
 # → 200, same rule for the join page
+curl -s -o /dev/null -w '%{http_code}\n' https://www.catchupcolumn.com/write/00000000-0000-0000-0000-000000000000
+# → 200, and the write page
 curl -s https://www.catchupcolumn.com/.well-known/apple-app-site-association | grep '/join/\*'
 ```
 

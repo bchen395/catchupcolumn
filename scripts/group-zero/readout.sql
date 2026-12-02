@@ -1,9 +1,13 @@
 -- ============================================================================
--- Group Zero readout — read-only SQL
+-- Group readout — read-only SQL, for any Group
 -- ============================================================================
 --
--- The numbers docs/POSITIONING.md §6 asks for, per Group, at the end of Group
--- Zero or any week before it: the writing pass condition, whether the four
+-- Takes one or more Group ids (see HOW TO RUN) and answers, per edition:
+-- writers, stories, members at the time, and when in the week each story was
+-- started and filed relative to its slot — the `editions` query, and the only
+-- measurement the test Groups have (LOOP_SPEC §4; reading is measured by
+-- asking). The numbered queries are the ones docs/POSITIONING.md §6 asks for,
+-- per Group, at the end of Group Zero or any week before it: the writing pass condition, whether the four
 -- editions ran on consecutive slots, when in the week people write (the
 -- nudge's 48h guess — §3; REMINDER_LEAD_HOURS in
 -- supabase/functions/_shared/loop-notices.ts), and when each member installed.
@@ -20,24 +24,40 @@
 -- `--file` / `-f`, and returns only the LAST statement's result, so running
 -- this whole file prints one table. Run one query at a time: the shared setup
 -- block plus one query block, each cut out by its marker lines (the bracketed
--- comment lines that open and close it), piped in as the file. From the root
--- of the checkout where `npx supabase link` was run:
+-- comment lines that open and close it), with the Group ids put in for
+-- __GROUP_IDS__, piped in as the file. From the root of the checkout where
+-- `npx supabase link` was run (bash or zsh):
 --
---   readout() {
+--   readout() {  # readout <query> <group>[,<group>...]
+--     [[ $2 =~ ^[A-Za-z0-9@,-]+$ ]] \
+--       || { echo 'usage: readout <query> <group uuid>[,<group uuid>...]' >&2; return 1; }
 --     sed -n -e '/^-- \[setup\]/,/^-- \[\/setup\]/p' \
 --            -e "/^-- \[$1\]/,/^-- \[\/$1\]/p" scripts/group-zero/readout.sql \
+--       | sed "s/__GROUP_IDS__/$2/g" \
 --       | npx supabase db query -f /dev/stdin --read-only --remote
 --   }
---   readout q0    # cohort check: run this first, every time you edit
---   readout q1    # the pass sheet: one row per Group
+--   readout q0 <uuid>          # cohort check: run this first
+--   readout editions <uuid>    # per edition: writers, stories, members, timing
+--   readout q1 <uuid>,<uuid>   # the pass sheet: one row per Group
+--
+-- A Group is its uuid (the Group page's URL in the app, or `select id, name
+-- from groups`) or its invite code. List several with commas, no spaces; add
+-- @N to one to count edition N as its first (`<uuid>@2` when the Group
+-- published a test edition first) — it only moves q1–q7's four-edition run,
+-- never the `editions` query. The guard on $2 keeps anything but ids out of
+-- the SQL. The same SQL can go inline instead of from a file:
+--
+--   npx supabase db query --read-only "$(sed … | sed …)" --remote
 --
 -- A worktree that was never linked can use `--remote=<ref>` instead.
 -- `--read-only` means the CLI runs it without asking (Supabase CLI v3, since
 -- 2026-11-02; without `--remote` v3 queries the local stack). The CLI prints a
 -- table in a terminal but JSON when it detects an agent; add `--agent no` for
 -- the table. In the dashboard SQL editor: paste the setup block plus one query
--- block and run it.
+-- block, replace __GROUP_IDS__ with the ids, and run it.
 --
+--   editions  Per edition, every edition: writers, stories, members then,
+--             started / filed hours before the slot
 --   q0  Cohort check — every key resolves; schedule; next slot
 --   q1  Pass sheet — §6 conditions per Group, PASS / FAIL / IN PROGRESS
 --   q2  Writing per member — which editions each person wrote in, zeros too
@@ -50,17 +70,16 @@
 -- ----------------------------------------------------------------------------
 -- WHERE TO EDIT
 -- ----------------------------------------------------------------------------
--- Only the three EDIT blocks at the top of the setup block. EDIT 1 lists the
--- Groups; it ships holding the two production test Groups so the file runs
--- as-is — replace them. EDIT 2 (observers) and EDIT 3 (reminders) are
--- optional; each keeps a placeholder row that is filtered out, so add rows
--- above it and leave it in place.
+-- Nothing, for a plain run: the Groups come from the command line (EDIT 1).
+-- EDIT 2 (observers) and EDIT 3 (reminders) are optional; each keeps a
+-- placeholder row that is filtered out, so add rows above it and leave it in
+-- place. Don't commit real emails there.
 --
 -- ----------------------------------------------------------------------------
 -- DECISIONS (and why)
 -- ----------------------------------------------------------------------------
 -- The run. A Group's run is edition_number first_edition .. first_edition+3
--- (EDIT 1), i.e. §6's four editions. Editions after that are ignored.
+-- (EDIT 1, @N), i.e. §6's four editions; q1–q7 ignore editions after that.
 --
 -- "Write at least twice" counts EDITIONS written in, not posts. The app keeps
 -- one post per member per edition (`fetchCurrentPost`, lib/posts.ts), but
@@ -101,6 +120,18 @@
 --     any channel) carries the ORGANIZER's entry time. Nothing in the row says
 --     who typed it. q5 splits editions 1–2 from 3–4; read 3–4 for the nudge.
 --   * A post deleted and rewritten restarts the clock.
+--
+-- Started and filed. `editions` gives two times per story: started
+-- (created_at, above) and filed (posts.filed_at, the writer's last Done —
+-- LOOP_SPEC §2). filed_at is null when the story was edited after its last
+-- Done, or never Done; the compile prints drafts too. The column arrived
+-- 2026-12-01 with default now(), so every older post carries that moment
+-- instead: a filed_at later than the edition's slot is shown as unknown.
+--
+-- Members at the time. Current members who had joined by the edition's
+-- publish moment, plus anyone who wrote in it and has since left. Someone who
+-- left without writing in that edition is not counted: group_members keeps no
+-- history, so this can undercount, never overcount.
 --
 -- Timezone and slots. Each edition is matched to its scheduled slot the way
 -- compile_due_editions matches one: publish_day + publish_time as wall-clock
@@ -160,24 +191,25 @@
 -- ============================================================================
 
 
--- [setup] Shared by every query below. Only the three EDIT blocks change.
+-- [setup] Shared by every query below. The Groups come from __GROUP_IDS__.
 set transaction read only;
 with
--- ── EDIT 1 of 3 — the Group Zero Groups ─────────────────────────────────────
--- One row per Group: a label for the readout, the Group's uuid or invite code
--- (either works — the code is what the app's invite screen shows; prefer the
--- uuid if you commit this file, since a code is a join credential), and the
--- edition_number that counts as Group Zero edition 1. Leave that at 1 unless
--- the Group published a test edition first. Last row: no trailing comma.
+-- ── EDIT 1 of 3 — the Groups: from the command line ─────────────────────────
+-- `readout` puts the ids in for __GROUP_IDS__ (HOW TO RUN): uuids or invite
+-- codes, comma-separated, each with an optional @N, the edition_number that
+-- counts as edition 1 of the four-edition run (default 1). A Group's label is
+-- its name. Left as __GROUP_IDS__, nothing resolves and q0 says so.
 cohort (label, group_key, first_edition) as (
-  values
-    -- ('Group A',   '<uuid or invite code>', 1),
-    -- ('Group B',   '<uuid or invite code>', 1),
-    -- ('C1 family', '<uuid or invite code>', 1),
-    -- ('C2 family', '<uuid or invite code>', 1),
-    -- The two production test Groups (2026-09-24). Replace them.
-    ('test Williams',  '08e1f751-e0ad-42be-b0f2-1ce097be6d2a', 1),
-    ('test Castaways', '53c4bb70-40a5-404d-b50a-eb586dc3b4e4', 1)
+  select coalesce(g.name, k.group_key), k.group_key, k.first_edition
+  from (
+    select split_part(trim(raw), '@', 1) as group_key,
+           coalesce(nullif(substring(raw from '@([0-9]+)\s*$'), '')::int, 1) as first_edition
+    from unnest(string_to_array('__GROUP_IDS__', ',')) as raw
+    where trim(raw) <> ''
+  ) k
+  left join public.groups g
+    on g.id::text = lower(k.group_key)
+    or lower(g.invite_code) = lower(k.group_key)
 ),
 -- ── EDIT 2 of 3 — observers (optional) ──────────────────────────────────────
 -- Emails of members to leave out of every count and every timing: someone
@@ -228,13 +260,12 @@ observer_ids as (
   from public.users u
   join observers o on lower(u.email) = lower(trim(o.email))
 ),
-run_editions as (
-  -- Each Group's run, each edition matched to its scheduled slot (see
+all_editions as (
+  -- Every edition of each Group, matched to its scheduled slot (see
   -- DECISIONS). local_pub / slot_local are wall-clock times in the Group's zone.
-  select g.label, g.group_id, g.tz,
+  select g.label, g.group_id, g.tz, g.first_edition,
          e.id as edition_id,
          e.edition_number,
-         e.edition_number - g.first_edition + 1 as run_no,
          e.published_at,
          (select max(e0.published_at)
             from public.editions e0
@@ -249,9 +280,7 @@ run_editions as (
          end as anchor_at
   from grp g
   cross join rules r
-  join public.editions e
-    on e.group_id = g.group_id
-   and e.edition_number between g.first_edition and g.first_edition + r.run_length - 1
+  join public.editions e on e.group_id = g.group_id
   cross join lateral (select e.published_at at time zone g.tz as local_pub) l
   cross join lateral (
     -- this week's slot on or before local_pub's date, as local wall-clock
@@ -263,6 +292,16 @@ run_editions as (
     select case when c.local_slot > l.local_pub then c.local_slot - interval '7 days'
                 else c.local_slot end as slot_local
   ) s
+),
+run_editions as (
+  -- Each Group's run: §6's four editions, from first_edition (EDIT 1).
+  select ae.label, ae.group_id, ae.tz, ae.edition_id, ae.edition_number,
+         ae.edition_number - ae.first_edition + 1 as run_no,
+         ae.published_at, ae.prev_published_at, ae.slot_local, ae.slot_at,
+         ae.on_slot, ae.anchor_at
+  from all_editions ae
+  cross join rules r
+  where ae.edition_number between ae.first_edition and ae.first_edition + r.run_length - 1
 ),
 next_slot as (
   -- Each Group's next slot from now: where uncompiled posts will land.
@@ -400,6 +439,71 @@ weeks_3_4 as (
   where sp.run_no between 3 and 4
 )
 -- [/setup]
+
+
+-- [editions] Per edition — every edition of each Group, oldest first, then
+-- the open window (posts not yet compiled, against the next slot). Hours are
+-- before the slot (an off-slot edition: before its own publish moment); a
+-- negative number is after it. Per story: "Ruth 52/40" = started 52h before,
+-- last filed 40h before; "Ruth 52/–" = not filed, or filed before 2026-12-01
+-- (see DECISIONS). Observers (EDIT 2) are left out of every column.
+select ed.label,
+       ed.edition,
+       ed.published_local,
+       ed.kind,
+       st.writers,
+       st.stories,
+       mt.members_then,
+       st.median_started_h,
+       st.started_filed_h
+from (
+  select ae.label, ae.edition_number as sort_no,
+         '#' || ae.edition_number as edition,
+         to_char(ae.published_at at time zone ae.tz, 'Dy YYYY-MM-DD HH24:MI') as published_local,
+         case when ae.on_slot then 'cron slot'
+              else 'off-slot: publish now, or schedule changed' end as kind,
+         ae.group_id, ae.edition_id, ae.anchor_at, ae.published_at as members_at
+  from all_editions ae
+  union all
+  select g.label, null, 'open',
+         'next: ' || to_char(ns.slot_at at time zone g.tz, 'Dy YYYY-MM-DD HH24:MI'),
+         'not compiled yet', g.group_id, null, ns.slot_at, now()
+  from grp g
+  join next_slot ns on ns.group_id = g.group_id
+) ed
+cross join lateral (
+  select count(*) as stories,
+         count(distinct p.author_id) as writers,
+         round((percentile_cont(0.5) within group (
+           order by extract(epoch from ed.anchor_at - p.created_at) / 3600))::numeric, 1)
+           as median_started_h,
+         string_agg(
+           coalesce(nullif(split_part(trim(u.display_name), ' ', 1), ''), '(deleted)')
+             || ' ' || round(extract(epoch from ed.anchor_at - p.created_at) / 3600)::int
+             || '/' || case when p.filed_at is null or p.filed_at > ed.anchor_at then '–'
+                            else round(extract(epoch from ed.anchor_at - p.filed_at) / 3600)::int::text
+                       end,
+           ', ' order by p.created_at) as started_filed_h
+  from public.posts p
+  left join public.users u on u.id = p.author_id
+  where p.group_id = ed.group_id
+    and (case when ed.edition_id is null then p.edition_id is null
+              else p.edition_id = ed.edition_id end)
+    and p.author_id not in (select user_id from observer_ids)
+) st
+cross join lateral (
+  select count(*) as members_then
+  from (
+    select m.user_id from public.group_members m
+     where m.group_id = ed.group_id and m.joined_at <= ed.members_at
+    union
+    select p.author_id from public.posts p
+     where ed.edition_id is not null and p.edition_id = ed.edition_id
+  ) who
+  where who.user_id not in (select user_id from observer_ids)
+) mt
+order by ed.label, ed.sort_no nulls last;
+-- [/editions]
 
 
 -- [q0] Cohort check — every key resolves; schedule; next slot. Run first.

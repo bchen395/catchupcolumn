@@ -65,6 +65,13 @@ export type EditionEmailPayload = {
   // Web (https) link targets — see WEB_BASE_URL in edition-dispatch.ts.
   edition_web_url: string;
   start_your_own_url: string;
+  // "Next edition: Sunday. Write for it →" (LOOP_SPEC §4): the weekday the
+  // Group's next paper goes to press (groups.publish_day, read in the Group's
+  // own timezone, so a plain weekday name) and the /write/{group_id} link that
+  // opens the composer. The line is left out unless both are set, so an older
+  // caller still renders.
+  next_edition_day?: string | null;
+  write_url?: string;
 };
 
 // ---------------------------------------------------------------------------
@@ -338,6 +345,22 @@ const renderCta = (payload: EditionEmailPayload): string => `
     </td>
   </tr>`;
 
+// The signpost back to the composer (LOOP_SPEC §4): one line, above the
+// colophon's other link. It names the day and nothing more — no prompt, no
+// count of who has written. Not the web composer: /write hands over to the
+// app, or says how to get it.
+const writeLineOf = (payload: EditionEmailPayload): { day: string; url: string } | null =>
+  payload.next_edition_day && payload.write_url
+    ? { day: payload.next_edition_day, url: payload.write_url }
+    : null;
+
+const renderWriteLine = (payload: EditionEmailPayload): string => {
+  const line = writeLineOf(payload);
+  if (!line) return '';
+  return `
+      <p style="margin: 14px 0 0 0; font-family: ${SANS}; font-size: 16px; line-height: 24px; color: ${INK_SOFT};">Next edition: ${escape(line.day)}. <a href="${escape(line.url)}" style="color: ${VERMILION}; font-weight: 600; text-decoration: none; white-space: nowrap;">Write for it &rarr;</a></p>`;
+};
+
 // The printer's mark: reads as a colophon to members, as an invitation to a
 // forwarded reader. Deliberately quiet — it must never shout over your people.
 const renderColophon = (payload: EditionEmailPayload): string => {
@@ -347,7 +370,7 @@ const renderColophon = (payload: EditionEmailPayload): string => {
     <td align="center" style="padding: 28px 36px 34px 36px;">
       ${flankedRow(ornament, 72)}
       <p style="margin: 12px 0 0 0; font-family: ${SANS}; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: ${INK_SOFT};">Catch Up Column &nbsp;·&nbsp; No. ${payload.edition_number}</p>
-      <p style="margin: 14px 0 0 0; font-family: ${SERIF}; font-size: 14px; line-height: 22px; font-style: italic; color: ${INK_SOFT};">This newspaper was written by ${escape(payload.group_name)}<br>and printed by Catch Up Column.</p>
+      <p style="margin: 14px 0 0 0; font-family: ${SERIF}; font-size: 14px; line-height: 22px; font-style: italic; color: ${INK_SOFT};">This newspaper was written by ${escape(payload.group_name)}<br>and printed by Catch Up Column.</p>${renderWriteLine(payload)}
       <p style="margin: 10px 0 0 0; font-family: ${SANS}; font-size: 16px; font-weight: 600;"><a href="${escape(payload.start_your_own_url)}" style="color: ${VERMILION}; text-decoration: none;">Start one for your people &rarr;</a></p>
     </td>
   </tr>`;
@@ -404,6 +427,11 @@ export const renderEditionEmailHtml = (payload: EditionEmailPayload): string => 
 // Plain-text alternative (deliverability + screen-reader/text-client fallback)
 // ---------------------------------------------------------------------------
 
+const writeTextLines = (payload: EditionEmailPayload): string[] => {
+  const line = writeLineOf(payload);
+  return line ? [`Next edition: ${line.day}. Write for it: ${line.url}`] : [];
+};
+
 export const renderEditionEmailText = (payload: EditionEmailPayload): string => {
   const rule = '─'.repeat(40);
   const sections = payload.posts.map((post) => {
@@ -437,6 +465,7 @@ export const renderEditionEmailText = (payload: EditionEmailPayload): string => 
     `Open this edition: ${payload.edition_web_url}`,
     '',
     `This newspaper was written by ${payload.group_name} and printed by Catch Up Column.`,
+    ...writeTextLines(payload),
     `Start one for your people: ${payload.start_your_own_url}`,
     '',
     `Unsubscribe from this group's emails: ${payload.unsubscribe_url}`,

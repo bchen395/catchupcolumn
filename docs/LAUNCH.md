@@ -615,6 +615,16 @@ stacks an auth burst on top of it.
 **Re-derive this number at App Store launch.** It should track peak signups per
 hour, which is a different quantity from anything Group Zero will show.
 
+☐ **Move to a paid Resend plan before the store release** (LOOP_SPEC §4,
+2026-12-01). The free plan's 100 a day, shared by sign-in codes, edition email
+and story reports, holds for the three test Groups on TestFlight. It doesn't
+hold for strangers arriving from the store: one Sunday burst of editions plus a
+morning of sign-ups can use up the day, and a sign-in code that never arrives
+looks like a broken app. No build work: the plan changes in the Resend
+dashboard, `RESEND_API_KEY` and the SMTP settings stay as they are. Then re-read
+the caps here, and raise Supabase's Auth email ceiling (100/hour, step 5) only if
+the new plan allows it.
+
 Re-confirm the redirect allowlist after the first release build — it is the one
 setting whose breakage only shows up on a signed binary.
 

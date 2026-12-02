@@ -12,7 +12,15 @@
           },
           {
             "/": "/join/*",
-            "comment": "Invite links (LOOP_SPEC §1) open the app's join screen; app/+native-intent.tsx maps /join/{code} to /group/join?code=. Everything else (/, /privacy, /terms, /support, /delete-account) stays in the browser."
+            "comment": "Invite links (LOOP_SPEC §1) open the app's join screen; app/+native-intent.tsx maps /join/{code} to /group/join?code=."
+          },
+          {
+            "/": "/write",
+            "comment": "The edition email's \"Write for it\" line (LOOP_SPEC §4), with no Group."
+          },
+          {
+            "/": "/write/*",
+            "comment": "The same line for one Group: app/+native-intent.tsx maps /write/{group_id} to the composer for that Group. Everything else (/, /privacy, /terms, /support, /delete-account) stays in the browser."
           }
         ]
       }
