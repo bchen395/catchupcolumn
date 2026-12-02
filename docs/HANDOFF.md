@@ -299,13 +299,13 @@ counts filed stories; "· N writers" goes everywhere and the whole line goes for
 one-story editions; the invite preview's faces versus the public web page.
 
 3a. **The ghost-button style** (UI_PASS §1). First and alone: it touches every
-    screen.
+    screen. **Merged 2026-11-30, #96.**
 
 Then three lanes, *parallel*:
 
 - **Lane A — invite and join:** LOOP_SPEC §1 (https link, `web/join`, AASA,
   routing, share message) together with UI_PASS §9 (faces on the signed-out
-  invite preview, **server**). **Built 2026-11-30**, one PR; faces on the web
+  invite preview, **server**). **Merged 2026-12-01, #100**; faces on the web
   page too (owner, 11-30). Merging it publishes `web/` (the join page, the
   AASA with `/join/*`, the privacy policy). Server half: migration
   `20261130120000_invite_preview_faces.sql`, pushed in 3c; until then the app
@@ -321,16 +321,16 @@ Then three lanes, *parallel*:
   UI_PASS §6 (Done, the stamp, the toolbar, the date button; **merged
   2026-11-30, #97**, JS only, rides the OTA) → LOOP_SPEC §2 (**merged
   2026-12-01, #102**; its migration must be pushed before the OTA) →
-  LOOP_SPEC §3 (**merged 2026-12-01, #105**) → #81 (**PR open
-  2026-12-01**)
-  (`group_slot_notices`, `filed_at`, the reminder, **server**) → LOOP_SPEC §3
-  (the one-story letter, the empty-week note to moderators, **server**) →
-  #81 (the email photo credit, **server**). All touch `compile-editions` or
-  `_shared/`, so they go one at a time.
+  LOOP_SPEC §3 (**merged 2026-12-01, #105**) → #81 (**merged 2026-12-01,
+  #106**). LOOP_SPEC §2 is `group_slot_notices`, `filed_at` and the reminder;
+  §3 is the one-story letter and the empty-week note to moderators; #81 is the
+  email photo credit. All **server**, all touching `compile-editions` or
+  `_shared/`, so they went one at a time.
 - **Lane C — the other screens:** UI_PASS §2 (sign-up copy), §3 (Home; "Write
   yours" lands after Lane B's `filed_at`), §4 (Editions), §5 (front page;
   coordinate the masthead line with LOOP_SPEC §3a), §7 (Groups tab), §8 (Group
-  page), §10 (Profile initial), #80, #82.
+  page), §10 (Profile initial), #80, #82. **All merged 2026-12-01:** #98
+  (§2, #80), #99 (§3), #101 (§4–§5), #103 (§7–§8), #104 (§10), #107 (#82).
 
 3b. **LOOP_SPEC §4** once Lanes A and B are in: the "Write for it →" email
     line (**server**), the generalized readout, the push-permission note in
@@ -342,6 +342,14 @@ Then three lanes, *parallel*:
     **It must come before Step 5's OTA, and before anyone writes in Expo Go
     on `main`:** from Lane B's LOOP_SPEC §2 PR on, the composer saves
     `posts.filed_at`, which fails against a database without the column.
+    **Done 2026-12-01** for everything through Lanes A–C: pushed
+    `20261130120000_invite_preview_faces`, `20261201032953_filed_at_and_reminder`
+    and `20261201033948_empty_week_note`; deployed `compile-editions`,
+    `publish-edition-now` and `report-story` (the three importers of
+    `_shared/edition-dispatch.ts`). The downloaded functions match `main` file
+    for file. **3b isn't built yet**, so its server half (the "Write for it →"
+    email line) needs one more `compile-editions` / `publish-edition-now`
+    deploy when it lands.
 
 ### Step 4. Walk what changed — [owner + agent]
 
