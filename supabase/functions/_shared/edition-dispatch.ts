@@ -305,6 +305,26 @@ async function sendOneEmail(
   return { ok: true, duplicate: false };
 }
 
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// The weekday of the Group's next paper, for the email's "Next edition:
+// Sunday. Write for it →" (LOOP_SPEC §4). publish_day is already in the
+// Group's own timezone, so the name needs no date arithmetic, and a weekday
+// stays true however late the email is read. A read that fails leaves the line
+// out; it never stops a send.
+async function nextEditionDayOf(client: SupabaseClient, groupId: string): Promise<string | null> {
+  const { data, error } = await client
+    .from('groups')
+    .select('publish_day')
+    .eq('id', groupId)
+    .maybeSingle();
+  if (error || !data) {
+    console.error(`Group ${groupId}: couldn't read publish_day for the write line: ${error?.message ?? 'no row'}`);
+    return null;
+  }
+  return DAY_NAMES[(data as { publish_day: number | null }).publish_day ?? 0] ?? null;
+}
+
 // mark_edition_emailed is what stops the next sweep sending the edition
 // again, so a failure to record it must at least be visible.
 async function markEditionEmailed(client: SupabaseClient, editionId: string): Promise<void> {
@@ -364,6 +384,10 @@ export async function sendEditionEmail(
   });
   const editionWebUrl = `${WEB_BASE_URL}/edition/${payload.edition_id}`;
   const startYourOwnUrl = `${WEB_BASE_URL}/start`;
+  // Opens the composer for this Group in the app (app/+native-intent.tsx);
+  // without the app, web/write says how to get it.
+  const writeUrl = `${WEB_BASE_URL}/write/${payload.group_id}`;
+  const nextEditionDay = await nextEditionDayOf(client, payload.group_id);
 
   let sent = 0;
   let failed = 0;
@@ -393,6 +417,8 @@ export async function sendEditionEmail(
       unsubscribe_url: unsubscribeUrl,
       edition_web_url: editionWebUrl,
       start_your_own_url: startYourOwnUrl,
+      next_edition_day: nextEditionDay,
+      write_url: writeUrl,
     };
     const html = renderEditionEmailHtml(emailPayload);
     const text = renderEditionEmailText(emailPayload);

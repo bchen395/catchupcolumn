@@ -81,6 +81,8 @@ const payload = (
     unsubscribe_url: 'https://example.supabase.co/functions/v1/unsubscribe?token=00000000-0000-0000-0000-000000000000',
     edition_web_url: 'https://www.catchupcolumn.com/edition/00000000-0000-0000-0000-000000000000',
     start_your_own_url: 'https://www.catchupcolumn.com/start',
+    next_edition_day: 'Sunday',
+    write_url: 'https://www.catchupcolumn.com/write/11111111-1111-1111-1111-111111111111',
     ...overrides,
   },
 ];

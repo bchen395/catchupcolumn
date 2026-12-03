@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Write for the next edition — Catch Up Column</title>
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Stories for your Group’s paper are written in the Catch Up Column app.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <main class="sheet">
+      <p class="kicker">The next edition</p>
+      <h1 class="masthead-name">Write for it in the app</h1>
+      <hr class="masthead-rule">
+
+      <p>Stories for your Group’s paper are written in the Catch Up Column app, and go out with the next edition.</p>
+
+      <p id="open-app-row" class="hidden"><a id="open-app" class="btn" href="#">Open in the app</a></p>
+
+      <ol class="steps">
+        <li>Get the Catch Up Column app.</li>
+        <li>Sign in with the email this link came to.</li>
+        <li>Tap the + and write.</li>
+      </ol>
+
+      <div id="store-buttons"></div>
+      <p id="coming-soon" class="muted small hidden">The app isn’t in the App Store yet. Ask whoever started your Group how to get it.</p>
+
+      <footer class="colophon">
+        <div class="ornament">❦</div>
+        <p class="folio">Catch Up Column</p>
+        <p class="small" style="margin-top: 12px;"><a href="/" style="color: inherit;">What is Catch Up Column?</a></p>
+      </footer>
+    </main>
+
+    <script>
+      // The edition email's "Next edition: Sunday. Write for it →" lands here
+      // (LOOP_SPEC §4): /write/{group_id}. With the app installed, iOS opens
+      // /write and /write/* in the app instead (the universal link in
+      // /.well-known/apple-app-site-association) and app/+native-intent.tsx
+      // sends it to the composer. So this page is for someone without the app,
+      // or reading the email on a computer.
+      //
+      // A signpost, not the web composer (POSITIONING §4): nothing is written
+      // here, and the page reads nothing about the Group. The id in the path
+      // is only handed to the app.
+      (function () {
+        var c = window.CUC || {};
+        var el = function (id) { return document.getElementById(id); };
+        var show = function (id) { el(id).classList.remove('hidden'); };
+
+        var match = location.pathname.match(
+          /^\/write\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i
+        );
+        var appLink = c.appScheme + '://post' + (match ? '?groupId=' + match[1].toLowerCase() : '');
+        el('open-app').setAttribute('href', appLink);
+
+        (function renderStoreButtons() {
+          var wrap = el('store-buttons');
+          var any = false;
+          function add(url, label, secondary) {
+            if (!url) return;
+            var a = document.createElement('a');
+            a.className = secondary ? 'btn btn-secondary' : 'btn';
+            a.href = url;
+            a.textContent = label;
+            wrap.appendChild(a);
+            any = true;
+          }
+          add(c.appStoreUrl, 'Get it on the App Store', false);
+          if (!c.appStoreUrl) add(c.testFlightUrl, 'Get the app (TestFlight)', false);
+          add(c.playStoreUrl, 'Get it on Google Play', true);
+          if (!any) show('coming-soon');
+        })();
+
+        // On a phone, try the app first, as the join page does: the universal
+        // link may not have fired (opened inside another app's browser, or the
+        // app installed after the link was tapped). If the page is still here
+        // a beat later, the steps and store buttons are already on it.
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+          show('open-app-row');
+          setTimeout(function () {
+            try { location.href = appLink; } catch (e) { /* stay on the page */ }
+          }, 300);
+        }
+      })();
+    </script>
+  </body>
+</html>

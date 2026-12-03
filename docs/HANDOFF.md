@@ -334,7 +334,21 @@ Then three lanes, *parallel*:
 
 3b. **LOOP_SPEC §4** once Lanes A and B are in: the "Write for it →" email
     line (**server**), the generalized readout, the push-permission note in
-    Your delivery, and the Resend paid-plan line in LAUNCH.
+    Your delivery, and the Resend paid-plan line in LAUNCH. **Built
+    2026-12-01, one PR.** The email's colophon says `Next edition: Sunday.
+    Write for it →`, linking to `/write/{group_id}`; the worker reads
+    `groups.publish_day` itself, so **no migration**. `/write` and `/write/*`
+    are in the AASA, `web/write/` is the no-app page (`noindex`, no Group
+    data), and `app/+native-intent.tsx` opens the composer (JS, rides the
+    OTA). Merging publishes `web/`. The readout takes Group ids on the
+    command line and gained an `editions` query (run in PGlite against a
+    seeded schema; not yet against production). The push-permission note
+    was already there (#68); nothing rebuilt. The Resend line is LAUNCH step 5.
+    **Server half not deployed:** `compile-editions` and `publish-edition-now`
+    (the only importers of `_shared/edition-dispatch.ts` and
+    `edition-email.ts`; `report-story` imports nothing from `_shared/`), before
+    Step 5's OTA. Until then the email has no write line, and nothing else
+    changes.
 
 3c. **One server deploy** for everything above: `db push --remote`, then
     `compile-editions` and `publish-edition-now` (and any other importer of a
@@ -361,6 +375,9 @@ In Expo Go on the simulator, then on the phone after the OTA:
   (record "works by OTA" in Lane A above); with the app deleted it opens
   `web/join`, naming the Group with the code and Copy button. Expo Go can't
   open https links, so this is phone-only;
+- **"Write for it →" in an edition email** (after 3b's deploy, the site and
+  the OTA): with the app it opens the composer for that Group; signed out it
+  goes to sign-in; on a computer it shows `web/write`;
 - every screen changed in Step 3.
 
 New notes go into UI_PASS as decisions first, then get built. Keep this to one
