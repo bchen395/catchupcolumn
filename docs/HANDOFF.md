@@ -334,8 +334,8 @@ Then three lanes, *parallel*:
 
 3b. **LOOP_SPEC §4** once Lanes A and B are in: the "Write for it →" email
     line (**server**), the generalized readout, the push-permission note in
-    Your delivery, and the Resend paid-plan line in LAUNCH. **Built
-    2026-12-01, one PR.** The email's colophon says `Next edition: Sunday.
+    Your delivery, and the Resend paid-plan line in LAUNCH. **Merged
+    2026-12-03, #109.** The email's colophon says `Next edition: Sunday.
     Write for it →`, linking to `/write/{group_id}`; the worker reads
     `groups.publish_day` itself, so **no migration**. `/write` and `/write/*`
     are in the AASA, `web/write/` is the no-app page (`noindex`, no Group
@@ -344,11 +344,7 @@ Then three lanes, *parallel*:
     command line and gained an `editions` query (run in PGlite against a
     seeded schema; not yet against production). The push-permission note
     was already there (#68); nothing rebuilt. The Resend line is LAUNCH step 5.
-    **Server half not deployed:** `compile-editions` and `publish-edition-now`
-    (the only importers of `_shared/edition-dispatch.ts` and
-    `edition-email.ts`; `report-story` imports nothing from `_shared/`), before
-    Step 5's OTA. Until then the email has no write line, and nothing else
-    changes.
+    **Server half deployed 2026-12-03** (see 3c).
 
 3c. **One server deploy** for everything above: `db push --remote`, then
     `compile-editions` and `publish-edition-now` (and any other importer of a
@@ -361,9 +357,10 @@ Then three lanes, *parallel*:
     and `20261201033948_empty_week_note`; deployed `compile-editions`,
     `publish-edition-now` and `report-story` (the three importers of
     `_shared/edition-dispatch.ts`). The downloaded functions match `main` file
-    for file. **3b isn't built yet**, so its server half (the "Write for it →"
-    email line) needs one more `compile-editions` / `publish-edition-now`
-    deploy when it lands.
+    for file. **3b's deploy, 2026-12-03:** no migration; redeployed
+    `compile-editions`, `publish-edition-now` and `report-story` (it imports
+    `_shared/edition-dispatch.ts` too). Downloaded and diffed: they match
+    `main` file for file. **Step 3 is complete.**
 
 ### Step 4. Walk what changed — [owner + agent]
 
