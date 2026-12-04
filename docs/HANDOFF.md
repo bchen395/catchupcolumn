@@ -275,7 +275,7 @@ hardening pass and first OTA (11-14).
 3. Set a password: the Strong Password suggestion, the Keychain save, and the
    update prompt after *Forgot your password?* (bugs.md L6, #77).
 
-### Step 2. Start Beta App Review early — [owner, agent dictates] — **submitted 2026-11-30**
+### Step 2. Start Beta App Review early — [owner, agent dictates] — **done 2026-12-03**
 
 The test Groups need external TestFlight, and Apple's beta review is the one
 wait nobody here controls. Testers won't be invited until Step 6.
@@ -287,9 +287,11 @@ and Henry Miller filled in, 3,690 bytes) in place of §12.5's older ones.
 External group **Test Groups** created, with no testers and no public link.
 Build 10 added with §12.2 as What to Test, and **Waiting for Review**.
 
-**Open:** Apple's answer. If they ask anything, the agent drafts the reply. If
-the reviewer deletes the review account, rebuild it per STORE_LISTING §13.2.
-Later builds of version 1.0.0 may not need another full review.
+**Approved 2026-12-03** (owner): build 10 passed Beta App Review. It can now
+go to the external group **Test Groups**; nobody is invited yet (testers come
+in Step 6, on the final build). Later builds of version 1.0.0 may not need
+another full review. If the reviewer deleted the review account, rebuild it
+per STORE_LISTING §13.2 before App Store review.
 
 ### Step 3. Build — [agent], PRs off `main`
 
