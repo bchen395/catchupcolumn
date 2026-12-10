@@ -19,22 +19,19 @@ in particular was costed and rejected rather than waved off.
 
 ## Status
 
-Feature-complete through Phase 7 of [todo.md](todo.md) and into Phase 8 polish.
-Working today: passwordless email-code sign-in (sign-up has no password field at
-all; the login screen keeps a password form, and reset, for accounts that already
-have one), 3-screen onboarding, Group creation and invite codes, the post composer
-with photo upload, weekly compilation on a 15-minute cron scoped by each Group's
-`publish_day`/`publish_time`/`timezone`, the newspaper-styled edition reader,
-Resend email with per-Group unsubscribe, push on publish, and account deletion
-with moderator handoff.
+Feature-complete for 1.0, and in TestFlight (build 10 passed Beta App Review
+2026-12-03). Working today: passwordless email-code sign-in (a password is an
+optional second way in, set from Profile), 3-screen onboarding, Group creation
+with an https invite link that works without the app, the post composer (text
+with up to 4 photos), weekly compilation on a 15-minute cron scoped by each
+Group's `publish_day`/`publish_time`/`timezone`, the reminder two days before
+press, the newspaper-styled edition reader, Resend email and push with per-Group
+switches, report / block / take down / remove, and account deletion with
+moderator handoff.
 
-**Not shipped, and gating launch:** the app has never been run on real users.
-[docs/POSITIONING.md](docs/POSITIONING.md) §6 ("Group Zero") is the validation gate
-in front of App Store submission — four consecutive editions of a real Group
-before anything is submitted. The friends-first copy pass landed 2026-09-16; the
-pre-publish reminder was built 2026-12-01
-(`supabase/functions/_shared/loop-notices.ts`); the order of the remaining work is
-[docs/HANDOFF.md](docs/HANDOFF.md) → Next steps.
+**Not shipped yet:** the redrawn illustrations, the real test Groups
+([docs/POSITIONING.md](docs/POSITIONING.md) §0), and App Store submission. The
+order of the remaining work is [docs/HANDOFF.md](docs/HANDOFF.md) → Next steps.
 
 ## Tech Stack
 
@@ -56,29 +53,32 @@ pre-publish reminder was built 2026-12-01
 
 ```
 app/                       Expo Router file-based routes
-  (auth)/                  login, signup, onboarding, reset-password
+  (auth)/                  login, signup, onboarding, set-password
   (tabs)/                  home, inbox, post (compose), groups, profile
-  group/                   create, join, [id] detail
-  edition/[id]/            front page (index) + story reader ([postId])
-components/                Reusable UI (themed-text, edition-post, tab bar, etc.)
+  group/                   create, join, welcome, [id] detail, editions/
+  edition/[id]/            front page + story reader
+  +native-intent.tsx       maps https links (/join, /write, /edition) to routes
+components/                Reusable UI; composer/, skeletons/, illustrations/
 constants/                 colors, typography, layout, motion, strings, icons, loading
-hooks/                     use-auth, use-post-image-url, use-image-orientation,
-                           use-reduce-motion
+hooks/                     auth, composer draft, email code, delivery settings, …
 lib/                       supabase client + domain modules (auth, groups, posts,
-                           editions, notifications, image, edition-layout,
-                           edition-seen, haptics)
+                           editions, blocks, report, notifications, image, …)
 types/                     Shared DB + domain types
 supabase/
-  migrations/              30 SQL migrations (schema → security hardening)
+  migrations/              42 SQL migrations
+  templates/               Auth email templates (pasted into the dashboard)
   functions/
     compile-editions/      Cron-driven compile + email + push
     publish-edition-now/   Moderator-only immediate publish
     delete-account/        Auth-aware account deletion
     unsubscribe/           Token-based per-group unsubscribe endpoint
     report-story/          In-app "Report this story" → email to support@
-    _shared/               Shared HTML email rendering + email/push dispatch
-design/                    BRAND.md, implementation plan, logo assets
-assets/                    Brand logo, app icons, splash, fonts
+    _shared/               Email rendering, email/push dispatch, reminder notices
+design/                    BRAND.md + working docs (illustration rework, multi-photo)
+docs/                      HANDOFF (launch order), LAUNCH, PRESUBMISSION, STORE_LISTING, …
+web/                       The Vercel site: legal pages, /join, /write, /edition, AASA
+scripts/group-zero/        Deno operator script + readout queries for test Groups
+assets/                    App icon, splash, notification icon
 ```
 
 ## Getting Started
@@ -123,7 +123,7 @@ npx supabase db push --remote
 > change your hosted project, so each asks first, default No; in a script,
 > pass `--yes`.
 
-This creates all tables, RLS policies, storage buckets (`avatars`, `post-images`, `group-covers`), and the cron job that invokes the compile function every 15 minutes.
+This creates all tables, RLS policies, storage buckets (`avatars`, `post-images`, `group-covers`), and the cron job that invokes the compile function every 15 minutes. (The cron reads its URL and secret from Vault; `docs/LAUNCH.md` → Verifying the compile-editions cron.)
 
 ### 4. Deploy edge functions
 
@@ -167,12 +167,12 @@ npx expo run:android    # Android emulator
 
 `supabase/functions/compile-editions` is the heart of the publishing pipeline. The cron job hits it every 15 minutes; on each run it:
 
-1. Calls the `compile_due_editions` RPC, which finds every group whose publish window falls inside the current tolerance, claims all uncompiled posts for those groups, and inserts a new `editions` row linking them.
+1. Calls the `compile_due_editions` RPC, which finds every group whose publish window falls inside the current tolerance, claims all uncompiled posts for those groups (drafts included), and inserts a new `editions` row linking them. The same tick sends the reminder two days before each slot and the moderators' empty-week note (`_shared/loop-notices.ts`).
 2. Fetches the email payload for each newly compiled edition (plus any earlier editions whose previous send failed and still have retry budget).
 3. Renders the newspaper‑styled HTML email and sends to each subscribed recipient via Resend.
-4. Fans out Expo push notifications to all registered devices for the group, with a deep link to `catchupcolumn://edition/<id>`.
+4. Fans out Expo push notifications to the group's subscribed devices; a tap opens the edition.
 
-Idempotency, per‑group timezone math, push retries with exponential backoff, and unsubscribe handling all live in dedicated migrations — see `supabase/migrations/20260426000007_*`, `20260430010000_*`, `20260505000030_*`, and `20260505000040_*`.
+Idempotency, per‑group timezone math, push retries, and unsubscribe handling live in the migrations — start from `20260426000007_*`, `20260505000030_*`, `20260505000040_*` and `20260925212248_*` (late-slot wrap).
 
 You can fire the function manually for testing:
 
@@ -189,7 +189,7 @@ The visual language is documented in [design/BRAND.md](design/BRAND.md). Quick r
 The system is **v2 (2026-07-17), "NYT structure, HeyTea charm"** — the v1 orange /
 peach / yellow palette is retired.
 
-- **Palette:** near-monochrome. Ink `#1A1A1A` on warm paper `#FBF9F4`, structure drawn with `Colors.hairline` rules, and one scarce vermilion `#E8442E` accent confined to bold small-caps kicker/stamp roles — never body copy, fills, or surfaces.
+- **Palette:** near-monochrome. Ink `#1A1A1A` on warm paper `paperWarm`, structure drawn with `Colors.hairline` rules, and one scarce vermilion `#E8442E` accent confined to bold small-caps kicker/stamp roles — never body copy, fills, or surfaces.
 - **Type:** Lora (every serif role) + Jost (all UI chrome), identical on every platform. Pick families from `Typography.families` in [constants/typography.ts](constants/typography.ts) — don't hardcode font names.
 - **Tokens:** semantic only. Use `Colors.ink` / `Colors.paperWarm`, never raw hex; use `Layout.padding.*`, `Layout.borderRadius.*`, and `Layout.touchTargetMin` at component sites.
 - **Accessibility floor, non-negotiable:** 16px minimum body, ≥48px touch targets (rows ≥56px), high contrast, tested at larger system font sizes.

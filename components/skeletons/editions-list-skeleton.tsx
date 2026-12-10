@@ -11,7 +11,7 @@ import { Skeleton, SkeletonBar, SkeletonBlock, SkeletonRule } from '../skeleton'
 // hairline-separated rows of headline + folio + lead-photo thumb.
 //
 // Row widths come from a fixed table so the ragged edge is irregular but
-// stable across re-renders — same trick as GreekedLines.
+// stable across re-renders.
 const ROWS: { title: `${number}%`; meta: `${number}%`; thumb: boolean }[] = [
   { title: '88%', meta: '46%', thumb: true },
   { title: '62%', meta: '38%', thumb: false },

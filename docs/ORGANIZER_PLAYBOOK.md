@@ -37,16 +37,18 @@ whether everyone has the app.
 3. **Pick the day it arrives.** The app suggests Sunday at 9 a.m.; change it to
    Monday morning — people write over the weekend, and the paper lands when the
    week starts. Set the publish time for the zone most of them live in.
-4. **During Group Zero the app comes through TestFlight**, Apple's app for
-   trying apps before they're in the App Store. The owner sends you a
+4. **Until the App Store release, the app comes through TestFlight**, Apple's
+   app for trying apps before they're in the store. The owner sends you a
    TestFlight link. Install TestFlight from the App Store, open the link,
    install Catch Up Column, and sign up with your email — it sends a 6-digit
    code; there's no password. Then create the Group with the name, day, time
-   and time zone from steps 2–3, and find its invite code on the Group's page.
-   When someone says yes in Step 1, send them both, in this order: *install
-   TestFlight, open this link, install the app, then enter this code.* iPhone
-   only for now — for anyone on Android, or anyone who won't install, see
-   "When it goes wrong." *(Decided 2026-09-29.)*
+   and time zone from steps 2–3, and share its invitation from the Group's
+   page (a `catchupcolumn.com/join/…` link, with the code in it). When
+   someone says yes in Step 1, send them the TestFlight link first, then the
+   invitation: *install TestFlight, install the app, then tap the invite
+   link.* iPhone only for now — for anyone on Android, or anyone who won't
+   install, see "When it goes wrong." *(Updated 2026-12-10 for the https
+   invite link.)*
 
 ---
 
@@ -140,7 +142,7 @@ Repeat steps 3 and 4. Two things to watch for:
 ## When it goes wrong
 
 **"I'm not going to download an app."** Fine — don't fight it. Take their entry
-by text and put it in for them. During Group Zero specifically, message the
+by text and put it in for them. During the test Groups specifically, message the
 owner **before the first edition** — they'll set the account up so the paper
 still reaches that person by email and the byline is theirs, not yours.
 Texted entries count in weeks 1–2; from week 3 the app is the way in, except

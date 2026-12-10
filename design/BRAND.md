@@ -1,6 +1,6 @@
 # BRAND.md — Catch Up Column visual system (v2, 2026-07-17)
 
-This doc is the source of truth for the app's visual language. **v2 is a full redesign**, decided 2026-07-17: the direction is *"The New York Times' structure with HeyTea's charm"* — a serious, monochrome, hairline-ruled editorial frame, warmed exclusively by a hand-drawn monoline illustration world and one vermilion accent. Reference screenshots live in `screenshots/NYT/` and `screenshots/HeyTea/`.
+This doc is the source of truth for the app's visual language. **v2 is a full redesign**, decided 2026-07-17: the direction is *"The New York Times' structure with HeyTea's charm"* — a serious, monochrome, hairline-ruled editorial frame, warmed exclusively by a hand-drawn monoline illustration world and one vermilion accent. Reference screenshots live in `screenshots/NYT/` and `screenshots/HeyTea/` (local only: `/screenshots` is gitignored).
 
 The v2 migration has reached every screen, including the illustration phase (paperboy/dog/press set, doodle empty states, monoline loaders, the §11 ticket, splash/app icon). §14 maps what landed, what survives, and the remaining loose ends.
 
@@ -181,7 +181,6 @@ Flat editorial. **The polaroid (tape, tilt, white frame) is fully retired** — 
   - **The headline stays but never blocks writing:** placeholder "Add a headline", and the cursor lands in the writing on a fresh page (tapping blank paper puts it at the end of the writing). An existing story opens with no keyboard.
   - **Deleting is demoted** to a quiet `error`-colored text line below the page ("Remove this week's post"), only once a post exists; removing it removes its photos' files too.
 - **Skeletons** (added 2026-08-22): the affordance for ordinary in-app waits — see §10 for which wait gets which. Placeholder type is drawn as `hairline` bars at `borderRadius.sm`, sized from the real variant (`fontSize × 0.62`) inside a box of its real `lineHeight` and scaled by `PixelRatio.getFontScale()`, so content lands with **no layout shift**. Photos and covers become hairline-edged blocks (the fill `AppImage` already shows for an unloaded photo); avatars become circles; role chips keep their outline and stay unfilled (§9's no-filled-chips rule holds even in a placeholder). **Structure is drawn for real** — rules, gaps, and section bands don't depend on the fetch, so they render at full strength and only the data-shaped slots breathe. Primitives live in `components/skeleton.tsx`; per-screen compositions in `components/skeletons/`, each mirroring one screen's real geometry. Never a card, never a tinted slab, never vermilion.
-  - *Not to be confused with greeked lines* (§14): those are 7px `full`-radius pills, static, dissolving down a column, and they mean "the story continues" inside real content. Skeleton bars are taller, squared, and breathing. The two never appear on screen at the same time.
 - **Moderation affordances** (added 2026-08-05, for App Review Guideline 1.2): these are rare, sober actions and must never compete with the page's real work, so all of them are **quiet text, not buttons** — quiet by *color and placement*, never by shrinking below the reading floor.
   - *Report this story* sits at the foot of every story in the reader, under a hairline rule: `ui` (Jost 16) in `inkSoft`, centered, 48px target. Hidden on your own post. It spends no accent — reporting is not a live moment, so vermilion stays out of it (§2).
     - *It sends from inside the app* (owner, 2026-10-30): the link opens a report sheet (`report-story-sheet` on `form-sheet`) — an optional note ("What's wrong? (optional)"), *Send report*, *Cancel* — and the report goes to support through the `report-story` function. Replaced a confirm-then-`mailto:`, which on a phone with no Mail account (a review device) landed on Mail's setup screen. Sending shows the button's busy state; success says "Thanks. We read every report within 24 hours." with *Done*; failure keeps the note, offers *Try again*, and "Email us instead" opens the old drafted email with the note in it. Closing keeps the note until a report goes.
@@ -238,7 +237,7 @@ Physical-print objects rendered as monoline drawings, each with a strict scope. 
 - **Mark:** the paperboy-on-bike monoline doodle — the app's anchor character (§4).
 - **Splash:** NYT-style — masthead wordmark with the paperboy riding beneath; his wheels are the loading spinner. **The dateline renders live in the loading screen** (the splash's animated twin — still the cold-boot screen after the 2026-08-22 narrowing, so the pairing holds), not in the splash PNG — a baked image can't know today's date (decided 2026-07-17). The splash/icon PNGs are generated from the same rider geometry as `paperboy-mark.tsx` — keep them in lockstep when the mark changes.
 - **App icon:** paperboy mark, ink on `paperWarm`, vermilion cap — the icon's single accent.
-- The v1 brandmark (cardboard box + paper bag + peach/yellow discs) and the yellow logotype **retired**; `assets/brand/` was removed with the splash/icon regeneration (2026-07-17).
+- The v1 brandmark (cardboard box + paper bag + peach/yellow discs) and the yellow logotype **retired**; `assets/brand/` was removed with the splash/icon regeneration (2026-07-17), and the last v1 logo PNGs in `design/` on 2026-12-10.
 
 ## 13. Accessibility
 
@@ -272,7 +271,7 @@ Two behaviours changed alongside the visuals, because the swap is worthless with
 
 **Reskinned (same bones, new dress):** every screen — colors → §2, type → §3 (Superclarendon/Futura → Lora/Jost), list rows → §6, buttons → §9, tab bar → §7, edition masthead/kickers/folios keep their structure in the new tokens, invite hero keeps its "special edition" concept minus polaroid/tape, filed/joined stamps fold into the §11 system.
 
-**Retired:** peach/yellow/orange (#FF7237) everywhere, polaroid/tape/tilt photo treatment, paper-grain texture, peach pill list rows, box-and-bag brandmark + yellow logotype, iOS Futura / Superclarendon platform fonts, greeked lines' 16%-black bars get re-derived from `hairline` (device survives, value re-tokened).
+**Retired:** peach/yellow/orange (#FF7237) everywhere, polaroid/tape/tilt photo treatment, paper-grain texture, peach pill list rows, box-and-bag brandmark + yellow logotype, iOS Futura / Superclarendon platform fonts, greeked lines (the front page dropped them 2026-11-08, UI_PASS §5; the component was deleted 2026-12-10).
 
 **New builds:** paperboy/dog/press SVG asset set + style spec (§4), `react-native-svg` install, spinning-wheel loader + press-wait animation, ticket / sketch-border components, Lora + Jost font loading, token rewrite in `constants/`.
 

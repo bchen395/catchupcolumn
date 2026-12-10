@@ -5,11 +5,10 @@ functions, client data/auth layer, app screens + components, and docs) against t
 current working tree. Findings are ordered by severity. File:line references are
 clickable in editors that support them.
 
-This audit **supersedes** the 2026-05-05 version. Since then all four original
-"critical" items and the bulk of the high/medium list were fixed — see
-[Resolved since the last audit](#resolved-since-the-last-audit) at the bottom. The
-codebase is in good shape; what remains is mostly a deliberate trade-off, ops
-config, and hygiene.
+Later passes are added as dated sections below (newest: the 2026-11-13/14
+hardening pass). The 2026-05-05 audit's resolved list, which described the v1
+design system, was removed 2026-12-10; git history has it. **What's still open
+and not accepted is in "Top-priority list" and "Hardening pass → Open".**
 
 ---
 
@@ -50,7 +49,7 @@ client bugs, query cost, delivery). **Fixed in the working tree** — see
 
 Two corrections to *this document*, which had drifted:
 
-- **L5 is wrong — do not act on it.** It advises dropping `created_by` from
+- **L5 was wrong** (now struck below). It advises dropping `created_by` from
   `createGroup`'s insert "and letting the trigger own it." `groups.created_by`
   has **no DB default** (checked in `001_initial_schema.sql` and
   `20260426000001_fix_group_created_trigger.sql`), and `handle_new_group()`
@@ -58,12 +57,8 @@ Two corrections to *this document*, which had drifted:
   NULL and fail the `group_members.user_id` FK — every group creation would
   break. The column is *required*, not redundant, and RLS already constrains
   it (`with check (created_by = auth.uid())`). L5 is struck below.
-- **The "Resolved" list references v1 tokens that no longer exist** — e.g.
-  "Hardcoded `#2e78b7` not-found link color — now `Colors.orange`". There is no
-  `Colors.orange`; the v1 orange/peach palette was deleted in the v2 reskin and
-  `+not-found.tsx` uses `Colors.ink`. Likewise the icon set is no longer
-  "brand-orange". Those entries describe a state two design systems ago — kept
-  only as history, not as a description of the current tree.
+- The old "Resolved" list referenced v1 tokens that no longer exist (it was
+  removed 2026-12-10).
 
 ---
 
@@ -336,7 +331,7 @@ isn't mistaken for an oversight. The operator's side of them is in
   "After Phase 5 …" header rewritten.
 
 ### N3. `SnapColumn` disables `react-hooks/exhaustive-deps`
-- **Where:** `components/snap-column.tsx:50` — the effect omits `selectedIndex`, so an external change while `visible` stays true won't scroll to match. Still latent (current call sites don't hit the case), but as of 2026-09-10 **ESLint is wired** (`npm run lint`), so this and the four other `eslint-disable` comments now suppress a rule that actually runs — they're real decisions, not decoration. `npm run lint` is at 0 errors; 39 warnings remain and are documented as expected in the `verify-changes` skill.
+- **Where:** `components/snap-column.tsx:50` — the effect omits `selectedIndex`, so an external change while `visible` stays true won't scroll to match. Still latent (current call sites don't hit the case), but as of 2026-09-10 **ESLint is wired** (`npm run lint`), so this and the four other `eslint-disable` comments now suppress a rule that actually runs — they're real decisions, not decoration. `npm run lint` is at 0 errors; 32 warnings remain (2026-12-10) and are documented as expected in the `verify-changes` skill.
 
 ### ~~N4. Post sort uses `localeCompare` on ISO timestamps~~ — FIXED 2026-09-10
 - **Where:** `lib/editions.ts` (`fetchEditionWithPosts`) and `app/(tabs)/inbox.tsx` (`buildSections`, which had the same pattern on `published_at`)
@@ -400,7 +395,8 @@ functions deployed and the OTA published on 2026-11-14.
   on the phone and the web export failed on it. It was never what kept cold
   start off the tab tree: `app/index.tsx`'s redirect does that. The setting is
   removed rather than corrected, because a valid anchor would put the sign-in
-  stack underneath every deep link. Not yet in an OTA.
+  stack underneath every deep link. Merged in #91 after the 11-14 OTA, so it
+  reaches the phone with the second OTA (HANDOFF Step 5).
 - **`query-string` / `decode-uri-component` advisory** through expo-router 57.
   Fixed only in SDK 58.
 - **`deno lint` reports 10 existing problems,** so it isn't a CI gate, and the
@@ -434,11 +430,6 @@ can set a password from Profile), with no composition rules and the app's
 `PASSWORD_MIN_LENGTH` matching it. The project is on Free, where leaked-password
 protection isn't offered, so the app checks `lib/common-passwords.ts` instead
 (LAUNCH step 5 → "Passwords and code lifetime", item 6).
-Original note follows.
-
-### D2 (original). Auth: minimum password length 6, no email confirmation
-- **Where:** `supabase/config.toml` (`minimum_password_length = 6`, `[auth.email] enable_confirmations = false`). NOTE: `config.toml` governs **local** dev only — production auth settings live in the Supabase **dashboard** (Authentication → Providers/Policies). Changing the file does not change prod.
-- Weak passwords are accepted, and email ownership isn't verified before first sign-in (someone could sign up under another person's address). **Owner decision:** raise the minimum (8+) in the dashboard; weigh enabling email confirmation against the onboarding friction it adds for the older-adult audience (the app already has a resend-confirmation path if you enable it).
 
 ### D3. `users.display_name`/`avatar_url`/`bio` still enumerable by any authenticated user
 - **Where:** `users` SELECT policy remains `using (true)` (only the `email` *column* was locked down this pass).
@@ -451,129 +442,21 @@ Original note follows.
 
 ## Top-priority list
 
-Rewritten 2026-09-10. Items 1–3 of the old list are **done**: the security
-migration is live (Gate 2), `eas init` has run (`app.json` carries `owner` and
-`extra.eas.projectId`), and the legal/support pages return 200 (Gate 4).
-`docs/PRESUBMISSION_CHECKLIST.md` is the authoritative submission-day list —
-this is only the code-side residue.
+Rewritten 2026-12-10. The 2026-09-10 list's items are all closed: SDK 57 runs
+on a phone (build 10, 2026-11-03), `EMAIL_FROM` was verified (L2), M1 was
+accepted, the auth dashboard is set (LAUNCH step 5), and iOS universal links
+open build 10 (2026-11-04). `docs/PRESUBMISSION_CHECKLIST.md` is the
+submission-day list; this is only the code-side residue.
 
-**Resolved 2026-09-24: production wasn't running `main`.** `compile-editions`
-and `publish-edition-now` had sat on a 2026-07-11 build — the v1 edition email,
-no dead-push-token pruning — because merging deploys nothing to Supabase. Both
-redeployed and verified matching `main` the same day. The lesson stands: a fix
-to `_shared/` in this file isn't shipped until it's deployed. `docs/LAUNCH.md` →
-Deploying edge functions.
+**Nothing here blocks 1.0.** Open, in rough order:
 
-1. **Build on SDK 57 and smoke-test on a device.** The 2026-09-10 upgrade
-   (54 → 57) is typechecked and `expo-doctor`-clean but has never been built.
-   Highest-risk spots: the splash screen (moved to the `expo-splash-screen`
-   plugin with `enableFullScreenImage_legacy`), the tab bar (now
-   `expo-router/js-tabs`), and Reanimated 4.5 animations. **Due before
-   submission is too late:** the first build is the Group Zero TestFlight
-   build, which Group Zero runs on from edition 1 (POSITIONING §6).
-   **Partly done 2026-09-24:** an EAS `preview` build (simulator) built clean
-   on Xcode 26.6 — the splash hides, Lora/Jost load, the sign-in screen
-   renders, launch logs are clean. The tab bar and Reanimated are behind
-   sign-in and still unchecked, and nothing has run on a phone. One upstream
-   warning at launch, not ours to fix yet: *"`UIScene` lifecycle will soon be
-   required."* A local build on Xcode 26.3 fails to compile `expo-modules-jsi`
-   — SDK 57 needs Xcode ≥ 26.4 (LAUNCH step 8).
-   The first production build also carries the 2026-09-28 auth change (#44),
-   which the simulator build predates; its device checks are PRESUBMISSION
-   Gates 5 and 7.
-2. ~~**L2** — set a production `EMAIL_FROM` (verified Resend domain) before
-   launch.~~ **Done** — verified 2026-09-22; it had been set since 2026-07-17.
-3. ~~**M1** — decide whether weekly email needs per-recipient retry, or accept the
-   trade-off.~~ **Decided 2026-10-30:** accepted for launch (owner).
-4. **Auth config (dashboard, not code):** email confirmation is decided (stays
-   off — the code flow is proof of address, D2). The password settings were
-   decided 2026-09-25 (minimum 8, secure password change on, 10-minute codes,
-   notifications on); what's left is setting them in the dashboard —
-   `docs/LAUNCH.md` step 5 → "Passwords and code lifetime", in its order.
-5. **Universal links are declared nowhere — and as of 2026-09-22 this is
-   actionable.** `app.json` has no
-   `associatedDomains` (iOS) or `intentFilters` (Android), and the AASA file
-   still contains a literal `TEAMID` while `assetlinks.json` still contains
-   `REPLACE_WITH_YOUR_APP_SIGNING_SHA256_FINGERPRINT`. Every edition email's
-   primary CTA is an `https://www.catchupcolumn.com/edition/<id>` link, so
-   today it lands in the browser and never hands off to the app. Tracked in
-   Gate 4 as optional; it is the difference between the email working and the
-   email half-working.
-   **The blocker is gone:** the Apple enrollment landed 2026-09-22, so the Team
-   ID exists. The iOS half can ship alone — `assetlinks.json` still needs a
-   signed Android build, but the two files are independent and Android is
-   deferred. This moved from "waiting on Apple" to "waiting on someone pasting
-   a string."
-   **The server half is fixed:** the `WEB_BASE_URL` secret pointed at the apex,
-   which 308s to `www` and which universal links can't claim, so the Team ID
-   alone would not have been enough. Set to `www` 2026-09-22.
-   **The iOS client half landed 2026-09-24:** AASA appID
-   `6RDS3S724Z.com.catchupcolumn.app`, `ios.associatedDomains` declared. It is
-   an entitlement, so it reaches phones only with the first native build; close
-   this item once a TestFlight build opens an edition-email link in the app.
-   Android (`assetlinks.json`, `intentFilters`) is still open and deferred.
-
-Everything else is low-risk cleanup that can ride along with normal work.
-
----
-
-## Resolved since the last audit
-
-For context — the following 2026-05-05 findings are confirmed fixed in the current
-tree (verified file-by-file during this pass):
-
-**Critical / high (all fixed):**
-- Moderator self-promote auth bypass — `group_members` INSERT is now `with check (false)`; joins go through `join_group_by_invite_code` (role hard-coded to `contributor`).
-- Broken invite-code lookup (`upper()` regression) — now case-insensitive `lower(...)` compare with an auth check; client only trims.
-- `delete-account` orphaning last moderators + leaving storage — `prepare_account_deletion` handles handoff and purges avatars/post-images/group-covers.
-- Missing `set search_path` on `is_group_member` / `is_group_moderator` — added.
-- Public URL for the private `post-images` bucket — now `createSignedUrl`; storage paths hardened to `<uid>/posts/<postId>/...`; group covers moved to a dedicated `group-covers` bucket.
-- Push: no retry cap / no per-user opt-out — `push_attempts` cap + claim leases + `push_subscribed` honored.
-- `compile_due_editions` idempotency race — per-group advisory lock + re-check; email/push use claim/lease RPCs.
-- Reset-password flow kicked back to inbox — root redirect now skips the reset-password screen.
-- Auth init double-fire / race — single `onAuthStateChange`, mounted guard, per-user dedupe.
-- Push token re-registered every event + missing `projectId` — memoised per user, `projectId` passed for EAS builds.
-- Initial route timing — `initialRouteName` is `(auth)/login`.
-- `editions` writes unblocked client-side — `revoke update, delete ... from authenticated`.
-- `fetchEditionsForUser` relying solely on RLS — now filters `.in('group_id', ...)` explicitly.
-
-**Medium / minor (all fixed):**
-- `ensureUserProfile` swallowing errors — now throws (hook retries; see L3).
-- `.single()` → `.maybeSingle()` on profile update; redundant `Authorization` header dropped from `functions.invoke`.
-- Stale onboarding metadata — `refreshSession()` after `updateUser`.
-- `posts` insert forcing `image_url: null` — now optional in the insert type.
-- `supabase.ts` silent empty-env fallback — throws at module load.
-- 14px body/caption text — `caption`/`label` raised to the 16px floor.
-- `MediaTypeOptions` deprecation — all call sites use `mediaTypes: ['images']`. (Note: in the pinned `expo-image-picker@17.0.10` the old enum *warns*, it does not throw.)
-- Bio never collected / no `display_name` cap — onboarding + profile collect bio with `BIO_MAX`, and `display_name` has `DISPLAY_NAME_MAX`.
-- Group cover upload had no rollback — `removeGroupCover` on settings-save failure.
-- `buildSections` recomputed every render — wrapped in `useMemo`.
-- Hardcoded modal width 320 — now `maxWidth: 320` (won't overflow narrow screens).
-- Hardcoded `#2e78b7` not-found link color — now `Colors.orange`.
-- RN `Image` mixed with `AppImage` in group detail — now `AppImage` throughout.
-- `signup` had no resend-confirmation path — `resendConfirmationEmail` + button added.
-- Foreground notification handler — `setNotificationHandler` now shows banner + sound.
-- `package.json start --tunnel` — now plain `expo start`, with a separate `start:tunnel`.
-
-**Fixed during this 2026-06-27 pass (working tree):**
-- Email/compile RPC `PUBLIC` execute leak (migration; pending `db push`).
-- Cron miss-window — compile tolerance 15 → 20 min.
-- `soonestPublish` time-of-day tie-break and `nextPublishForGroup` `NaN` guard.
-- Sign-out now drops the device push token (`unregisterPushAsync`).
-- `FiledStamp` re-animates on rapid saves and no longer latches when no group is selected.
-- Upload helpers check `fetch(...).ok` before uploading.
-- `use-auth` retries `ensureUserProfile` once (see L3 for the residual).
-
-**Fixed during the 2026-07-03 pre-launch pass (working tree):**
-- **HIGH: cross-group post injection** — `posts` UPDATE `WITH CHECK` now requires `is_group_member(group_id, auth.uid())` and `edition_id is null`; `USING` requires `edition_id is null` (drafts only). Compiler/publish RPCs are SECURITY DEFINER and bypass RLS, so they still set `edition_id`. (`20260703000000_security_hardening.sql`)
-- **MEDIUM: all users' emails readable** — table `SELECT` on `users` revoked from `authenticated`; column `SELECT` re-granted on `(id, display_name, avatar_url, bio, created_at)` only. Client stopped reading/embedding `users.email` (`lib/auth.ts`, `lib/editions.ts`, `lib/groups.ts`).
-- **LOW/MED: `unsubscribe_token` readable by co-members** — same column-grant treatment on `group_members` (every column except `unsubscribe_token`).
-- **LOW: `prepare_account_deletion` callable by `authenticated`** — revoked; `service_role` only (deletion routes through the edge function).
-- **MEDIUM: edition front-page byline clip** — `edition-lead.tsx` / `edition-secondary.tsx` bylines now `flex: 1` + `numberOfLines={2}`.
-- **MEDIUM: masthead dateline clip at large font scales** — `mastheadDate` now `flexShrink: 1` + centered so it wraps instead of colliding with the folio rules.
-- **LOW: initials broke on emoji names** — `getInitials` (`components/avatar.tsx`) spreads to code points.
-- **Store readiness:** icons regenerated in the orange brand palette (illegible wordmark dropped, main icon flattened to RGB for App Store), monochrome Android notification icon added and wired in `app.json`, `primaryColor` corrected to `#FF7237`, splash made transparent on `paperWarm`; `eas.json` created; legal/support/data-deletion docs and store-listing metadata drafted under `docs/`.
-- **Verified in sync:** all four deployed edge functions are byte-identical to the repo (`supabase functions download`); the `20260627000000` PUBLIC-execute migration is `remote` (live); `compile-editions` v13 carries the 20-min tolerance.
+1. **Hardening pass → Open** (above): unsubscribe acting on GET (would ship with
+   the release-day `unsubscribe` deploy), the composer's Group switch dropping
+   an unsaved draft, unrestricted `avatar_url` / `cover_image_url`.
+2. **CI's schema lint can't fail** (todo.md): fix the two `PGRST301` raises
+   first.
+3. Accepted for 1.0, revisit after launch: G1, G2, M1, L6.
+4. Hygiene: L4, N1, N3, and Android universal links (deferred with Android).
 
 ---
 
