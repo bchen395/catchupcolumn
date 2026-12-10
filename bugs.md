@@ -399,8 +399,9 @@ functions deployed and the OTA published on 2026-11-14.
   reaches the phone with the second OTA (HANDOFF Step 5).
 - **`query-string` / `decode-uri-component` advisory** through expo-router 57.
   Fixed only in SDK 58.
-- **`deno lint` reports 10 existing problems,** so it isn't a CI gate, and the
-  new `edition-dispatch.test.ts` isn't run in CI either.
+- **`deno lint` reports 10 existing problems,** so it isn't a CI gate.
+  (`edition-dispatch.test.ts` and `loop-notices.test.ts` run in CI since
+  2026-12-10.)
 - Cosmetic, seen 2026-11-14: the Publish now confirmation says "every sunday
   at 9:00 am" in lowercase; Profile shows "Your account" and a letter avatar
   for a moment before the profile loads.
@@ -453,8 +454,8 @@ submission-day list; this is only the code-side residue.
 1. **Hardening pass → Open** (above): unsubscribe acting on GET (would ship with
    the release-day `unsubscribe` deploy), the composer's Group switch dropping
    an unsaved draft, unrestricted `avatar_url` / `cover_image_url`.
-2. **CI's schema lint can't fail** (todo.md): fix the two `PGRST301` raises
-   first.
+2. **CI's schema lint gates only new errors** (todo.md, 2026-12-10): fix the
+   two `PGRST301` raises, then empty `KNOWN` in `ci.yml`.
 3. Accepted for 1.0, revisit after launch: G1, G2, M1, L6.
 4. Hygiene: L4, N1, N3, and Android universal links (deferred with Android).
 
