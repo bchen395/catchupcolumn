@@ -359,8 +359,9 @@ questionnaire answers*, the checklist owns *what to run and in what order*.
 > §12.2 (as build 10's What to Test), §12.3, and §12.4 with the review account
 > from §13.2. **The Review Notes entered were §13.3's**, with the demo names
 > filled in, not §12.5's, which predate the Guideline 1.2 work. Build 10 is in
-> the external group "Test Groups", waiting for Beta App Review. The note below
-> is kept as the record.
+> the external group "Test Groups"; **it passed Beta App Review on
+> 2026-12-03**, so it can be offered to that group (no testers yet). The note
+> below is kept as the record.
 >
 > **Not used for v1 — kept for later.** Group Zero was skipped (owner,
 > 2026-10-24): no external TestFlight and no Beta App Review, so nothing in this
