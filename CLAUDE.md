@@ -325,8 +325,8 @@ across machines and accounts:
   commands and dated decisions). If a read is capped, read it in offset/limit
   chunks; never hand it to a summarizer.
 - **In the owner's checkout**, stage files by name and never `git commit -a`.
-  The checkout can hold local, uncommitted edits (`.claude/launch.json`,
-  `package.json`) that stay out of commits. A fresh worktree needs
+  Leave any local, uncommitted edits you didn't make out of commits. A fresh
+  worktree needs
   `node_modules`: `ln -s <repo-root>/node_modules node_modules`.
 - **Secrets can be checked without reading them.** `npx supabase secrets list`
   shows each value's SHA-256. Compare it with
