@@ -6,13 +6,11 @@ blockquote is an owner decision/input. **☐ owner to confirm** marks a judgment
 call; each one carries a recommendation. The owner settled the first batch on
 2026-10-30, and §13.5 lists what is still open.
 
-**Ready for the App Store 1.0 submission — 2026-10-30.** Group Zero was skipped
-(owner, 2026-10-24), so there is no external TestFlight and no Beta App Review:
-the app goes to App Store review once the illustration rework lands and the
-presubmission checks pass. **§13 is the App Store Connect sheet** (every field,
-the review account, the Review Notes). §12, written for TestFlight, is kept for
-later. Every claim here was re-checked against `main` on 2026-10-30; §13.4 has
-the evidence.
+**Ready for the App Store 1.0 submission — 2026-10-30.** **§13 is the App Store
+Connect sheet** (every field, the review account, the Review Notes). §12 is the
+TestFlight sheet, in use again for the test Groups since 2026-11-30 (build 10
+passed Beta App Review 2026-12-03). Every claim here was re-checked against
+`main` on 2026-10-30; §13.4 has the evidence.
 
 **Updated 2026-11-02 for the Guideline 1.2 work** (#64–#70, live in production
 that day): §7's Customer Support row, §9.3, and §13.2–§13.5, with the Review
@@ -352,7 +350,7 @@ questionnaire answers*, the checklist owns *what to run and in what order*.
 
 ---
 
-## 12. TestFlight Test Information — external testing (Group Zero)
+## 12. TestFlight Test Information — external testing (the test Groups)
 
 > **In use again (2026-11-30).** The test Groups (POSITIONING §0, 2026-11-13)
 > need external TestFlight. Entered in App Store Connect on 2026-11-30: §12.1,
@@ -360,20 +358,11 @@ questionnaire answers*, the checklist owns *what to run and in what order*.
 > from §13.2. **The Review Notes entered were §13.3's**, with the demo names
 > filled in, not §12.5's, which predate the Guideline 1.2 work. Build 10 is in
 > the external group "Test Groups"; **it passed Beta App Review on
-> 2026-12-03**, so it can be offered to that group (no testers yet). The note
-> below is kept as the record.
+> 2026-12-03**, so it can be offered to that group (no testers yet).
 >
-> **Not used for v1 — kept for later.** Group Zero was skipped (owner,
-> 2026-10-24): no external TestFlight and no Beta App Review, so nothing in this
-> section is entered for 1.0. The App Store versions of the review account and
-> the Review Notes are §13.2–§13.3. If an external beta ever runs, re-check the
-> dated facts below first. Updated 2026-10-30 for multi-photo posts, the
-> `support@` fix, and two stale claims in §12.5 (the photo permission, and
-> Sentry as the only SDK); nothing else was revised. **Updated 2026-11-02** only
-> where it described reporting as a drafted email (§12.3, and §12.5's Report
-> line): reports send from inside the app since #64. §12.5 doesn't describe the
-> rest of the Guideline 1.2 work (block, take down, removal bans, Terms at
-> sign-up). If an external beta runs, take that from §13.3's 1.2 block.
+> **§12.5 is superseded by §13.3** and predates the Guideline 1.2 work; don't
+> paste it. The text below was drafted for Group Zero (skipped 2026-10-24) and
+> last revised 2026-11-02: re-check its dated facts before reusing any of it.
 
 **Drafted 2026-10-03** for the first external build (`LAUNCH.md` step 8;
 `HANDOFF.md` §2 item 5). Group Zero's testers are the owner's real friend
@@ -716,16 +705,15 @@ Then update the sign-in information if the account changed.
 
 ### 13.3 Review Notes
 
-Paste into App Review Information → Notes. **Before pasting,** fill
-`{{DEMO GROUP NAME}}` and `{{SECOND MEMBER NAME}}` (twice).
+Paste into App Review Information → Notes. The demo names (Teddy's Crew, Henry
+Miller; §13.2) were filled in 2026-12-10: **3,690 bytes** of 4,000, all ASCII,
+the same text the owner entered in TestFlight on 2026-11-30.
 
 **The Guideline 1.2 block was filled in 2026-11-02** from what shipped
 (#64–#70; §9.3), in the owner's approved wording: the version without a word
 filter, whose "Filtering:" line makes the structural case and whose Report line
 says it "sends to our team from inside the app". The response time, within 24
-hours, is the owner's (2026-10-30). As written, placeholders included, it is
-3,717 bytes of 4,000, measured with a script on the text between the fences,
-and all ASCII. Re-measure after filling in the names.
+hours, is the owner's (2026-10-30).
 
 ```
 Catch Up Column is a private weekly newspaper for a small group of friends or a family. During the week, members of a Group write short posts: text, with up to four photos. On the Group's publish day the app gathers them into one edition, which every member reads in the app and receives by email. Groups are invite-only. There is no public content, feed, search or discovery, no likes or comments, and no way to reach anyone outside your own Groups.
@@ -736,7 +724,7 @@ People normally sign up and sign in with a 6-digit code we email them, so there 
 2. Enter the email and password from Sign-in Information, then tap "Sign in".
 
 THE DEMO ACCOUNT
-It is the moderator of a demo Group, "{{DEMO GROUP NAME}}". The Group has a second member, {{SECOND MEMBER NAME}}, and one published edition with posts from both.
+It is the moderator of a demo Group, "Teddy's Crew". The Group has a second member, Henry Miller, and one published edition with posts from both.
 - Editions tab: open the edition, then tap a story to read it.
 - The + button in the middle of the tab bar: write a post for this week's edition. "Add a photo" puts up to four photos into it.
 - Groups tab, then the demo Group: its invite code, its members, and "Publish now", which turns this week's posts into an edition right away.
@@ -744,7 +732,7 @@ It is the moderator of a demo Group, "{{DEMO GROUP NAME}}". The Group has a seco
 USER-GENERATED CONTENT (Guideline 1.2)
 - Terms: sign-up ("Create one" on the first screen) asks people to tap "Agree and email me a code". Our Terms (https://www.catchupcolumn.com/terms, sections 4-5) have zero tolerance for objectionable content and abusive users.
 - Filtering: there is no public posting. Only people a Group's moderator invited can post, a removed member can't rejoin, and each post reaches only that Group's few members, so objectionable material is filtered by people: the moderator can take any story down, any member can block its author, and we act on reports within 24 hours.
-- Report, Block, Take down: under {{SECOND MEMBER NAME}}'s story. Report sends to our team from inside the app. Block hides all their stories from you, in the app and in emails; Unblock is on the Group page. Take down (moderators) deletes a story and its photos, even after publishing.
+- Report, Block, Take down: under Henry Miller's story. Report sends to our team from inside the app. Block hides all their stories from you, in the app and in emails; Unblock is on the Group page. Take down (moderators) deletes a story and its photos, even after publishing.
 - Remove: on the Group page. They lose access, their unpublished posts are deleted, and the invite code no longer lets them back in ("Let back in" undoes it).
 - Leave: on the Group page, for members who aren't the moderator.
 - Contact: support@catchupcolumn.com, https://www.catchupcolumn.com/support, and Profile > Help & support. We act on every report within 24 hours.
@@ -852,8 +840,8 @@ only in App Store Connect.
   1.0: the owner dropped the EU from availability on 2026-11-05 (147 of 175;
   App Store Connect shows no DSA flag). For bringing the EU back: email
   `support@catchupcolumn.com`; address and phone still to choose.
-- ☐ **App Review sign-in and Notes** (§13.1): wait for the review account
-  (§13.2).
+- ☐ **App Review sign-in and Notes** (§13.1) on the App Store version page.
+  The review account and Teddy's Crew exist (2026-11-08) and the Notes are
+  final (§13.3); both are already in TestFlight's Test Information.
 - ☐ **Screenshot sizes** in Media Manager (§5).
-- The review account, demo Group and its second member (§13.2), and the
-  screenshots — after the illustration rework.
+- ☐ The screenshots, after the illustration rework (HANDOFF Step 7).

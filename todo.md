@@ -23,13 +23,11 @@ specified in CLAUDE.md. Git history has the detail if you need it.
 - [x] Performance pass: image optimization, lazy loading
 - [x] Crash reporting (Sentry) + OTA updates (expo-updates) + print-resolution fix
       — landed 2026-09-14, [docs/POSITIONING.md](docs/POSITIONING.md) §11
-- [~] Store metadata — drafted in [docs/STORE_LISTING.md](docs/STORE_LISTING.md).
-      ~~Still needs screenshots and the store-console fields; the copy pass rewrites
-      it first.~~ Ready for 1.0 on 2026-10-30: §13 has every App Store Connect
-      field and the Review Notes. Still needs screenshots and the owner's ☐ items
-      (§13.5). **Entered in App Store Connect 2026-11-04**, apart from the
-      review sign-in and Notes, screenshots and the build (§13.5). The EU was
-      dropped for 1.0 on 2026-11-05, so there's no DSA trader declaration.
+- [~] Store metadata — [docs/STORE_LISTING.md](docs/STORE_LISTING.md) §13.
+      **Entered in App Store Connect 2026-11-04**; the Review Notes are final
+      (demo names filled in 2026-12-10). Left: the review sign-in and Notes on
+      the version page, screenshots and the build (§13.5). The EU was dropped
+      for 1.0 on 2026-11-05, so there's no DSA trader declaration.
 - [ ] **Bring the EU back** (after 1.0) — needs the DSA trader declaration: a
       published address, phone and email (support@ chosen). STORE_LISTING §13.1
 - [ ] Onboarding tested with a real non-technical user (folded into Group Zero
@@ -65,7 +63,7 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
       got #77 (2026-11-05); re-checked 2026-11-30 after the OTA, still no
       Strong Password, accepted for 1.0 (bugs.md L6). The OTA, push arrival
       and push taps passed on build 10 the same day.
-      The multi-account batch is left
+      The multi-account batch is left: HANDOFF Step 5.3
 - [ ] **Release day: deploy `unsubscribe`** —
       `npx supabase functions deploy unsubscribe --use-api --remote` (asks
       first), when the App Store version is released and not before: #68's new
@@ -175,11 +173,9 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
 - [x] **First EAS build** — 2026-09-24, `preview` (simulator). SDK 57 runs;
       post-sign-in screens and anything needing a phone are still unchecked.
       [docs/LAUNCH.md](docs/LAUNCH.md) step 8
-- [ ] **[owner] Recruit two to three family Groups this month** — a family Group
-      not publishing by roughly the end of September cannot be a December buyer.
-      (The extra-copies question that set this number was settled 2026-09-16:
-      printed copies sell per person at $89.)
-      [docs/POSITIONING.md](docs/POSITIONING.md) §5
+- [x] ~~**[owner] Recruit two to three family Groups this month**~~ —
+      superseded 2026-11-13 by the test Groups below (one of them a family);
+      the December deadline it served is out of reach (POSITIONING §0).
 - [x] **Friends-first copy pass** — landed 2026-09-16.
       [docs/POSITIONING.md](docs/POSITIONING.md) §2
 - [x] **Sentry DSN in the EAS environment** — 2026-09-24, `production` and
@@ -217,12 +213,12 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
       [docs/LAUNCH.md](docs/LAUNCH.md) step 5. *(Both read since: 60s on
       2026-09-28; 100/day and 3,000/month on 2026-10-30. The Resend domain is
       `verified`, 2026-10-30.)*
-- [ ] **Close the loop's leaks before the test Groups** (re-keyed 2026-11-13):
-      an https invite link with a web join page, the pre-publish reminder
-      (built 2026-12-01: `posts.filed_at`, `claim_due_reminders`,
-      `supabase/functions/_shared/loop-notices.ts`; deploys in HANDOFF Step 3c), a one-story
-      edition that reads as a letter, a moderators-only note for an empty week.
-      [docs/LOOP_SPEC.md](docs/LOOP_SPEC.md)
+- [x] **Close the loop's leaks before the test Groups** (re-keyed 2026-11-13):
+      an https invite link with a web join page, the pre-publish reminder, a
+      one-story edition that reads as a letter, a moderators-only note for an
+      empty week, and "Write for it →" in the email. Built 2026-11-30 to
+      12-03; server half live 2026-12-03; the app half rides the second OTA
+      (HANDOFF Steps 3–5). [docs/LOOP_SPEC.md](docs/LOOP_SPEC.md)
 - [ ] **[owner] Start two or three test Groups when the art lands** — friends,
       partner's friends, one family. Needs external TestFlight.
       [docs/POSITIONING.md](docs/POSITIONING.md) §0
@@ -233,13 +229,10 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
       delta was Group Zero's, skipped 2026-10-24 — no trigger yet.)*
       [docs/POSITIONING.md](docs/POSITIONING.md) §4
 - [ ] **Illustration rework — required before App Store submission** (owner,
-      2026-09-25), by a commissioned illustrator. Not a gate on the TestFlight
-      build: the 8 drawings are SVG code and reach testers by OTA; only the app
-      icon and splash (native files) need a new build. ~~Group Zero's four weeks
-      are the window.~~ With Group Zero skipped (2026-10-24), the rework gates
-      submission directly. Scoped and briefed 2026-10-03 (#53): round 1 = the redrawn
-      set + a press pass replacing the invite ticket + the icon; HeyTea is a
-      "don't". The owner sends the brief and agrees fee, rights and dates.
+      2026-09-25). Drawn by someone the owner knows: no fee, no fixed dates
+      (2026-11-08); the owner asks when Steps 3–5 are close (HANDOFF Step 6).
+      Round 1 = the redrawn set + a press pass replacing the invite ticket + the
+      icon. Needs the artist's written OK on rights before submission.
       [design/ILLUSTRATION_REWORK.md](design/ILLUSTRATION_REWORK.md)
 - [ ] **App Store submission** — [docs/PRESUBMISSION_CHECKLIST.md](docs/PRESUBMISSION_CHECKLIST.md).
       After the illustration rework, with the test Groups running before or

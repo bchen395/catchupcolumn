@@ -3,8 +3,9 @@
 **Working document, decided by the owner 2026-11-08 (grilled screen by screen in
 the simulator), written up 2026-11-15. Delete each section when it ships.**
 
-The owner's notes on every screen, settled one question at a time. Nothing here
-is built yet. Build order and how it interleaves with
+The owner's notes on every screen, settled one question at a time. §1–§7, §9
+and the rest of §8 shipped in HANDOFF Step 3 (#96–#107) and were deleted here;
+what's below is still open. Build order and how it interleaves with
 [LOOP_SPEC.md](./LOOP_SPEC.md) are in [HANDOFF.md](./HANDOFF.md) → Next steps.
 
 Rules that hold for every item:
@@ -16,16 +17,10 @@ Rules that hold for every item:
 - Leave the drawings alone. The redrawn set replaces them; judge only the space
   around them.
 
-Already filed from the same pass: [#80](https://github.com/bchen395/catchupcolumn/issues/80)
-(Use a password instead keeps the typed email),
-[#81](https://github.com/bchen395/catchupcolumn/issues/81) (remove "Photo by …"
-from the reader, Home and the email; **server**: redeploy `compile-editions` and
-`publish-edition-now`),
-[#82](https://github.com/bchen395/catchupcolumn/issues/82) (first text block
-looser than the text after a photo; measure first, and if the drop cap is the
-cause, come back to the owner before changing it),
-[#83](https://github.com/bchen395/catchupcolumn/issues/83) (Sentry test event,
-build 10's runtime only; rides the next OTA, removed before the final build).
+Filed from the same pass: #80, #81 and #82 are merged (#98, #106, #107).
+[#83](https://github.com/bchen395/catchupcolumn/issues/83), the Sentry test
+event, is still open (not built); it should ride the second OTA and be removed
+before the final build.
 
 ---
 

@@ -1,6 +1,6 @@
 # Launch handoff — orchestration brief
 
-**Rewritten 2026-11-03, updated 2026-11-04, 2026-11-05 and 2026-11-14; Next steps rewritten 2026-11-15** as the one launch list, merging LOOP_SPEC and the UI pass (first written 2026-09-24). This is a living brief for
+**Rewritten 2026-11-03; Next steps rewritten 2026-11-15; Live state brought up to date 2026-12-10** (repo audit) as the one launch list, merging LOOP_SPEC and the UI pass (first written 2026-09-24). This is a living brief for
 whichever session is running the launch. It holds what the lists don't: current
 live state, the order things must happen in, who does what, and how to verify.
 **Rewrite it at the end of every orchestration session** (state, decisions,
@@ -50,7 +50,13 @@ Run the rest of the launch with the owner.
 - **The owner merges PRs**, or tells you to, one PR at a time. Ask before every
   production change (Guardrails).
 
-## Live state — 2026-11-14, re-check before relying on it
+## Live state — 2026-12-10, re-check before relying on it
+
+**Where the launch is (2026-12-10):** Steps 1–3 are done. Build 10 passed Beta
+App Review on 2026-12-03, and everything in Step 3 is merged and its server
+half deployed (Step 3c). **Next is Step 4** (walk what changed), then Step 5's
+second OTA. Nothing has been published to the phone since the 11-14 OTA, so
+Step 3's app changes are on `main` only.
 
 **Hardening pass, 2026-11-13 and 11-14 (#85–#89): merged, applied, deployed
 and published.**
@@ -89,33 +95,20 @@ and published.**
   after sign-out, an https link opening the app, password sign-in.
 - T1's Test Group now has Edition No. 1 ("Simulator walkthrough", one photo).
 
-**Code:** `main` at `383da9c` (#89), plus the 2026-11-14 records PR. CI is
-green. Since build 10, the merged app changes are JS or config only:
-- #74, the keyboard fix
-- #76, which records the checks; it also adds the security notifications to
-  `supabase/config.toml` (local-stack config)
-- #78, Expo patch drift: 8 packages listed in `expo.install.exclude`, so
-  expo-doctor stops failing every PR without moving the fingerprint (Traps)
-- #77, a read-only Email field on Set a password, as a username so iOS
-  offers Strong Password (bugs.md L6)
-- #86 and #89 (above)
-
-None of them moved the fingerprint: the owner's checkout resolved `dd742296…`
-on 2026-11-14, before the OTA.
+**Code:** `main` at `8021771` (#114, 2026-12-09). Since build 10 every merged
+app change is JS or config: the 11-14 OTA carried #74, #77, #86 and #89;
+everything after it (#91, #96–#107, #109) waits for Step 5's OTA. **#83, the
+Sentry test event, is still an open issue: it isn't built yet** (Step 5.1). The fingerprint was still `dd742296…` when #114 merged. Expo patch drift
+is held in `expo.install.exclude` (9 packages) until the final build (Traps).
 
 **Production:**
-- **Database:** all 39 migrations applied (CLI v3: `migration list --remote`
-  matched 2026-11-14).
-- **Functions:**
-
-  | Function | Version | Notes |
-  | --- | --- | --- |
-  | `compile-editions` | v22 | deployed from `main` 2026-11-14 (#88); not downloaded and diffed |
-  | `publish-edition-now` | v11 | same |
-  | `report-story` | v2 | same |
-  | `delete-account` | v12 | same; its only change is the pinned import |
-  | `unsubscribe` | v7 | old on purpose: its new wording deploys on release day |
-
+- **Database:** all 42 migrations applied, through
+  `20261201033948_empty_week_note` (pushed 2026-12-01, Step 3c).
+- **Functions:** `compile-editions`, `publish-edition-now` and `report-story`
+  redeployed 2026-12-03 (Step 3c) and downloaded and diffed: they match `main`
+  file for file. `delete-account` is the 2026-11-14 deploy (#88).
+  `unsubscribe` is old on purpose: its new wording deploys on release day.
+  Version numbers: `npx supabase functions list --remote`.
 - **Cron:** healthy. Checked 2026-10-30: the last tick returned 200, and 0 of
   24 kept responses timed out.
 - **Auth dashboard (LAUNCH step 5): all done.** Codes expire after 600 s, the
@@ -158,18 +151,14 @@ Review Notes make the structural case instead.
 | Runtime (fingerprint) | `dd742296d0f188b486a1af3dee8fe6f7ef7e662b` |
 | Status | submitted 2026-11-03; App Store Connect app **`6830424103`** created; installed through internal TestFlight |
 
-It has every PR up to #72 built in, and since 2026-11-14 an OTA with #74,
-#77, #86 and #89 (cold-launch twice to apply it; not yet confirmed on the
-phone). The UI pass and LOOP_SPEC's app half will be the second OTA (Next
-steps, Step 5).
+It has every PR up to #72 built in, plus the 2026-11-14 OTA (#74, #77, #86,
+#89; confirmed applied on the phone 2026-11-30). The UI pass and LOOP_SPEC's
+app half will be the second OTA (Next steps, Step 5).
 
-**The owner's local checkout:**
-- `package.json` has an **uncommitted** change: the `ios`/`android` scripts say
-  `expo run:*`, from running `npx expo run:ios`. It doesn't affect the
-  fingerprint.
-- There's a gitignored `ios/` folder from the same command.
-- **Never `git commit -a`/`-am` in that checkout.** Stage files by name. When
-  switching branches, stash and pop.
+**The owner's local checkout:** there's a gitignored `ios/` folder from
+`npx expo run:ios` (the `expo run:*` scripts were committed in #114). **Never
+`git commit -a`/`-am` there.** Stage files by name; stash and pop when
+switching branches.
 
 **Test accounts:** T1 = `bchen395+t1@gmail.com` (moderator of a test Group).
 T2 and T3 will be `bchen395+t2@`/`+t3@gmail.com`. On 2026-11-08 the owner was
@@ -185,16 +174,18 @@ session; it never reached this file until 11-15):
 - Edition 1 published with both stories (App Review's has 3 photos, Henry's
   at least one). Email to both, push, and Report/Block on Henry's story all
   worked.
-- **Still owed:** write the names into the Review Notes in STORE_LISTING §13.3
-  (measured at 3,691 bytes with them in, under 4,000), then paste into App
-  Store Connect.
+- The names are written into STORE_LISTING §13.3 (2026-12-10), and the
+  owner pasted those Notes into TestFlight's Test Information on 11-30. **Still
+  owed:** paste them, and the review sign-in, into the App Store version page
+  (Step 7).
 - Don't type in the composer as App Review: autosave makes it a real post in
   Teddy's Crew's next edition, which the reviewer sees.
 
 **Sentry, 2026-11-08:** no issues ever received. Release `1.0.0 (10)` lists 2
 artifacts (bundle and source map), so build 10 had the org, project and token.
-That doesn't prove the DSN is in the build: the test event (#83) does, and it
-**did not ride the 11-14 OTA**. It goes in the next one.
+That doesn't prove the DSN is in the build: the test event (#83) would, but
+**#83 is still an open issue with no code on `main`** (checked 2026-12-10). It
+has to be built before Step 5's OTA.
 
 **Launch config:** `.claude/launch.json` has an `expo-ios-go` entry (Expo Go
 on the simulator, port 8081), and `npm run ios` / `npm run android` are
@@ -234,8 +225,8 @@ The exceptions:
 - the version page's text and URLs, manual release, copyright, and the review
   contact
 
-Open:
-- the review sign-in and Notes (the account exists; see Review account above)
+Open on the App Store version page:
+- the review sign-in and Notes (entered for TestFlight 11-30, not yet here)
 - screenshots and the build
 
 ## Decisions since 2026-10-24 (all the owner's)
@@ -250,11 +241,12 @@ Open:
 | 11-02 | Privacy label declares Customer Support; support inbox disclosed; **Supabase CLI v3 now** (rather than pinning 2.x) |
 | 11-03 | Short multi-line fields (Group description, bio): Return reads **Done** and closes the keyboard. **Batch the OTA:** #74 waits for the phone-check fixes |
 | 11-04 | ~~**Accept**~~ (fixed instead on 11-05) the missing strong-password suggestion on Set a password for 1.0 (bugs.md L6). **Copyright** names the owner's legal name; the App Review contact is the owner's personal phone and email. **DSA trader declaration deferred**: which address to publish is still open |
+| 11-05 | **Drop the EU for 1.0** rather than publish a trader address, phone and email on EU product pages: 147 of 175 regions (UK, Norway, Iceland, Liechtenstein and Switzerland stay). When the EU comes back, the email is support@. **Fix the Keychain gap after all** (#77, rides the OTA). **Hold Expo patch drift** in `expo.install.exclude` until the final build (#78) |
 | 11-08 | **The UI pass, decided screen by screen:** all in `docs/UI_PASS.md`. Also: **Sign in with Apple** is the first update after launch, not 1.0; **dark mode** waits until after launch; the paperboy stays static. The illustrations are drawn by someone the owner knows personally: **no fee and no fixed dates**; the owner asks for pieces when they're needed (this replaces the "commission, finals ~11-07" framing in §7 and ILLUSTRATION_REWORK) |
 | 11-13 | **Real test Groups before submission, after the art** (POSITIONING §0): two or three Groups (the owner's friends, the owner's partner's friends, one family) on **external TestFlight**, so Beta App Review is back. The wait is spent building `docs/LOOP_SPEC.md`. **A draft still publishes** at the deadline (`posts.filed_at`, ignored by the compiler). Revenue leads with a monthly printed paper |
 | 11-14 | **Publish the OTA now** rather than after the UI pass, iOS only, and **defer the phone checks** of it (Live state lists them). `unsubscribe` still waits for release day |
+| 11-30 | **Accept the missing Strong Password suggestion for 1.0** after #77 didn't fix it on the phone (bugs.md L6) |
 | 11-30 | **Faces and first names on the public web join page too** (UI_PASS §9), not only in the app: the app's signed-out preview and `web/join` call the same anon RPC, so hiding them on the web would be presentation, not protection. The page is `noindex`; the privacy policy says what an invite shows |
-| 11-05 | **Drop the EU for 1.0** rather than publish a trader address, phone and email on EU product pages: 147 of 175 regions (UK, Norway, Iceland, Liechtenstein and Switzerland stay). When the EU comes back, the email is support@. **Fix the Keychain gap after all** (#77, rides the OTA). **Hold Expo patch drift** in `expo.install.exclude` until the final build (#78) |
 
 ## Next steps — the one launch list (2026-11-15)
 
@@ -389,7 +381,9 @@ round: anything that isn't a bug or a broken promise waits for the test Groups.
    `npx expo-updates runtimeversion:resolve --platform ios` prints
    `dd742296…`, then
    `npx eas-cli update --channel production --environment production --platform ios --message "…"`.
-   It carries Step 3 and #83 (the Sentry test). Cold-launch twice.
+   It carries Step 3 and #83 (the Sentry test). **#83 isn't built yet
+   (2026-12-10): [agent] build it as a small PR first**, or the OTA goes
+   without it and the Sentry check waits. Cold-launch twice.
 2. **[owner + agent] Sentry** (LAUNCH 10.3/10.5): the #83 event arrives;
    check what it contains.
 3. **[owner + agent] Phone check batch 3** (the rest of Gate 7) on the updated
@@ -432,9 +426,9 @@ round: anything that isn't a bug or a broken promise waits for the test Groups.
 
 1. **[owner]** Screenshots, last, from Teddy's Crew with the new art (check
    the size slots in Media Manager first; STORE_LISTING §5).
-2. **[agent]** Write the demo names into the Review Notes (§13.3), re-measure
-   under 4,000 bytes; **[owner]** paste them and the review sign-in into App
-   Store Connect.
+2. ~~**[agent]** Write the demo names into the Review Notes (§13.3)~~ done
+   2026-12-10; **[owner]** paste them and the review sign-in into the App
+   Store version page.
 3. **[owner]** Move Resend to a paid plan (LOOP_SPEC §4).
 4. **[owner]** Submit the build with `npx eas-cli submit --platform ios --id <id>`
    and add it to the version page.
@@ -464,9 +458,10 @@ round: anything that isn't a bug or a broken promise waits for the test Groups.
   review requirement; force-pushes and deletion are off), and Dependabot
   alerts are on (alerts only, no automatic npm PRs).
 
-**First move for the next session:** Step 1 if the owner hasn't done it, then
-Step 2's beta review and Step 3a. Lanes A–C can each go to their own session
-once 3a is merged.
+**First move for the next session:** Step 4. Walk the changed screens in Expo
+Go on the simulator first; the phone half (the `/join` link, "Write for it →")
+needs Step 5's OTA, so it may be quicker to publish that OTA right after the
+simulator walk and do both phone checks with batch 3.
 
 ## Decisions the owner owes
 

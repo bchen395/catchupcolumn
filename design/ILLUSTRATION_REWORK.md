@@ -1,7 +1,9 @@
 # Illustration rework — working document
 
-**Status (2026-10-03): commissioned; round 1 is being briefed.** An outside
-artist is redrawing the illustration set. The brief the artist reads is a
+**Status (2026-12-10): round 1 briefed, not yet asked for.** An artist the
+owner knows personally is redrawing the illustration set, unpaid, with no fee
+and no fixed dates (owner, 2026-11-08): the owner asks for pieces when they're
+needed (HANDOFF Step 6.1). The brief the artist reads is a
 separate shareable doc. This file is the repo-side record: the decisions, the
 file spec the delivery must meet, the export contracts the integration must
 keep, and how to verify. Tracked as `docs/LAUNCH.md` step 6b.
@@ -12,8 +14,8 @@ keep, and how to verify. Tracked as `docs/LAUNCH.md` step 6b.
 policy, so the SVG components, which are JS, reach an installed build by OTA
 update. The **app icon and splash** (`assets/images/icon.png`,
 `splash-icon.png`) are native and need a new build: about 10 minutes on EAS
-plus an upload. The Group Zero run is the natural window for the work
-(`docs/POSITIONING.md` §8).
+plus an upload. The art gates the final build, the test Groups and submission
+(HANDOFF Step 6).
 
 This is a working document. When the art lands, fold the outcomes into
 `design/BRAND.md` §4 (including the agreed line treatment) and §11, then
@@ -49,18 +51,19 @@ delete this file.
    stroke table stays below as a record of the drafts' defect.
 5. **Round 1** redraws the 8 existing drawings and adds the press pass (which
    replaces the ticket), the app icon and the splash. **Round 2 comes after
-   Group Zero**, chosen from what testers show. It covers new moments: the
+   the test Groups**, chosen from what testers show. It covers new moments: the
    welcome screen where the dog catches the paper, art for the sign-in
    screen, and art for error states.
-6. **The owner negotiates rights, fee and dates separately.** They are not
-   recorded here. See "Owner to-dos."
+6. **No fee and no dates; the rights still need writing down.** App Store
+   Connect says Content rights: Yes, so the owner needs the artist's written
+   OK before submission. See "Owner to-dos."
 7. **Integration after delivery is agent work.** That covers converting the
    SVGs into the existing components, building a review screen, and
    regenerating the icon and splash. See "Integration."
 
 ## Scope
 
-### Round 1 — this commission
+### Round 1
 
 | # | Deliverable | Replaces | Notes |
 | --- | --- | --- | --- |
@@ -79,9 +82,9 @@ The order runs from lowest risk to highest, so the drawing hand is warm
 before it reaches the brand mark. It is a suggestion; the artist can work in
 any order.
 
-### Round 2 — after Group Zero (not briefed yet)
+### Round 2 — after the test Groups (not briefed yet)
 
-New moments, picked from what Group Zero testers show:
+New moments, picked from what the test Groups show:
 
 - **The welcome-screen dog catch.** BRAND §4 has always promised "the dog
   catches the paper on the welcome screen," and BRAND §10 licenses a single
@@ -347,15 +350,16 @@ slot and the 48 pt rider on the dateline strip below it.
      `Strings.inviteCard.ticketLabel` and `copyHint` ("Tap the ticket…").
    - Delete `invite-ticket.tsx`.
    - Update BRAND §11/§14 and the `frontend-design` inventory.
-4. **Build a review screen when the art arrives** (HANDOFF §7's idea). It is
+4. **Build a review screen when the art arrives** (an idea from an earlier HANDOFF). It is
    dev-only and shows every asset at its rendered sizes, both loader
    variants, and Reduce Motion on.
 5. **Regenerate the icon and splash.**
    - From the delivered files: `icon.png` and `splash-icon.png`.
    - Derived from the new rider and glyph: `adaptive-icon.png`,
      `notification-icon.png` and `favicon.png`.
-   - `scripts/generate-placeholder-icons.py` is stale: it still draws the
-     retired v1 orange "C". Replace it or delete it.
+   - There is no icon generator script any more (the v1 one, which drew
+     the retired orange "C", was deleted 2026-12-10): export the PNGs from
+     the delivered art.
    - The icon and splash need a new native build. The SVGs ship by OTA.
 6. **Close out.**
    - Fold this file into BRAND §4, with the agreed line treatment, and
@@ -392,11 +396,11 @@ Follow the `verify-changes` skill, plus these checks specific to this work:
 
 ## Owner to-dos
 
-- Negotiate rights, fee and dates with the artist. They are deliberately not
-  recorded in the repo.
+- Get the artist's written OK for the app to use the drawings (Content
+  rights: Yes). Ask for the pieces when Steps 3–5 are close.
 - Approve the sketch round, including the line treatment. Whatever is agreed
   goes into BRAND §4.
-- After Group Zero, pick the round-2 moments.
+- After the test Groups, pick the round-2 moments.
 
 ## Record: the drafts' stroke problem (2026-08-22)
 

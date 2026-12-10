@@ -3,12 +3,10 @@
 The run-through before pressing submit in App Store Connect / Play Console. Work top
 to bottom: each gate assumes the ones above it passed.
 
-- ~~**Don't start this yet.** [POSITIONING.md](./POSITIONING.md) §8 gates submission
-  on four clean editions of a real Group (its §6). Nothing below is wrong; it's
-  just not due until Group Zero has run.~~ **No longer gated on Group Zero —
-  the owner skipped it on 2026-10-24.** There is no external TestFlight and no
-  Beta App Review: once the illustration rework lands ([LAUNCH.md](./LAUNCH.md)
-  step 6b) and these gates pass, the build goes straight to App Store review.
+- **When:** after the illustration rework and the final build, with the test
+  Groups running before or alongside review (POSITIONING §0; the order is
+  [HANDOFF.md](./HANDOFF.md) → Next steps, Steps 6–7). Build 10 already passed
+  Beta App Review (2026-12-03).
 - **This doc owns the procedure.** [LAUNCH.md](./LAUNCH.md) is the *narrative*
   runbook (what happened, what's left, why) and points here rather than keeping a
   second copy of any list. Where the two ever disagree, this one wins.
@@ -16,10 +14,8 @@ to bottom: each gate assumes the ones above it passed.
   [STORE_LISTING.md](./STORE_LISTING.md) — copy from there, don't retype.
 - **How to verify app changes** is in the `verify-changes` skill.
 
-Statuses below carry their own dates; the last pass against production was
-**2026-09-24** (Gates 2–4), with Gate 2's migrations and functions re-done
-**2026-10-24** and again **2026-11-02**, after the Guideline 1.2 work
-(#64–#70). Re-verify anything older than your last deploy — and
+Statuses below carry their own dates; Gate 2's migrations and functions were
+last brought up to `main` on **2026-12-01/03** (HANDOFF Step 3c). Re-verify anything older than your last deploy — and
 remember that **merging deploys nothing** to Supabase: migrations and edge
 functions ship by hand (Gate 2).
 
@@ -73,7 +69,8 @@ touches a device:
 - [x] `npx supabase migration list --remote` — every local migration shows a `remote`
       counterpart *(2026-09-24: all 30 applied ✅, through `20260923003208`;
       2026-10-24: all 33 ✅, through `20261003154759_multi_photo_posts`;
-      2026-11-02: all 38 ✅, through `20261101204252_user_blocks`)*
+      2026-11-02: all 38 ✅, through `20261101204252_user_blocks`;
+      2026-12-01: all 42 ✅, through `20261201033948_empty_week_note`)*
 - [x] `npx supabase functions list --remote` — all ~~4~~ 5 functions `ACTIVE` **and the deployed
       source matches `main`** *(2026-09-24 ✅ — after redeploying `compile-editions`
       and `publish-edition-now`, which had been on a 2026-07-11 build sending the v1
@@ -81,7 +78,9 @@ touches a device:
       deployed, then all four downloaded and diffed clean; 2026-11-02 ✅ —
       `report-story` v1 (new, #64), `compile-editions` v21 and
       `publish-edition-now` v10 (#70) deployed, and those three downloaded and
-      diffed clean. **`unsubscribe` is behind `main` on purpose** until release
+      diffed clean; 2026-12-03 ✅ — `compile-editions`, `publish-edition-now`
+      and `report-story` redeployed for LOOP_SPEC and diffed clean.
+      **`unsubscribe` is behind `main` on purpose** until release
       day — After approval, below)*. Re-check before submission with the download-and-diff in
       [LAUNCH.md → Deploying edge functions](./LAUNCH.md#deploying-edge-functions).
       > Compare source, not timestamps. `updated_at` is accurate, but it only says
@@ -198,40 +197,44 @@ Authentication:
         https://www.catchupcolumn.com/edition/00000000-0000-0000-0000-000000000000
       # → 200. A 404 means the /edition/* rewrite regressed.
       ```
-- [ ] If enabling universal links: `TEAMID` replaced in (**iOS done 2026-09-24**
-      — AASA appID `6RDS3S724Z.com.catchupcolumn.app`, `associatedDomains`
-      declared; untick-able until a native build carrying it is verified on a
-      device; Android still open)
-      `web/.well-known/apple-app-site-association`, SHA-256 replaced in
-      `assetlinks.json`, and `associatedDomains`/`intentFilters` added to `app.json`
-      declaring **`www.catchupcolumn.com`** — Apple and Google do not follow the
+- [x] Universal links, iOS: AASA appID `6RDS3S724Z.com.catchupcolumn.app`,
+      `associatedDomains` declared *(2026-09-24)*; a tapped `/edition/…` link
+      opened build 10 *(2026-11-04)*. The `/join` and `/write` paths are
+      checked in HANDOFF Steps 4–5. Android (deferred) still needs its SHA-256
+      in `assetlinks.json` and `intentFilters` in `app.json`, declaring
+      **`www.catchupcolumn.com`** — Apple and Google do not follow the
       apex→www 308, so claiming the apex fails verification silently
 
 ## Gate 5 — Build & credentials
 
-> This is the **first ever release build** — the only EAS build so far is a 2026-09-24
-> simulator `preview` build (LAUNCH step 8), so no signed binary has ever run on a
-> phone. Budget time for it to fail once or twice.
+> Build 10 (2026-11-03) is the first release build and has run on the owner's
+> phone since. The **final build** (HANDOFF Step 6.3) carries the new icon and
+> splash and a new runtime, so re-run the device checks below on it.
 
-- [ ] Push credentials uploaded: `npx eas-cli credentials` — APNs key (iOS), FCM v1
-      service account (Android). Without these, production push silently never
+- [x] Push credentials uploaded *(iOS: build 10 received pushes, 2026-11-30)*:
+      `npx eas-cli credentials` — APNs key (iOS), FCM v1
+      service account (Android, deferred). Without these, production push silently never
       registers. They're normally created during the first build if you skip ahead.
-- [ ] EAS env vars present: `npx eas-cli env:list production` — the app throws at
+- [x] EAS env vars present *(build 10 runs against production, and Sentry
+      uploaded its source maps, 2026-11-08)*: `npx eas-cli env:list production` — the app throws at
       launch without `EXPO_PUBLIC_SUPABASE_URL` / `_ANON_KEY` *(2026-08-04: set ✅)*,
       and needs **`EXPO_PUBLIC_SENTRY_DSN`** here too — `.env.local` is gitignored
       and never reaches an EAS build ([LAUNCH.md](./LAUNCH.md) step 10)
       *(2026-09-24: DSN set ✅ in production and preview)*. **Also
       `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`** — without them the
       production build fails at the Sentry step (LAUNCH step 10.4)
-- [ ] `npx eas-cli build --platform all --profile production`
+- [ ] The final build: `npx eas-cli build --platform ios --profile production`
+      (Android is deferred). First remove `expo.install.exclude` and run
+      `npx expo install --fix` (HANDOFF Step 6.3)
 - [ ] **Install the signed binary** and confirm, on a real device — none of this is
       exercised by Expo Go:
-  - [ ] Lora + Jost fonts load (no system-font fallback)
-  - [ ] Splash screen hides (doesn't hang)
-  - [ ] Push token registers
+  - [x] Lora + Jost fonts load (no system-font fallback) *(build 10)*
+  - [x] Splash screen hides (doesn't hang) *(build 10)*
+  - [x] Push token registers *(build 10, 2026-11-04 query: 1 push token)*
   - [x] `catchupcolumn://` deep link opens the app *(build 10, 2026-11-04; a
         tapped `https://www.catchupcolumn.com/edition/…` link opens it too)*
-  - [ ] Photo picker prompts with the expected permission copy
+  - [x] Photo picker prompts with the expected permission copy *(build 10,
+        batch 1, 2026-11-03)*
   - [ ] Notification icon renders correctly (monochrome, Android)
   - [ ] ~~Setting a password (Profile → Set a password) offers to save it to iCloud
         Keychain, and the password field suggests a strong one — needs the
@@ -239,9 +242,8 @@ Authentication:
         **Accepted for 1.0 (owner, 2026-11-04):** build 10 neither suggests
         nor saves on Set a password, though the password sign-in screen does
         offer to save, so the entitlement works. See `bugs.md` L6.
-        **Fix merged 2026-11-05 (#77), not yet on a device:** re-check after
-        the batched OTA: the suggestion, the save, and the update-saved-password
-        prompt after *Forgot your password?*
+        #77 (2026-11-05) didn't fix it on the phone; **accepted for 1.0 again
+        2026-11-30** (bugs.md L6).
 
 ## Gate 6 — App Review risk: user-generated content
 
@@ -289,15 +291,17 @@ Using the TestFlight / internal-testing build, with two accounts (three for the
 > fix, which had never succeeded before. The boxes stay open: this gate is
 > about the **release build**, and that still has to be run.
 
-- [ ] Sign up → set name/avatar → create a group → profile loads (validates the
-      `users` column-grant change against production)
+- [x] Sign up → set name/avatar → create a group → profile loads (validates the
+      `users` column-grant change against production) *(build 10, batch 1,
+      2026-11-03)*
 - [ ] Second account joins by invite code (exercises the `get_invite_preview*` RPCs —
       live in the DB but never tested from a release build)
 - [ ] Write a post with a photo → moderator "publish now"
 - [ ] Edition email arrives **from the verified domain**
 - [ ] The email's "read the edition" link lands on the bouncer and hands off to the
       app — **not a 404**
-- [ ] Push notification fires
+- [x] Push notification fires *(build 10, after Publish now, 2026-11-30;
+      tapping it opens the edition from killed and backgrounded)*
 - [ ] Unsubscribe link → styled confirmation page *(its new last line, pointing
       at "Email me each edition", shows only after the release-day deploy)*
 - [ ] **Report this story** → the report sheet sends from inside the app, the
@@ -334,7 +338,8 @@ Using the TestFlight / internal-testing build, with two accounts (three for the
   - [ ] **#70's device script** — block, what disappears where, the email
         without the blocked writer, the deep link, Unblock
 - [ ] **Auth (#44, first on this build):**
-  - [ ] Sign-in and sign-up code screens say the code expires in 10 minutes
+  - [x] Sign-in and sign-up code screens say the code expires in 10 minutes
+        *(batch 1, 2026-11-03)*
   - [x] Profile → Set a password, on a fresh sign-in → saves without asking for a
         code; Profile then says "Change your password"; the password-changed email
         arrives *(build 10, 2026-11-04; the email only after the notification
@@ -361,14 +366,14 @@ Using the TestFlight / internal-testing build, with two accounts (three for the
       first build upload**, which is the ~~Group Zero TestFlight~~ first
       production build (Group Zero skipped 2026-10-24), not
       submission. Decide it before that build ([LAUNCH.md](./LAUNCH.md) step 7)
-- [ ] App records created in both consoles *(App Store Connect: app
-      `6830424103`, 2026-11-03; Play deferred)*
+- [x] App record created *(App Store Connect: app `6830424103`, 2026-11-03;
+      Play deferred)*
 - [ ] Screenshots captured: ~~iPhone 6.9" required~~ iPhone with Dynamic Island
       (medium display) required, large display too — sizes in `STORE_LISTING.md`
       §5, checked 2026-10-30 (Home, edition front page, composer,
       group) + Android phone. No iPad shots (iPad support is off).
-      > `/screenshots` in the repo holds design-reference images only — no store
-      > shots exist yet.
+      > No store shots exist yet. (`/screenshots`, if present locally, is
+      > gitignored design reference.)
 - [ ] Descriptions, subtitle, keywords, promo text pasted from `STORE_LISTING.md`
       *(iOS done 2026-11-04, with the categories, content rights, Free in 174
       of 175 regions, manual release, copyright and the App Review contact.
@@ -395,8 +400,9 @@ Using the TestFlight / internal-testing build, with two accounts (three for the
 
 ## Gate 9 — Submit
 
-- [ ] `npx eas-cli submit --platform ios --latest`
-- [ ] `npx eas-cli submit --platform android --latest`
+- [ ] `npx eas-cli submit --platform ios --id <final build id>` (by id, so an
+      unrelated later build can't go up; HANDOFF Step 7.4)
+- Android: deferred (LAUNCH → Android — deferred).
 
 ## After approval
 
@@ -409,5 +415,5 @@ Using the TestFlight / internal-testing build, with two accounts (three for the
       Then download-and-diff all five functions
       ([LAUNCH.md → Deploying edge functions](./LAUNCH.md#deploying-edge-functions)):
       production should match `main` again
-- [ ] Fill `appStoreUrl` / `playStoreUrl` in `web/config.js` and redeploy, so the
-      site's download buttons replace the "coming soon" line
+- [ ] Fill `appStoreUrl` in `web/config.js` (a PR; merging redeploys the site),
+      so the download button replaces the "coming soon" line

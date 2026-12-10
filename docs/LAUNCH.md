@@ -11,12 +11,11 @@ iOS-only unless it says otherwise. Play Console, the FCM service account, and
 
 ## Where this fits
 
-- **[POSITIONING.md](./POSITIONING.md) sets the order, and it outranks this
-  file.** ~~Submission is gated on four clean editions of a real Group (its §6), so
-  this runbook stays paused at step 7 until Group Zero has run.~~ **Group Zero
-  was skipped (owner, 2026-10-24):** no external TestFlight and no Beta App
-  Review. The app goes straight to App Store review once the illustration rework
-  (step 6b) lands and the presubmission checks pass. Read it first.
+- **[HANDOFF.md](./HANDOFF.md) → Next steps is the order of work**, and its
+  Live state is the current snapshot of production, the build and App Store
+  Connect. [POSITIONING.md](./POSITIONING.md) §0 has the why (real test Groups
+  on external TestFlight before or alongside App Store review, after the
+  illustration rework).
 - **[PRESUBMISSION_CHECKLIST.md](./PRESUBMISSION_CHECKLIST.md)** is the flat,
   tickable list for submission day, including the on-device smoke test. This doc
   is the narrative — what happened, what's left, and why. **Where the two
@@ -28,133 +27,15 @@ iOS-only unless it says otherwise. Play Console, the FCM service account, and
 
 Project ref: `wvaxfyhihcfilewygtzp` · Bundle ID: `com.catchupcolumn.app`
 
-## Current state (2026-09-24)
+## Current state
 
-**Update 2026-11-02 — the Guideline 1.2 work is live on the server.** #64–#70
-merged 2026-10-31 to 2026-11-02. The server half is in production; the app half
-ships with the final build (step 6b, then step 8). Step 9 has the detail.
-
-- **#64** — *Report this story* sends from inside the app, through the
-  `report-story` function, with a drafted email only as the fallback.
-- **#65** — deleting a creator's account hands their Groups to a remaining
-  member. The `on_user_deletion` trigger covers every deletion path. Before
-  this, deleting any creator whose Group still had members failed with a 500.
-- **#66** — removal is a ban, with "Let back in".
-- **#67** — "Agree and email me a code" at sign-up; "Help & support" in
-  Profile.
-- **#68** — "Your delivery": an email switch and a notification switch on each
-  Group's page. The unsubscribe page's new wording is merged but **deploys only
-  on release day** ([Deploying edge functions](#deploying-edge-functions)).
-- **#69** — a moderator's "Take down this story", and `docs/MODERATION.md`, the
-  operator runbook.
-- **#70** — one-way block at the foot of a story, Unblock on the Group page. It
-  hides that person's stories in the app and in your emails.
-- **Production:** all 38 migrations pushed, through `20261101204252_user_blocks`.
-  `compile-editions` v21, `publish-edition-now` v10 and `report-story` v1 are
-  deployed, and all three were downloaded and diffed clean against `main`.
-  `unsubscribe` stays behind `main` on purpose until release day.
-- **Public pages:** Terms effective 2026-11-02 (zero tolerance; report, block,
-  take down), with `TERMS_VERSION` to match; Support and Privacy updated.
-- **No word filter, by decision** (owner, 2026-10-30). The Review Notes argue
-  from structure instead (STORE_LISTING §9.3), and the Terms don't claim one.
-- **Still to do:** the phone checks, in PRESUBMISSION Gate 7.
-- **Supabase CLI v3** (moved 2026-11-02): the repo pins 3.0.0. Production
-  commands take `--remote`, and ask before changing anything
-  ([Deploying edge functions](#deploying-edge-functions)).
-
-**Update 2026-10-24** — two owner decisions and a production pass. The
-2026-09-24 snapshot below is kept as written, with struck or annotated lines
-where it changed.
-
-- **Group Zero is skipped** (owner, 2026-10-24). No external TestFlight, no
-  Beta App Review: the app goes straight to App Store review once the
-  illustration rework (step 6b) lands and the presubmission checks pass. This
-  overrides POSITIONING §8's gate.
-- **Multi-photo posts ship in v1** (owner, 2026-10-24). #52 (reading) and #56
-  (composer) are merged; a post holds up to four photos (`MAX_POST_PHOTOS`,
-  `design/MULTI_PHOTO_POSTS.md`).
-- **Production:** `support@catchupcolumn.com` receives mail through Cloudflare
-  Email Routing, and a DMARC record (`p=none`) is in (step 4). Migration
-  `20261003154759_multi_photo_posts` is pushed, so production has all 33.
-  `compile-editions` v20 and `publish-edition-now` v9 are deployed, and all
-  four live functions were downloaded and diffed clean against `main`
-  ([Deploying edge functions](#deploying-edge-functions)).
-- **Also merged:** #58 (the photo library is the only iOS permission; Android
-  `RECORD_AUDIO` is gone), #59 (back-button fallbacks, the invite skeleton),
-  #60 (a tapped edition push opens the edition, even from a cold start).
-
-✅ **The v2 edition email is live — redeployed 2026-09-24.** Until that morning
-`compile-editions` and `publish-edition-now` were on a 2026-07-11 build, because
-merging deploys nothing: production was sending the retired v1 email and never
-pruning dead push tokens. Now verified matching `main` —
-[Deploying edge functions](#deploying-edge-functions).
-
-**Done and verified:** the backend, legal hosting, the Vercel site (in sync with
-`main`, 2026-09-24), the v2 UI redesign, the EAS env vars (`production` and
-`preview`), and UGC moderation (step 9) — that last one was the likeliest App
-Review rejection, and it's closed. **Auth email moved off Supabase's built-in
-sender onto Resend SMTP on 2026-09-22, sending limit 100/hour** (step 5); until
-then the code sign-in flow would have throttled partway through onboarding a
-single Group. **Sign-up with a fresh address, moderator removal, and account
-deletion were all verified against production on 2026-09-22** (step 5;
-PRESUBMISSION Gate 7 notes what that does and doesn't cover).
-
-**Apple Developer enrollment is done (2026-09-22)** — the long pole with the
-multi-day tail is behind us. Three things it unblocks, none of which were
-actionable before and all of which are now:
-
-1. **The Apple Team ID → universal links (step 2).** Enrollment is where the Team
-   ID comes from, and `web/.well-known/apple-app-site-association` still contains
-   a literal `TEAMID`. Until that is replaced and `associatedDomains` is added to
-   `app.json`, every edition email's primary CTA lands in Safari instead of
-   handing off to the app. This is the cheapest of the three and the only one
-   that changes something already in front of users. (The other half —
-   `WEB_BASE_URL` pointing at the apex, which universal links can't claim — was
-   fixed 2026-09-22; step 2.)
-2. **The APNs push key (step 3).** EAS creates it interactively on the first
-   `eas build` / `eas credentials` run. Production push doesn't register without
-   it, which also gates POSITIONING §3's pre-publish nudge, since the nudge is
-   push-only.
-3. **The first TestFlight build (step 8).** ~~What Group Zero runs on from edition 1
-   (decided 2026-09-29, POSITIONING §6) —
-   Expo Go dropped remote push in SDK 53 — and~~ *The build that goes to App
-   Store review (Group Zero skipped 2026-10-24), and* the first release build this
-   project has ever produced. Budget for it failing the first time. It is also
-   the upload that **permanently locks the bundle ID** (step 7), and the build
-   the Sentry DSN has to be baked into (step 10) — settle both before it.
-   It is also the first build to carry the 2026-09-28 auth change (#44) —
-   which can't reach older builds by OTA, because it edits `app.json` ~~— and two
-   dashboard steps wait for it (step 5 items 5 and 7)~~. ✅ Those two dashboard
-   steps (step 5 items 5 and 7) were done 2026-10-30, before the build: with
-   Group Zero skipped, no older build is in anyone's hands.
-
-**Still open and independent of Apple:**
-
-4. **Resend** (step 4) — DNS is correctly provisioned and `EMAIL_FROM` is
-   verified correct; confirm Resend flipped the domain to `verified`~~, and add
-   the missing DMARC record~~. *(DMARC ✅ 2026-10-24, the same day `support@`
-   started receiving mail. Domain ✅ `verified`, read from the Resend dashboard
-   by the owner 2026-10-30.)*
-5. ✅ **The `compile-editions` cron is firing** — verified end to end
-   2026-09-22; see
-   [Verifying the compile-editions cron](#verifying-the-compile-editions-cron).
-6. **Sentry DSN** (step 10) — the code is wired and inert until it's set, and
-   Group Zero is exactly when crash reports start mattering. It goes in the
-   **EAS environment, not `.env.local`**, or the TestFlight build ships with
-   Sentry silently off. Not set as of 2026-09-24 (`eas env:list` shows only the
-   two Supabase variables in each environment). *(✅ Set later that day, and the
-   source-map variables 2026-10-03 — step 10. Its smoke test, 10.3, is still
-   open. Group Zero was skipped 2026-10-24.)*
-7. **One Auth rate check left** (step 5) — Resend's daily cap, which auth and
-   edition email now share. *(The per-address interval (60s) and the minimum
-   password length (8) were both read from the dashboard 2026-09-28. The cap was
-   read 2026-10-30: 100/day and 3,000/month.)*
-
-**Deferred by choice:** store screenshots (step 7), and the illustration rework
-(step 6b) — which is required before submission (owner, 2026-09-25) but not before
-the TestFlight build. Screenshots freeze the final look, and Group Zero produces real
-friend-group sample content for them for free. *(Group Zero skipped 2026-10-24:
-the sample content now comes from the demo Group — STORE_LISTING §5.)*
+**See [HANDOFF.md](./HANDOFF.md) → Live state.** This file used to keep its own
+snapshot (last written 2026-11-02) and drifted from it; the dated changelog
+below and each step's own status line are the record here. In short, as of
+2026-12-10: build 10 is in TestFlight and passed Beta App Review (2026-12-03);
+production has all 42 migrations and the functions match `main` except
+`unsubscribe` (release day); what's left is the second OTA and phone checks,
+the art and the final build, the test Groups, and submission.
 
 ---
 
@@ -302,30 +183,15 @@ after editing `.well-known/`, and re-run the permalink curl above. The AASA appI
 is `<TeamID>.com.catchupcolumn.app`, so settle the bundle ID (step 7) at the same
 time.
 
-## 3. EAS project setup **[owner]** — ✅ done; APNs key now unblocked (2026-09-22)
+## 3. EAS project setup **[owner]** — ✅ done
 
 - ✅ **`eas init` done** — `owner` (`bchen395`) + `extra.eas.projectId`
   (`c9be4074-4916-4e94-9276-811bbe8a05dc`) are committed to `app.json`.
-- ✅ **Supabase env vars on EAS** — verified present in the `production` environment
-  (2026-08-04), and in `preview` too (re-checked 2026-09-24). This was the part that
-  would break the app at launch, and it's done.
-- ☐ **Push credentials — no longer blocked.** The Apple enrollment landed
-  2026-09-22, and the iOS APNs key can only be created from an Apple Developer
-  account. EAS creates it interactively during the first `eas build`, so there is
-  still nothing to do ahead of that build — but it will no longer fail for want
-  of an account:
-
-  ```bash
-  npx eas-cli credentials    # iOS: add an APNs key (needs Apple enrollment)
-  ```
-
-  **Consequence while missing:** production push notifications won't register.
-  Email delivery is unaffected, so editions still reach people — but POSITIONING
-  §3's pre-publish nudge is push-only, so this also gates the retention feature.
-
-**Nothing else in step 3 is outstanding** — with the env vars set and the project
-linked, an unsigned iOS *simulator* build already works today if you want to smoke-test
-the binary before enrolling (see step 6b).
+- ✅ **Supabase env vars on EAS** — `production` (2026-08-04) and `preview`
+  (2026-09-24).
+- ✅ **APNs push key** — created by EAS during build 10 (2026-11-03); build 10
+  received pushes on 2026-11-30. To inspect or rotate:
+  `npx eas-cli credentials`.
 
 ## 4. Email deliverability — Resend **[owner]** — DNS verified, ~~two checks left~~ DMARC ✅ 2026-10-24, domain `verified` ✅ 2026-10-30
 
@@ -639,25 +505,19 @@ If you revisit the UI further, run the `verify-changes` checklist first — `npm
 typecheck` plus manual QA of every screen (auth, onboarding, group create/join,
 composer, editions list, edition reader, profile) at large system font sizes.
 
-## 6b. Illustration rework — ☐ required before submission (commissioned illustrator)
+## 6b. Illustration rework — ☐ required before submission
 
 **2026-09-25, owner:** the app does not ship to the App Store without the redrawn
-illustrations, and a commissioned illustrator is doing them. It still doesn't
-block the TestFlight build — the SVGs reach testers by OTA (`fingerprint`
+illustrations. Since 2026-11-08 they're drawn by someone the owner knows, with
+no fee and no fixed dates (HANDOFF Step 6). It doesn't block the TestFlight build — the SVGs reach testers by OTA (`fingerprint`
 runtime policy); only the icon and splash need a new build.
 
 Reworking the hand-drawn illustration world (the paperboy and his dog). Scope is in
 [`design/ILLUSTRATION_REWORK.md`](../design/ILLUSTRATION_REWORK.md).
 
-**Status changed 2026-09-16.** This was "the active product gate," on the reasoning
-that screenshots freeze the final look. POSITIONING §8 supersedes that: Group Zero
-is the long pole, it needs a TestFlight build rather than finished art, and it
-produces real friend-group screenshot content as a by-product. So the rework is
-still the last planned product change before *submission* — it just no longer
-blocks the enrollment (step 7) or the first build (step 8), and the four-week
-Group Zero run is the natural window to do it in. *(Group Zero skipped
-2026-10-24: there is no run any more, so the rework gates submission directly,
-alongside the presubmission checks.)*
+**Where it sits now:** after Steps 3–5, before the final build, the test
+Groups and submission (HANDOFF Step 6). The icon and splash need that build;
+the SVGs could ride an OTA.
 
 **What exists today** — 8 components in `components/illustrations/`:
 `paperboy-mark`, `paperboy-mailbox-scene`, `dog-with-paper-scene`,
@@ -699,19 +559,16 @@ doesn't sprawl — this is chrome, not a re-architecture.
 
   This exercises font loading and the splash on a real binary. It won't test push or
   universal links — those need the signed production build.
-- **Then** capture screenshots (step 7) against ~~Group Zero's real content~~ the
-  demo Group's content (STORE_LISTING §5; Group Zero skipped 2026-10-24).
+- **Then** capture screenshots (step 7) against the demo Group's content
+  (STORE_LISTING §5).
 
-## 7. Store account, assets, and metadata **[owner]** — ✅ enrolled 2026-09-22; the rest deferred
+## 7. Store account, assets, and metadata **[owner]** — ✅ enrolled, app record made, fields entered; ☐ screenshots, review sign-in
 
-iOS only. **Enrollment landed 2026-09-22.** Everything *after* it still waits,
-because screenshots freeze the final look ~~and Group Zero will produce better ones~~
-*(Group Zero skipped 2026-10-24)*.
+iOS only. What's still open is in STORE_LISTING §13.5.
 
 - ✅ **[owner] Apple Developer Program ($99/yr) — enrolled 2026-09-22.** This was
   the multi-day-tail item that gated the APNs key (step 3), the Team ID for
-  step 2's universal links, and the TestFlight build Group Zero runs on from
-  edition 1 (step 8).
+  step 2's universal links, and the first TestFlight build (step 8).
 - ✅ **[owner] Copy the Apple Team ID out and use it** — `6RDS3S724Z`, pasted
   2026-09-24 (step 2). It is in the developer
   account under Membership details. Two places want it: step 2's
@@ -721,13 +578,11 @@ because screenshots freeze the final look ~~and Group Zero will produce better o
   confirmed by the owner 2026-09-24; keep it. Why it had to be settled before
   the first TestFlight build, not the first submission: it locks when the
   first build is *uploaded*: that binds it to the App Store Connect app record
-  for good, and changing it afterwards means a new app record. The ~~Group Zero
-  TestFlight~~ first production build (step 8) is that upload *(Group Zero
-  skipped 2026-10-24)*. It is also half of the AASA appID
+  for good, and changing it afterwards means a new app record. Build 10 was
+  that upload (2026-11-03). It is also half of the AASA appID
   (`<TeamID>.com.catchupcolumn.app`), so decide it with the Team ID paste above.
-- ⏸ Create the app record in App Store Connect (~~after Group Zero~~ — no longer
-  waits on it, skipped 2026-10-24; the New App dialog's values are STORE_LISTING
-  §13.1).
+- ✅ App record created in App Store Connect: `6830424103` (2026-11-03). Its
+  fields were entered 2026-11-04 (STORE_LISTING §13.5).
 - ⏸ **Screenshots — capture after 6b:** ~~iPhone 6.9" required~~ Apple's required
   size is now iPhone with Dynamic Island (medium display); STORE_LISTING §5
   has the sizes, checked 2026-10-30 (Home, an edition front
@@ -744,7 +599,7 @@ because screenshots freeze the final look ~~and Group Zero will produce better o
 
 *Play Console enrollment and Android shots move to [Android — deferred](#android--deferred).*
 
-## 8. Build & submit **[owner]** — ⏸ ~~deferred~~ submission waits on step 6b (Group Zero skipped 2026-10-24); also the *first ever* release build
+## 8. Build & submit **[owner]** — build 10 done 2026-11-03; the final build waits on step 6b
 
 **First production build: done 2026-11-03** — build 10 (1.0.0, `7ba2ae35`,
 from `4392385`), submitted the same day. App Store Connect created app
@@ -778,77 +633,32 @@ links, the notification icon. Two things that build taught:
 - **Every EAS build fails at the Sentry step until source maps are configured**
   — step 10.4. `preview` skips the upload (`eas.json`); `production` does not.
 
-**Production build is still to come.** Budget time for it to not work first try.
-
-iOS only. **Group Zero was skipped (owner, 2026-10-24)** — no external
-TestFlight, no Beta App Review. ~~**The App Store half is deferred** until Group Zero's four editions
-are in (POSITIONING §8) and 6b lands. **The TestFlight half is the critical path
-now:** since 2026-09-29 Group Zero runs on the app from edition 1 (POSITIONING
-§6), so its first edition waits on this build and its review.~~ The App Store
-submission waits only on 6b and the presubmission checks; its field values,
-review account and Review Notes are STORE_LISTING §13. The build needs only the
-enrollment — but settle two things first, because the build fixes them in
-place: the bundle ID locks on its upload (step 7), and the Sentry DSN is baked
-in, so it must already be in the EAS environment (step 10).
+**The final build** (HANDOFF Step 6.3) comes after the art: remove
+`expo.install.exclude` from `package.json`, run `npx expo install --fix`, remove
+#83's Sentry test line, then build and submit by id. Its runtime is new, so build
+10 stops receiving OTAs.
 
 ```bash
 npx eas-cli build --platform ios --profile production
-npx eas-cli submit --platform ios --latest
+npx eas-cli submit --platform ios --id <build id>
 ```
 
-This is where EAS prompts for the **APNs key** (step 3's deferred item), so have the
-Apple account ready.
+**External TestFlight goes through Beta App Review**, and it's how the test
+Groups (POSITIONING §0) get the app. Build 10 passed it 2026-12-03 (HANDOFF
+Step 2); later builds of version 1.0.0 may not need another full review. The
+Test Information values are STORE_LISTING §12. Internal testing (the owner, as
+an App Store Connect team member) skips that review and is how a build reaches
+the owner's phone for PRESUBMISSION Gates 5 and 7.
 
-> *Not used for v1, kept for later: Group Zero was skipped 2026-10-24, so there
-> is no external group and no Beta App Review. Two bullets below still apply:
-> internal testing, which is how a signed build reaches the owner's phone for
-> PRESUBMISSION Gates 5 and 7, and the review account, which App Store review
-> needs just the same (STORE_LISTING §13.2).*
-
-**TestFlight for Group Zero means *external* testing — and that goes through
-Apple's review.** Group Zero members aren't on the developer team, so they join
-through an external group (public link or email invite, up to 10,000 testers).
-Checked against Apple's docs 2026-09-25:
-
-- **The first external build gets a full TestFlight App Review**; later builds
-  of the same version might not. Up to six submissions per 24 hours. Leave days,
-  not hours, before the Group needs it — this is why the first production build
-  should go up now: Group Zero's edition 1 waits on it.
-- **Internal testing skips that review.** Internal testers are members of the
-  App Store Connect team (up to 100) and get a build as soon as it processes.
-  The owner is one as account holder — add them to an internal group, and the
-  app is on the owner's phone for the device checks (PRESUBMISSION Gates 5 and
-  7) and in-person demos while the external review runs. Friends can't be
-  internal testers without joining the developer team, which is why they use
-  the external public link.
-- **A Beta App Description is required**, plus the Beta App Review contact
-  details (TestFlight → Test Information).
-- **The reviewer needs a working sign-in.** Guideline 2.1(a): *"If your app
-  includes account-based features, provide either an active demo account or
-  fully-featured demo mode."* An emailed code can't be received by a reviewer,
-  so make a **review account with a password**: on this build, sign in with a
-  code, then Profile → *Set a password* (8+ characters, not a common one). The
-  reviewer signs in through *Use a password instead*. Give it a Group with a
-  published edition so every screen has content, and enter it under sign-in
-  information. Don't reuse a real person's
-  account. Guideline 2.2: TestFlight builds must comply with the full review
-  guidelines — the UGC items from step 9 apply already.
-
-Before submitting, install the build and confirm on-device: fonts load, the splash
-hides, a push token registers, `catchupcolumn://` deep links open, and the photo
-picker prompts with the expected permission copy. This build is also the first
-with the #44 auth change — its checks are PRESUBMISSION Gate 5 (the Keychain
-save prompt) and Gate 7 (set a password, forgot password, the common-password
-refusal, sign-out on one device).
-
-~~**Once Group Zero is on this build:** step 5 items 5 and 7 (code expiry → 600s
-with the updated templates, then the old redirect URL).~~ ✅ **Done 2026-10-30,
-before the build** — with Group Zero skipped, no older build is in anyone's
-hands (step 5 items 5 and 7).
+**The reviewer needs a working sign-in** (Guideline 2.1(a)). An emailed code
+can't reach them, so the review account has a password (sign in with a code,
+then Profile → *Set a password*) and moderates the demo Group Teddy's Crew
+(STORE_LISTING §13.2, made 2026-11-08). Don't type in the composer as that
+account: autosave makes it a real post the reviewer sees.
 
 Then complete the App Store Connect review forms (age rating / privacy — **flag
 user-generated content**) and submit for review. Every answer is in
-STORE_LISTING §7, §9.1 and §13 (2026-10-30).
+STORE_LISTING §7, §9.1 and §13.
 
 ## 9. UGC moderation — ✅ built and live on the server (2026-11-02, #64–#70); ☐ phone checks on the final build
 
@@ -895,15 +705,15 @@ scripts of #64, #66, #67, #68 and #70. They're all in
 [PRESUBMISSION_CHECKLIST.md](./PRESUBMISSION_CHECKLIST.md) Gate 7; don't keep a
 second copy of the list here.
 
-## 10. Sentry setup **[owner]** — ☐ needed before ~~Group Zero~~ the App Store build (Group Zero skipped 2026-10-24)
+## 10. Sentry setup **[owner]** — ✅ configured; ☐ the smoke test (10.3, #83)
 
 Relocated here from POSITIONING §11 (2026-09-16) — that doc records *why* Sentry
 and not the alternatives; this is how to turn it on.
 
-The code is wired and inert until a DSN exists, and a crash on a friend's phone
-during Group Zero reads as "they lost interest," which corrupts the only signal
-the exercise produces. Sentry's free tier (5k errors a month) is far more than
-Group Zero will generate. Parts 1–3 below take about ten minutes and are the ones that
+The code is wired and inert until a DSN exists, and a crash on a tester's phone
+reads as "they lost interest," which corrupts the only signal the test Groups
+produce. Sentry's free tier (5k errors a month) is far more than they'll
+generate. Parts 1–3 below take about ten minutes and are the ones that
 matter; 4–5 make the traces readable.
 
 **1. Create the project.** sentry.io → new organization if you don't have one →
@@ -1083,6 +893,10 @@ matters: a worker deployed first would treat every recipient as having blocked
 no one. They leave a blocked writer's stories out of each recipient's email,
 and skip an edition with no stories left. These two and `report-story` were
 then downloaded and diffed clean against `main`.
+
+✅ **2026-11-14 (#88): all four non-`unsubscribe` functions deployed; 2026-12-03
+(LOOP_SPEC): `compile-editions`, `publish-edition-now` and `report-story`
+redeployed and diffed clean.** Current versions: `npx supabase functions list --remote`.
 
 ☐ **Release day: deploy `unsubscribe`.** #68 changed the unsubscribe page's last
 line to point at the new "Email me each edition" switch, which exists only in
