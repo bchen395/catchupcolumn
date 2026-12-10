@@ -373,8 +373,10 @@ jobs:
       # The repo's only unit tests: the edition push/subject/plain-text copy
       # and the reminder copy (LOOP_SPEC §2–§3). esm.sh because the modules
       # under test import supabase-js at load; nothing else is reached.
+      # --no-check: the step above already type-checks the test files, and
+      # `deno test`'s own check trips on `npm:@types/node` from package.json.
       - name: Unit tests
-        run: deno test --allow-env --allow-net=esm.sh supabase/functions/
+        run: deno test --no-check --allow-env --allow-net=esm.sh supabase/functions/
 
       # Renders every edition
       # email fixture and exits non-zero if any would hit Gmail's ~102KB clip
@@ -463,12 +465,13 @@ jobs:
           supabase db lint --level error 2>&1 | tee lint.out
           # The JSON report starts at the first line that is just "[". No
           # report means no findings. stderr is merged in so a report written
-          # there can't read as "no findings".
+          # there can't read as "no findings"; the report ends at the line
+          # that is just "]", before the CLI's update notice.
           if ! grep -qx '\[' lint.out; then
             echo "Schema lint: no errors." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          sed -n '/^\[$/,$p' lint.out \
+          sed -n '/^\[$/,/^\]$/p' lint.out \
             | jq -r '.[] | .function as $f | .issues[] | select(.level == "error") | "\($f) | \(.message)"' \
             | sort -u > found.txt
           printf '%s' "$KNOWN" | sed '/^[[:space:]]*$/d; s/^[[:space:]]*//' | sort -u > known.txt
