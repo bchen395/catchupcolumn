@@ -299,6 +299,50 @@ function build until 2026-09-24 because of exactly this.) See the
 - Name files in kebab-case (`post-composer.tsx`), components in PascalCase (`PostComposer`).
 - Keep components small. If a component exceeds ~150 lines, break it up.
 
+## Working with the owner
+
+How sessions here have worked since July 2026, kept in the repo so it carries
+across machines and accounts:
+
+- **Decisions are clickable questions.** Put open choices in `AskUserQuestion`:
+  a one-line trade-off on each option, the recommended one first, and every
+  option a real choice. The owner often picks a non-recommended option. Read a
+  free-text answer literally and restate it before building. "Whatever the
+  standard is" means pick the convention, say so in a line, and do it. Don't
+  turn choices that don't need the owner into questions.
+- **Never start Docker** or any other system app or daemon. Do every check that
+  doesn't need Docker (typecheck, lint, `deno check`, the fixture render, CI's
+  migration apply), and list the steps that need the local stack as pending.
+- **Production reads go through the owner.** Auto mode denies every production
+  `db query`, however harmless, so don't work around it. Give the owner
+  `! npx supabase db query --read-only "<sql>" --remote` to run (`--remote`
+  last). Other remote reads aren't blocked: `migration list --remote`,
+  `db push --dry-run --remote`, `functions list`, `secrets list`.
+- **Production writes ask first** (`db push`, `functions deploy`,
+  `eas update`). After a function deploy, run `functions download --use-api`
+  and diff the result against `main`.
+- **Read long docs in full** (HANDOFF, LAUNCH, POSITIONING, bugs.md hold exact
+  commands and dated decisions). If a read is capped, read it in offset/limit
+  chunks; never hand it to a summarizer.
+- **In the owner's checkout**, stage files by name and never `git commit -a`.
+  The checkout can hold local, uncommitted edits (`.claude/launch.json`,
+  `package.json`) that stay out of commits. A fresh worktree needs
+  `node_modules`: `ln -s <repo-root>/node_modules node_modules`.
+- **Secrets can be checked without reading them.** `npx supabase secrets list`
+  shows each value's SHA-256. Compare it with
+  `printf '%s' '<expected>' | shasum -a 256` before asking the owner to re-set
+  one.
+- **The illustrator is unpaid** and works to no contract dates. Art is an ask
+  the owner sizes by urgency, not a vendor deliverable. Say which pieces block
+  1.0. Docs that mention a fee or "finals due" are out of date. The App Store's
+  content-rights answer still needs her written OK.
+- **Two traps:**
+  - Old migrations use `errcode = 'PGRST301'`, which isn't a valid 5-character
+    SQLSTATE. Never copy it; use `28000` or leave the errcode out.
+  - In the browser pane, a hidden tab pauses `requestAnimationFrame`, so a
+    Reanimated loop looks frozen. Before calling an animation broken, run a
+    known-good one alongside it as a control (`PrintingPressLoading`'s wheels).
+
 ## Agent Skills
 
 Reusable Claude Code skills live in `.claude/skills/`. Each auto-loads when a session touches its surface (via the skill's `description`) — read the matching `SKILL.md` before working in that area.
