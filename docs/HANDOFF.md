@@ -196,9 +196,10 @@ artifacts (bundle and source map), so build 10 had the org, project and token.
 That doesn't prove the DSN is in the build: the test event (#83) does, and it
 **did not ride the 11-14 OTA**. It goes in the next one.
 
-**Local launch config:** `.claude/launch.json` has an uncommitted
-`expo-ios-go` entry (Expo Go on the simulator, port 8081) from the UI session.
-Like the `package.json` change, leave it out of commits unless the owner says.
+**Launch config:** `.claude/launch.json` has an `expo-ios-go` entry (Expo Go
+on the simulator, port 8081), and `npm run ios` / `npm run android` are
+`expo run:*` (native dev builds). Both committed 2026-12-09; the runtime
+fingerprint is unchanged (`dd742296…`).
 
 **Phone check batch 1: done 2026-11-03.** Sign-up with the Terms agreement,
 the 10-minute code, onboarding, the photo permission wording, notifications
