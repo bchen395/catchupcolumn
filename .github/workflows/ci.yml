@@ -26,8 +26,9 @@
 #                   nothing else covers them), the Deno unit tests, and the
 #                   email fixture render.
 #   migrations      refuses edits to already-merged migrations, applies the
-#                   whole history from scratch, and fails on any schema-lint
-#                   error beyond the two known ones.
+#                   whole history from scratch, fails on any schema-lint
+#                   error beyond the two known ones, and runs the pgTAP access
+#                   tests in supabase/tests/.
 #   deploy-reminder main only. Merging deploys nothing, so when a merge
 #                   touches functions or migrations this says what to deploy
 #                   by hand. (Production ran a July function build until late
@@ -130,7 +131,7 @@ jobs:
           # Anything Metro bundles or tsc/eslint read.
           if touched '^(app|components|hooks|lib|constants|types|assets)/|^(tsconfig\.json|eslint\.config\.js|metro\.config\.js|babel\.config\.js)$'; then app=true; fi
           if touched '^(supabase/functions|scripts/group-zero)/'; then functions=true; fi
-          if touched '^supabase/(migrations/|config\.toml$)'; then sql=true; fi
+          if touched '^supabase/(migrations/|tests/|config\.toml$)'; then sql=true; fi
           if [ "$deps" = true ]; then app=true; fi
 
           # A manual run, or a change to CI itself, checks everything.
@@ -489,6 +490,12 @@ jobs:
             exit 1
           fi
           echo "Schema lint: only the known errors ($(wc -l < found.txt))." >> "$GITHUB_STEP_SUMMARY"
+
+      # The access rules, exercised as the people they protect: a member, an
+      # outsider, a removed member, a blocked writer, signed-out. pgTAP files
+      # in supabase/tests/database/, each one transaction, rolled back.
+      - name: Database tests
+        run: supabase test db
 
       - name: Stop the stack
         if: always()
