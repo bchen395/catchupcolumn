@@ -1,8 +1,7 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter, useScrollToTop } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useScrollToTop } from '@react-navigation/native';
 
 import { AlsoNewEditions } from '@/components/also-new-editions';
 import { useComposeSheet } from '@/components/compose-sheet-provider';

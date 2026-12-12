@@ -1,7 +1,6 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter, useScrollToTop } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
-import { useScrollToTop } from '@react-navigation/native';
 
 import { EmptyState } from '@/components/empty-state';
 import { FormButton } from '@/components/form-button';
