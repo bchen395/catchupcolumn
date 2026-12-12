@@ -44,7 +44,7 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 
 | Component | Reach for it when |
 | --- | --- |
-| `themed-text` | Any text, anywhere. |
+| `themed-text` | Any text, anywhere. Pass `heading` on screen titles, mastheads, story headlines and section labels (not inside a button) so VoiceOver's rotor can move by heading. |
 | `themed-view` | A `paperWarm` surface; `card` = paper + hairline edge, for boxed overlay content only. |
 | `app-image` | Any image — expo-image wrapper with fade-in, caching, quiet ink-wash placeholder. |
 | `icon` | Rendering an `IconDescriptor` from `constants/icons.ts`. |

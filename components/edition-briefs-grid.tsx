@@ -66,7 +66,7 @@ export const EditionBriefsGrid = ({ briefs, onOpen }: Props) => {
           <View style={styles.headerRule} />
           {/* Section label in the ink kicker voice — the cover's vermilion is
               already spent on the lead's kicker (BRAND §2). */}
-          <ThemedText variant="kicker">In Brief</ThemedText>
+          <ThemedText variant="kicker" heading>In Brief</ThemedText>
           <View style={styles.headerRule} />
         </View>
       ) : null}

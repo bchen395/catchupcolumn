@@ -115,7 +115,8 @@ export const ComposeGroupSheet = ({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={StyleSheet.absoluteFill}>
+      {/* VoiceOver's two-finger scrub closes the sheet, as on a system one. */}
+      <View style={StyleSheet.absoluteFill} onAccessibilityEscape={onClose}>
         <Animated.View
           style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdropOpacity }]}
         />
@@ -139,7 +140,7 @@ export const ComposeGroupSheet = ({
           {/* Pan zone — the grab handle + title double as the drag target. */}
           <View {...pan.panHandlers} style={styles.header}>
             <View style={styles.grabber} />
-            <ThemedText variant="uiStrong" style={styles.title}>
+            <ThemedText variant="uiStrong" heading style={styles.title}>
               Write for…
             </ThemedText>
           </View>

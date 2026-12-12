@@ -28,7 +28,7 @@ export const StoryArticle = ({ post }: Props) => {
 
   return (
     <View style={styles.article}>
-      <ThemedText style={styles.headline}>{headlineFor(post)}</ThemedText>
+      <ThemedText heading style={styles.headline}>{headlineFor(post)}</ThemedText>
 
       <View style={styles.byline}>
         <Avatar uri={author.avatar_url} name={author.display_name} size={48} />

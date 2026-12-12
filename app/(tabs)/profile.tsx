@@ -261,7 +261,7 @@ const ProfileScreen = () => {
     >
       {editing ? (
         <View style={styles.editBlock}>
-          <ThemedText style={styles.editHeading}>Edit your profile</ThemedText>
+          <ThemedText heading style={styles.editHeading}>Edit your profile</ThemedText>
 
           <AvatarPicker
             label="Photo"
@@ -357,7 +357,7 @@ const ProfileScreen = () => {
               <ThemedText variant="kicker" style={styles.kicker}>
                 From the desk of
               </ThemedText>
-              <ThemedText style={styles.displayName} numberOfLines={2}>
+              <ThemedText heading style={styles.displayName} numberOfLines={2}>
                 {profile?.display_name ?? 'Your account'}
               </ThemedText>
               {memberSince ? (

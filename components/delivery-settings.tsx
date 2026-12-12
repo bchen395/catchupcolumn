@@ -42,7 +42,7 @@ export const DeliverySettings = ({
   onAskPush,
 }: DeliverySettingsProps) => (
   <View style={styles.section}>
-    <ThemedText variant="label" style={styles.title}>
+    <ThemedText variant="label" heading style={styles.title}>
       {Strings.delivery.title}
     </ThemedText>
     <SwitchRow

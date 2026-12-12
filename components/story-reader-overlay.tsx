@@ -102,7 +102,8 @@ export const StoryReaderOverlay = ({
 
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={close}>
-      <Animated.View style={[styles.page, frameStyle]}>
+      {/* VoiceOver's two-finger scrub goes back to the front page. */}
+      <Animated.View style={[styles.page, frameStyle]} onAccessibilityEscape={close}>
         {/* The real reader, laid out at full-screen size from the start so
             text never reflows mid-grow — the page reveals it as it enlarges. */}
         <Animated.View

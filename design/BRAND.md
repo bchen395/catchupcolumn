@@ -244,6 +244,7 @@ Physical-print objects rendered as monoline drawings, each with a strict scope. 
 - Body ≥16px; reading body 17/26; `meta`/`caption`/`kicker` are the only smaller styles and never carry sentences.
 - All body/UI text is `ink` or `inkSoft` on `paper`/`paperWarm` — AA everywhere. Vermilion text only in bold small-caps ≥12px kicker/stamp roles, never body.
 - Targets ≥44pt (rows ≥56px); whole rows tappable; no gesture-only paths (explicit buttons survive from v1).
+- Headings are real headings (2026-12-12, HIG → VoiceOver): screen titles, mastheads, story headlines and section labels carry `ThemedText`'s `heading`, so the rotor moves through an edition the way an eye skims a front page. Every custom overlay closes on VoiceOver's two-finger scrub (`onAccessibilityEscape`).
 - Illustration is always decorative: hidden from screen readers, meaning carried by adjacent real text. Illustration motion parks under Reduce Motion.
 - Dynamic Type scales freely. Two exceptions: the cover-excerpt cap (inherited from v1), and the composer's pinned action bar, whose labels stop at 1.6× so the bar can't cover the page (§9).
 

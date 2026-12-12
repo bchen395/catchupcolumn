@@ -142,7 +142,7 @@ const HomeScreen = () => {
           greeting. */}
       <View style={styles.masthead}>
         <ThemedText variant="meta">{mastheadDate(now)}</ThemedText>
-        <ThemedText variant="headline" numberOfLines={1}>
+        <ThemedText variant="headline" heading numberOfLines={1}>
           {greetingFor(displayName ? firstName(displayName) : '', now)}
         </ThemedText>
       </View>

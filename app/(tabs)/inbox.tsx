@@ -161,7 +161,7 @@ const InboxScreen = () => {
       <View style={styles.sectionHeader}>
         <View style={styles.sectionRule} />
         <View style={styles.sectionTitleRow}>
-          <ThemedText variant="title" style={styles.sectionLabel} numberOfLines={1}>
+          <ThemedText variant="title" heading style={styles.sectionLabel} numberOfLines={1}>
             {section.groupName}
           </ThemedText>
           {section.coverUrl ? (

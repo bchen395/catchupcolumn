@@ -464,7 +464,7 @@ const GroupDetailScreen = () => {
           </View>
         ) : (
           <>
-            <ThemedText variant="headline" style={styles.columnName}>
+            <ThemedText variant="headline" heading style={styles.columnName}>
               {group.name}
             </ThemedText>
             {group.description ? (
@@ -521,7 +521,7 @@ const GroupDetailScreen = () => {
       {/* Moderator: publish this week's edition immediately */}
       {isModerator && !editing ? (
         <ThemedView variant="card" style={styles.section}>
-          <ThemedText variant="label" style={styles.sectionTitle}>
+          <ThemedText variant="label" heading style={styles.sectionTitle}>
             Publish this week’s edition
           </ThemedText>
           <ThemedText variant="caption" style={styles.publishNowHelp}>
