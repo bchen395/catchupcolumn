@@ -36,7 +36,7 @@ const FormFieldComponent = (
           error ? (boxed ? styles.boxedError : styles.ruledError) : null,
           style as InputStyle,
         ]}
-        placeholderTextColor={Colors.inkMuted}
+        placeholderTextColor={Colors.inkPlaceholder}
         selectionColor={Colors.vermilion}
         {...props}
       />

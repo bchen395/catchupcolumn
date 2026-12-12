@@ -1,5 +1,5 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useRouter, useScrollToTop } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 
 import { AppImage } from '@/components/app-image';
@@ -66,6 +66,10 @@ const buildSections = (editions: EditionListItem[], counts: Map<string, number>)
 };
 
 const InboxScreen = () => {
+  // Tapping this tab again scrolls back to the top, as every iOS tab bar
+  // does (the bar emits tabPress; HIG → Tab bars).
+  const scrollRef = useRef<SectionList<EditionListItem, Section>>(null);
+  useScrollToTop(scrollRef);
   const router = useRouter();
   const { user } = useAuth();
   const { openComposeSheet } = useComposeSheet();
@@ -161,7 +165,7 @@ const InboxScreen = () => {
       <View style={styles.sectionHeader}>
         <View style={styles.sectionRule} />
         <View style={styles.sectionTitleRow}>
-          <ThemedText variant="title" style={styles.sectionLabel} numberOfLines={1}>
+          <ThemedText variant="title" heading style={styles.sectionLabel} numberOfLines={1}>
             {section.groupName}
           </ThemedText>
           {section.coverUrl ? (
@@ -200,6 +204,7 @@ const InboxScreen = () => {
 
   return (
     <SectionList
+        ref={scrollRef}
       style={styles.listBackground}
       sections={sections}
       keyExtractor={(item) => item.id}

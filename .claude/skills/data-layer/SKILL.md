@@ -60,7 +60,7 @@ This is the app-side data layer: the `supabase-js` client, the `lib/` functions 
 | `post-blocks.ts` | Not Supabase — the one place a post's blocks are shaped and read: `MAX_POST_PHOTOS`, `postBlocksOf`, `photoBlocksOf`, `photoDisplayPath`, `normalizeBlocks`, `toPostFields`, `postPhotoPaths`, `newPhotoId`. Mirrored for Deno in `supabase/functions/_shared/post-blocks.ts` (read side) and `scripts/group-zero/blocks.ts`; change them together. |
 | `editions.ts` | Edition list/detail queries, publish-now invoke, edition error parsing. |
 | `edition-seen.ts` | Local per-device "seen" state (AsyncStorage) — not Supabase. |
-| `notifications.ts` | Push token registration + Expo project id resolution, and `getPushPermissionStatus` (reads, never asks — the ask is once, at sign-in). The token save is an upsert with `ignoreDuplicates: true`: `push_tokens` has no UPDATE policy, so an updating upsert fails RLS for a token that's already stored. |
+| `notifications.ts` | Push token registration + Expo project id resolution, and `getPushPermissionStatus` (reads, never asks). `registerForPushAsync` registers silently when already granted; only `askForPushAsync` shows the system prompt, and only in context — the welcome screen, Group creation, "Your delivery" — never at sign-in (HIG → Privacy). The token save is an upsert with `ignoreDuplicates: true`: `push_tokens` has no UPDATE policy, so an updating upsert fails RLS for a token that's already stored. |
 | `image.ts` | `resizeImage` (returns the result's pixel size, which photo blocks store) / `resizeImageForUpload`, used before upload. |
 | `haptics.ts` | Haptic feedback wrappers. |
 | `edition-layout.ts` | Front-page layout computation for the reader. |

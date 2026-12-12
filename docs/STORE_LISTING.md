@@ -771,7 +771,7 @@ when the `edition-dispatch.ts` line numbers, moved by #70, were re-pointed too.
 
 | Claim | Evidence |
 | --- | --- |
-| Posts hold up to four photos | `lib/post-blocks.ts:12` (`MAX_POST_PHOTOS = 4`); `app/(tabs)/post.tsx:95-96` (multi-select, `selectionLimit`) |
+| Posts hold up to four photos | `lib/post-blocks.ts:12` (`MAX_POST_PHOTOS = 4`); `app/compose.tsx:95-96` (multi-select, `selectionLimit`) |
 | Delivered in the app, by email, and by notification | `supabase/functions/_shared/edition-dispatch.ts` (Resend send; `pushEdition`, `:479`) |
 | The only push is the edition notification, and a tap opens the edition | `_shared/edition-dispatch.ts:498-499` is the only push payload; `app/_layout.tsx:119-124` routes the tap (PR #60) |
 | Push permission is asked after sign-in | `hooks/use-auth.ts:65,104` → `lib/notifications.ts:69-72` |
@@ -783,7 +783,7 @@ when the `edition-dispatch.ts` line numbers, moved by #70, were re-pointed too.
 | Crash reports carry no identity | `app/_layout.tsx:40-57` (`sendDefaultPii: false`, `tracesSampleRate: 0`, query strings stripped) |
 | Expo receives the push token and an install ID | `lib/notifications.ts:88` (`getExpoPushTokenAsync`); `expo-updates/ios/EXUpdates/AppLoader/FileDownloader.swift:448` (`EAS-Client-ID`) |
 | Only the photo library permission | `app.json` plugins: `photosPermission`, `cameraPermission: false`, `microphonePermission: false`, `faceIDPermission: false` (PR #58) |
-| Library access asked for profile photo and Group cover; posts use the system picker | `app/(tabs)/profile.tsx:119`, `app/group/[id].tsx:292`, `app/group/create.tsx:69`, `app/(auth)/onboarding.tsx:105` request it; `app/(tabs)/post.tsx:93` doesn't |
+| Library access asked for profile photo and Group cover; posts use the system picker | `app/(tabs)/profile.tsx:119`, `app/group/[id].tsx:292`, `app/group/create.tsx:69`, `app/(auth)/onboarding.tsx:105` request it; `app/compose.tsx:93` doesn't |
 | "Use a password instead" on "Welcome back" | `app/index.tsx` redirects to `/(auth)/login`; `app/(auth)/login.tsx:91,119`; `components/password-sign-in.tsx:72,108` |
 | Terms at sign-up: "Agree and email me a code" | `app/(auth)/signup.tsx:83-86` (`TermsAgreement`, then `Strings.terms.agreeCta`); `lib/auth.ts:103-104` (`terms_accepted_at`, `terms_version`, sent only on the sign-up call that creates the account) |
 | Terms §4–5: zero tolerance, report, block, remove, take down | `docs/TERMS.md`, `web/terms.html` (effective 2026-11-02) |

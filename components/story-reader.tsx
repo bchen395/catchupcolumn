@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
@@ -11,6 +11,14 @@ import type { PostWithAuthor } from '@/types';
 
 import { StoryArticle } from './story-article';
 import { ThemedText } from './themed-text';
+
+// A horizontal swipe turns the page, as in a book or Photos (HIG → Gestures:
+// prefer familiar ones). It must be clearly sideways so a vertical scroll
+// never turns a page, and it ignores the left edge, which belongs to the
+// system's swipe-back. The buttons stay — no gesture-only paths (BRAND §13).
+export const EDGE_SWIPE_ZONE = 32;
+const SWIPE_START = 16;
+const SWIPE_TURN = 64;
 
 type Props = {
   // Already in front-page order (orderEdition(...).ordered).
@@ -53,6 +61,29 @@ export const StoryReader = ({ posts, initialIndex, onExit, reduceMotion, onIndex
     ]).start();
   };
 
+  // Read by the responder, which is created once, so it always turns from
+  // the page on screen.
+  const goRef = useRef(go);
+  const indexRef = useRef(index);
+  useLayoutEffect(() => {
+    goRef.current = go;
+    indexRef.current = index;
+  });
+  const [pageSwipe] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_e, g) =>
+        g.x0 > EDGE_SWIPE_ZONE &&
+        Math.abs(g.dx) > SWIPE_START &&
+        Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onPanResponderRelease: (_e, g) => {
+        const at = indexRef.current;
+        if (g.dx <= -SWIPE_TURN && at < posts.length - 1) goRef.current(at + 1, 1);
+        else if (g.dx >= SWIPE_TURN && at > 0) goRef.current(at - 1, -1);
+      },
+      onPanResponderTerminationRequest: () => true,
+    }),
+  );
+
   const current = posts[index];
   if (!current) return null;
 
@@ -60,7 +91,7 @@ export const StoryReader = ({ posts, initialIndex, onExit, reduceMotion, onIndex
   const isLast = index === posts.length - 1;
 
   return (
-    <View style={styles.flex}>
+    <View style={styles.flex} {...pageSwipe.panHandlers}>
       <ScrollView ref={scrollRef} style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
         <Animated.View style={{ opacity: fade, transform: [{ translateX: slide }] }}>
           <StoryArticle post={current} />

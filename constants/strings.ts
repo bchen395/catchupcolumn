@@ -284,7 +284,15 @@ export const Strings = {
   // the first Done of the week presses the FILED stamp.
   compose: {
     done: 'Done',
-    a11yDoneHint: 'Saves your story and closes the keyboard.',
+    a11yDoneHint: 'Saves your story and closes the page.',
+    // The leading button (HIG → Sheets: pair Done with a way out). It never
+    // throws words away — the page autosaves — so it's Close, not Cancel.
+    close: 'Close',
+    a11yCloseHint: 'Saves what you’ve written and closes the page.',
+    leaveUnsavedTitle: 'Your latest words didn’t save',
+    leaveUnsavedBody: 'Check your connection and try again, or leave and lose the last few changes.',
+    leaveUnsavedStay: 'Keep writing',
+    leaveUnsavedLeave: 'Leave anyway',
     headlinePlaceholder: 'Add a headline',
     bodyPlaceholder: 'What’s been happening this week?',
     // A story is writing first — the first save needs some words.
@@ -491,6 +499,10 @@ export const Strings = {
     // Under the notification switch when it's on but the phone blocks the
     // app's notifications, so nothing would arrive.
     pushBlocked: 'Notifications are off for Catch Up Column on this phone.',
+    // Under the notification switch when this phone has never been asked
+    // (HIG → Privacy: ask in context). The button opens the system prompt.
+    pushUndecided: 'This phone hasn’t turned on notifications yet.',
+    askPush: 'Turn on notifications',
     openSettings: 'Open Settings',
     openSettingsHint: 'Opens this app in your phone’s Settings.',
     saveFailed: 'We couldn’t save that just now. Please try again.',

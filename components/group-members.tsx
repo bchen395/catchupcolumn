@@ -68,7 +68,7 @@ export const GroupMembers = ({
 
   return (
     <View style={styles.section}>
-      <ThemedText variant="label" style={styles.title}>
+      <ThemedText variant="label" heading style={styles.title}>
         {Strings.members.title(members.length)}
       </ThemedText>
       {members.map((m) => {

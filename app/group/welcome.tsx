@@ -10,8 +10,13 @@ import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
 import { Strings } from '@/constants/strings';
 import { Typography } from '@/constants/typography';
+import { useAuth } from '@/hooks/use-auth';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { nextPublishForGroup } from '@/lib/groups';
+import { askForPushAsync } from '@/lib/notifications';
+
+// Long enough for the JOINED stamp to press in and be read first.
+const NOTIFY_ASK_DELAY_MS = 1200;
 
 // The moment after joining: a stamped date in the Group's record, a welcome,
 // and one warm push toward the thing that actually makes them a member —
@@ -20,6 +25,7 @@ import { nextPublishForGroup } from '@/lib/groups';
 const WelcomeScreen = () => {
   const router = useRouter();
   const reduceMotion = useReduceMotion();
+  const { user } = useAuth();
   const { groupId, groupName, publishDay, publishTime, timezone } = useLocalSearchParams<{
     groupId: string;
     groupName?: string;
@@ -52,6 +58,19 @@ const WelcomeScreen = () => {
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(Strings.welcome.a11yJoined(name));
   }, [name]);
+
+  // The notification ask belongs here, not at sign-in (HIG → Privacy): the
+  // person has just joined a paper and the next-edition line says when it
+  // lands, so the system prompt arrives with its reason on screen. It waits
+  // for the JOINED stamp so the two moments don't collide. iOS shows the
+  // prompt once; askForPushAsync is silent after that.
+  const userId = user?.id;
+  // Not cancelled on leaving: someone who taps straight through to write
+  // still gets the one ask, over the composer.
+  useEffect(() => {
+    if (!userId) return;
+    setTimeout(() => void askForPushAsync(userId), NOTIFY_ASK_DELAY_MS);
+  }, [userId]);
 
   // Android hardware back reads as "look around first", not "un-join".
   useEffect(() => {
@@ -100,9 +119,12 @@ const WelcomeScreen = () => {
           <View style={styles.ctaBlock}>
             <FormButton
               title={Strings.welcome.introduceCta}
-              onPress={() =>
-                router.replace({ pathname: '/(tabs)/post', params: { groupId } })
-              }
+              onPress={() => {
+                // The Group's page goes underneath, so closing the composer
+                // lands there rather than back on the invitation.
+                router.replace(`/group/${groupId}`);
+                router.push({ pathname: '/compose', params: { groupId } });
+              }}
             />
             <FormButton
               title={Strings.welcome.lookAroundCta}

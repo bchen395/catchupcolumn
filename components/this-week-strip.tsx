@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   // (BRAND §2); Home's only other vermilion is the NEW pill, and the two
   // never both demand attention (the pill clears once the edition is read).
   dateline: {
-    color: Colors.vermilion,
+    color: Colors.vermilionText,
     textAlign: 'center',
   },
   faceRow: {
