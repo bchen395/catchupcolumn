@@ -284,7 +284,15 @@ export const Strings = {
   // the first Done of the week presses the FILED stamp.
   compose: {
     done: 'Done',
-    a11yDoneHint: 'Saves your story and closes the keyboard.',
+    a11yDoneHint: 'Saves your story and closes the page.',
+    // The leading button (HIG → Sheets: pair Done with a way out). It never
+    // throws words away — the page autosaves — so it's Close, not Cancel.
+    close: 'Close',
+    a11yCloseHint: 'Saves what you’ve written and closes the page.',
+    leaveUnsavedTitle: 'Your latest words didn’t save',
+    leaveUnsavedBody: 'Check your connection and try again, or leave and lose the last few changes.',
+    leaveUnsavedStay: 'Keep writing',
+    leaveUnsavedLeave: 'Leave anyway',
     headlinePlaceholder: 'Add a headline',
     bodyPlaceholder: 'What’s been happening this week?',
     // A story is writing first — the first save needs some words.

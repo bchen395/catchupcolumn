@@ -475,6 +475,7 @@ export const useComposerDraft = () => {
     removePhoto,
     retryPhoto,
     file,
+    flush,
     removePost,
   };
 };

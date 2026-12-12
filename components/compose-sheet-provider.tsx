@@ -1,21 +1,19 @@
 import { useRouter } from 'expo-router';
 import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useState,
-    type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
 } from 'react';
 
 import { useAuth } from '@/hooks/use-auth';
 import { fetchUserGroups } from '@/lib/groups';
 import type { GroupWithMembers } from '@/types';
 
-import { ComposeGroupSheet } from './compose-group-sheet';
-
 type ComposeSheetContextValue = {
-  /** The signed-in user's groups, shared with the compose screen. */
+  /** The signed-in user's groups, shared with the picker and the composer. */
   groups: GroupWithMembers[];
   loadingGroups: boolean;
   /** Open the "write for…" flow. Skips the sheet when there's a single group. */
@@ -34,13 +32,15 @@ export const useComposeSheet = (): ComposeSheetContextValue => {
   return ctx;
 };
 
+// Wraps the root stack, so the tabs, the "Write for…" sheet
+// (app/compose-picker.tsx) and the full-screen composer (app/compose.tsx)
+// share one list of Groups.
 export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   const router = useRouter();
 
   const [groups, setGroups] = useState<GroupWithMembers[]>([]);
   const [loadingGroups, setLoadingGroups] = useState(true);
-  const [sheetVisible, setSheetVisible] = useState(false);
 
   const reloadGroups = useCallback(async () => {
     if (!user) {
@@ -63,58 +63,20 @@ export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
     reloadGroups();
   }, [reloadGroups]);
 
-  const goToCompose = useCallback(
-    (groupId: string) => {
-      router.navigate({ pathname: '/(tabs)/post', params: { groupId } });
-    },
-    [router],
-  );
-
-  // Skip-when-possible: one group goes straight to Compose; zero or many open
-  // the sheet (with an empty-state prompt or the list).
+  // Skip-when-possible: one group goes straight to the composer; zero or many
+  // open the sheet (with an empty-state prompt or the list). From inside the
+  // composer the sheet switches its Group.
   const openComposeSheet = useCallback(() => {
     if (!loadingGroups && groups.length === 1) {
-      goToCompose(groups[0].id);
+      router.navigate({ pathname: '/compose', params: { groupId: groups[0].id } });
       return;
     }
-    setSheetVisible(true);
-  }, [loadingGroups, groups, goToCompose]);
-
-  // If the sheet was opened while groups were still loading and it resolves to
-  // a single group, honor skip-when-possible and jump straight to Compose.
-  useEffect(() => {
-    if (sheetVisible && !loadingGroups && groups.length === 1) {
-      setSheetVisible(false);
-      goToCompose(groups[0].id);
-    }
-  }, [sheetVisible, loadingGroups, groups, goToCompose]);
-
-  const handleSelect = useCallback(
-    (groupId: string) => {
-      setSheetVisible(false);
-      goToCompose(groupId);
-    },
-    [goToCompose],
-  );
-
-  const handleCreateOrJoin = useCallback(() => {
-    setSheetVisible(false);
-    router.push('/groups');
-  }, [router]);
+    router.push('/compose-picker');
+  }, [loadingGroups, groups, router]);
 
   return (
-    <ComposeSheetContext.Provider
-      value={{ groups, loadingGroups, openComposeSheet, reloadGroups }}
-    >
+    <ComposeSheetContext.Provider value={{ groups, loadingGroups, openComposeSheet, reloadGroups }}>
       {children}
-      <ComposeGroupSheet
-        visible={sheetVisible}
-        groups={groups}
-        loading={loadingGroups}
-        onSelect={handleSelect}
-        onClose={() => setSheetVisible(false)}
-        onCreateOrJoin={handleCreateOrJoin}
-      />
     </ComposeSheetContext.Provider>
   );
 };

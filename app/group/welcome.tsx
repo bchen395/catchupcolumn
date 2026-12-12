@@ -65,10 +65,11 @@ const WelcomeScreen = () => {
   // for the JOINED stamp so the two moments don't collide. iOS shows the
   // prompt once; askForPushAsync is silent after that.
   const userId = user?.id;
+  // Not cancelled on leaving: someone who taps straight through to write
+  // still gets the one ask, over the composer.
   useEffect(() => {
     if (!userId) return;
-    const timer = setTimeout(() => void askForPushAsync(userId), NOTIFY_ASK_DELAY_MS);
-    return () => clearTimeout(timer);
+    setTimeout(() => void askForPushAsync(userId), NOTIFY_ASK_DELAY_MS);
   }, [userId]);
 
   // Android hardware back reads as "look around first", not "un-join".
@@ -118,9 +119,12 @@ const WelcomeScreen = () => {
           <View style={styles.ctaBlock}>
             <FormButton
               title={Strings.welcome.introduceCta}
-              onPress={() =>
-                router.replace({ pathname: '/(tabs)/post', params: { groupId } })
-              }
+              onPress={() => {
+                // The Group's page goes underneath, so closing the composer
+                // lands there rather than back on the invitation.
+                router.replace(`/group/${groupId}`);
+                router.push({ pathname: '/compose', params: { groupId } });
+              }}
             />
             <FormButton
               title={Strings.welcome.lookAroundCta}

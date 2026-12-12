@@ -6,19 +6,19 @@ import {
   Alert,
   Keyboard,
   Pressable,
-  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useComposeSheet } from '@/components/compose-sheet-provider';
 import { ComposeActionBar } from '@/components/composer/compose-action-bar';
+import { ComposerCloseButton } from '@/components/composer/composer-close-button';
 import { ComposerDoneButton } from '@/components/composer/composer-done-button';
 import { ComposerMasthead } from '@/components/composer/composer-masthead';
 import { ComposerPage } from '@/components/composer/composer-page';
 import { composerStatus } from '@/components/composer/composer-status';
-import { RAISED_LIFT } from '@/components/custom-tab-bar';
 import { EmptyState } from '@/components/empty-state';
 import { DogWithPaperScene } from '@/components/illustrations/dog-with-paper-scene';
 import { InkStamp } from '@/components/ink-stamp';
@@ -47,17 +47,23 @@ const todayLine = () =>
   new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
 
 // The composer (BRAND §9): this week's page for one Group — a headline, one
-// flow of writing with photos set into it, Done at the top right, and a
-// pinned tools bar (photo, today's date, the save status). The draft (lib +
-// hooks/use-composer-draft) and the editing behaviour (hooks/use-block-editor)
-// live apart from this layout.
-const PostScreen = () => {
+// flow of writing with photos set into it, Close at the top left, Done at the
+// top right, and a pinned tools bar (photo, today's date, the save status).
+// The draft (lib + hooks/use-composer-draft) and the editing behaviour
+// (hooks/use-block-editor) live apart from this layout.
+//
+// A full-screen modal over the tabs since 2026-12-12 (HIG → Modality: "a
+// distinct, multistep task, like editing content"; Sheets: pair Done with a
+// way out). Both buttons leave the page; nothing is thrown away, because it
+// autosaves and every way out lands the last save first.
+const ComposeScreen = () => {
   const router = useRouter();
   const navigation = useNavigation();
   // The Group arrives as a route param from the compose sheet (the "+" or
   // the tappable masthead).
   const { groupId: groupIdParam } = useLocalSearchParams<{ groupId?: string }>();
-  const { groups, loadingGroups, openComposeSheet, reloadGroups } = useComposeSheet();
+  const { groups, loadingGroups, openComposeSheet } = useComposeSheet();
+  const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
   const draft = useComposerDraft();
   const screenRef = useRef<View>(null);
@@ -65,7 +71,6 @@ const PostScreen = () => {
   const scrollRef = useRef<ScrollView>(null);
   const { inset: keyboardInset, onLayout: onScreenLayout } = useKeyboardInset(screenRef);
   const editor = useBlockEditor({ draft, viewportRef, scrollRef, keyboardInset });
-  const [refreshing, setRefreshing] = useState(false);
   // The FILED stamp: pressed on the first Done of the week only; it
   // unmounts when its moment is over.
   const [stampVisible, setStampVisible] = useState(false);
@@ -102,9 +107,19 @@ const PostScreen = () => {
   const showPage = selectedGroupId !== null && !draft.loading && !draft.loadFailed;
   const status = composerStatus({ blocks: draft.blocks, saveStatus: draft.saveStatus, note });
 
-  // Done saves at once and closes the keyboard; the status line shows the
-  // save. The first Done of the week presses the FILED stamp with confirm();
-  // later ones are silent. No navigation afterwards — the page stays put.
+  // Leave the page: back to wherever it was opened from, or Home when it was
+  // opened from outside the app (a /write link, a reminder on a cold start).
+  // `leaving` lets the beforeRemove guard below wave it through.
+  const leaving = useRef(false);
+  const leave = () => {
+    leaving.current = true;
+    if (router.canGoBack()) router.back();
+    else router.replace('/home');
+  };
+
+  // Done files the story and closes the page. The first Done of the week
+  // presses the FILED stamp with confirm() and the page closes once it has
+  // been seen; later ones close at once.
   const handleDone = async () => {
     Keyboard.dismiss();
     const firstDone = !filedBefore;
@@ -114,7 +129,9 @@ const PostScreen = () => {
     if (firstDone && nextPublish) {
       Haptics.confirm();
       setStampVisible(true);
+      return;
     }
+    leave();
   };
   // The header button is set once per state change, so it calls through a
   // ref to this render's handler.
@@ -123,8 +140,21 @@ const PostScreen = () => {
     doneRef.current = handleDone;
   });
 
+  // Close: the page is already saving as you type, so it lands the last save
+  // and goes. The guard below does the landing.
+  const handleClose = () => {
+    Keyboard.dismiss();
+    if (router.canGoBack()) router.back();
+    else router.replace('/home');
+  };
+  const closeRef = useRef(handleClose);
+  useLayoutEffect(() => {
+    closeRef.current = handleClose;
+  });
+
   useLayoutEffect(() => {
     navigation.setOptions({
+      headerLeft: () => <ComposerCloseButton onPress={() => closeRef.current()} />,
       headerRight: showPage
         ? () => (
             <ComposerDoneButton
@@ -137,12 +167,37 @@ const PostScreen = () => {
     });
   }, [navigation, showPage, draft.filing, draft.deleting]);
 
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    await reloadGroups();
-    if (selectedGroupId) await draft.load(selectedGroupId);
-    setRefreshing(false);
-  };
+  // Every way out (Close, Android's back, a deep link replacing the page)
+  // lands what's pending first. If that save fails, say so and let the
+  // writer choose (HIG → Modality: confirm before closing could lose
+  // someone's words).
+  const { flush } = draft;
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (event) => {
+        if (leaving.current) return;
+        event.preventDefault();
+        void flush().then((saved) => {
+          if (saved) {
+            leaving.current = true;
+            navigation.dispatch(event.data.action);
+            return;
+          }
+          Alert.alert(Strings.compose.leaveUnsavedTitle, Strings.compose.leaveUnsavedBody, [
+            { text: Strings.compose.leaveUnsavedStay, style: 'cancel' },
+            {
+              text: Strings.compose.leaveUnsavedLeave,
+              style: 'destructive',
+              onPress: () => {
+                leaving.current = true;
+                navigation.dispatch(event.data.action);
+              },
+            },
+          ]);
+        });
+      }),
+    [navigation, flush],
+  );
 
   const handleAddPhoto = async () => {
     // Where the photos go is read before the picker can take the focus.
@@ -199,7 +254,7 @@ const PostScreen = () => {
           title={Strings.empty.postNoGroups.title}
           body={Strings.empty.postNoGroups.body}
           ctaLabel={Strings.empty.postNoGroups.cta}
-          onCtaPress={() => router.push('/groups')}
+          onCtaPress={() => router.navigate('/groups')}
         />
       );
     }
@@ -222,11 +277,11 @@ const PostScreen = () => {
 
   return (
     // Ends at the keyboard's top edge while it's up (`inset`), so the bar
-    // rides it; otherwise at the tab bar.
+    // rides it; otherwise above the home indicator.
     <View
       ref={screenRef}
       onLayout={onScreenLayout}
-      style={[styles.screen, { paddingBottom: keyboardInset }]}
+      style={[styles.screen, { paddingBottom: keyboardInset > 0 ? keyboardInset : insets.bottom }]}
     >
       <View ref={viewportRef} style={styles.viewport}>
         <ScrollView
@@ -236,9 +291,6 @@ const PostScreen = () => {
           keyboardShouldPersistTaps="handled"
           onScroll={editor.onScroll}
           scrollEventThrottle={32}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={Colors.ink} />
-          }
         >
           {draft.error ? <StatusBanner variant="error" message={draft.error} /> : null}
           <ComposerMasthead
@@ -280,7 +332,10 @@ const PostScreen = () => {
             tilt={-4}
             behavior="moment"
             reduceMotion={reduceMotion}
-            onDone={() => setStampVisible(false)}
+            onDone={() => {
+              setStampVisible(false);
+              leave();
+            }}
             style={styles.stamp}
           />
         ) : null}
@@ -295,16 +350,14 @@ const PostScreen = () => {
           statusText={status.text}
           statusTone={status.tone}
           disabled={!editable}
-          // Resting on the tab bar, leave the raised "+" its room; on the
-          // keyboard, the tab bar is under it.
-          clearance={keyboardInset > 0 ? 0 : RAISED_LIFT}
+          clearance={0}
         />
       ) : null}
     </View>
   );
 };
 
-export default PostScreen;
+export default ComposeScreen;
 
 const styles = StyleSheet.create({
   screen: {

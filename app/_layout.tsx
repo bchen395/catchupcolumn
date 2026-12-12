@@ -22,8 +22,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ComposeSheetProvider } from '@/components/compose-sheet-provider';
 import { PrintingPressLoading } from '@/components/printing-press-loading';
 import { ProfileSetupError } from '@/components/profile-setup-error';
+import { Colors } from '@/constants/colors';
+import { Layout } from '@/constants/layout';
 import { useAuth } from '@/hooks/use-auth';
 import { useAutoJoinInvite } from '@/hooks/use-auto-join-invite';
 import { needsOnboarding } from '@/lib/auth';
@@ -213,7 +216,7 @@ const RootLayout = () => {
     if (pendingTap.editionId) {
       router.push(`/edition/${pendingTap.editionId}`);
     } else {
-      router.navigate({ pathname: '/(tabs)/post', params: { groupId: pendingTap.composeGroupId } });
+      router.navigate({ pathname: '/compose', params: { groupId: pendingTap.composeGroupId } });
     }
   }, [pendingTap, ready, session, consumingInvite, segments, router]);
 
@@ -224,7 +227,7 @@ const RootLayout = () => {
   if (profileError) return <ProfileSetupError onRetry={retryProfile} />;
 
   return (
-    <>
+    <ComposeSheetProvider>
       {/* The app has one appearance, light (BRAND §2; app.json pins
           userInterfaceStyle to "light"), so the status bar is always dark ink
           on paper. Without this, a phone in Dark Mode draws white status-bar
@@ -236,6 +239,33 @@ const RootLayout = () => {
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="group" options={{ headerShown: false }} />
         <Stack.Screen name="edition" options={{ headerShown: false }} />
+        {/* Writing is a full-screen modal over the tabs, with Close and Done
+            in its own header (HIG → Modality, Sheets). It has no swipe to
+            dismiss; Close saves first. */}
+        <Stack.Screen
+          name="compose"
+          options={{
+            presentation: 'fullScreenModal',
+            title: '',
+            headerStyle: { backgroundColor: Colors.paperWarm },
+            headerShadowVisible: false,
+            headerTintColor: Colors.ink,
+            contentStyle: { backgroundColor: Colors.paperWarm },
+          }}
+        />
+        {/* "Write for…": a native sheet sized to its rows, with the system
+            grabber and swipe-down (HIG → Sheets). */}
+        <Stack.Screen
+          name="compose-picker"
+          options={{
+            presentation: 'formSheet',
+            headerShown: false,
+            sheetAllowedDetents: 'fitToContents',
+            sheetGrabberVisible: true,
+            sheetCornerRadius: Layout.borderRadius.xl,
+            contentStyle: { backgroundColor: Colors.paper },
+          }}
+        />
       </Stack>
       {consumingInvite ? (
         // Joining the pending invite — hold the press animation over the
@@ -245,7 +275,7 @@ const RootLayout = () => {
           <PrintingPressLoading />
         </View>
       ) : null}
-    </>
+    </ComposeSheetProvider>
   );
 };
 

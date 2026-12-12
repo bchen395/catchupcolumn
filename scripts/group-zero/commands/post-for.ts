@@ -2,7 +2,7 @@
 //          [--photo <path>]... [--remove-photo] [--apply]
 //
 // Writes a member's post under *their* author_id, so the edition bylines it to
-// them. Mirrors the composer in app/(tabs)/post.tsx: one uncompiled post per
+// them. Mirrors the composer in app/compose.tsx: one uncompiled post per
 // member per edition — if they already have one, it is updated, never
 // duplicated (there is no DB constraint; a second insert is a second story).
 //

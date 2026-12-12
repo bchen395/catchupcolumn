@@ -1,31 +1,31 @@
 import { Tabs } from 'expo-router/js-tabs';
 
-import { ComposeSheetProvider } from '@/components/compose-sheet-provider';
 import { CustomTabBar } from '@/components/custom-tab-bar';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
 
+// Four tabs. The raised "+" between Editions and Groups is drawn by the bar
+// itself: it opens the "Write for…" sheet and then the composer, which is a
+// full-screen modal over the tabs, not a tab (HIG → Tab bars: "use a tab bar
+// to support navigation, not to provide actions").
 const TabLayout = () => {
   return (
-    <ComposeSheetProvider>
-      <Tabs
-        tabBar={(props) => <CustomTabBar {...props} />}
-        screenOptions={{
-          headerStyle: { backgroundColor: Colors.paperWarm },
-          headerTintColor: Colors.ink,
-          headerTitleStyle: {
-            fontFamily: Typography.families.serifBold,
-            color: Colors.ink,
-          },
-        }}
-      >
-        <Tabs.Screen name="home" options={{ title: 'Home', headerShown: false }} />
-        <Tabs.Screen name="inbox" options={{ title: 'Editions' }} />
-        <Tabs.Screen name="post" options={{ title: 'Compose' }} />
-        <Tabs.Screen name="groups" options={{ title: 'Groups' }} />
-        <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
-      </Tabs>
-    </ComposeSheetProvider>
+    <Tabs
+      tabBar={(props) => <CustomTabBar {...props} />}
+      screenOptions={{
+        headerStyle: { backgroundColor: Colors.paperWarm },
+        headerTintColor: Colors.ink,
+        headerTitleStyle: {
+          fontFamily: Typography.families.serifBold,
+          color: Colors.ink,
+        },
+      }}
+    >
+      <Tabs.Screen name="home" options={{ title: 'Home', headerShown: false }} />
+      <Tabs.Screen name="inbox" options={{ title: 'Editions' }} />
+      <Tabs.Screen name="groups" options={{ title: 'Groups' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+    </Tabs>
   );
 };
 
