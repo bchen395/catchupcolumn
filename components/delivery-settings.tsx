@@ -19,6 +19,8 @@ type DeliverySettingsProps = {
   error: string;
   // Notifications are on here but this phone blocks them.
   pushBlocked: boolean;
+  pushUndecided: boolean;
+  onAskPush: () => void;
 };
 
 const openSettings = () => {
@@ -36,6 +38,8 @@ export const DeliverySettings = ({
   saving,
   error,
   pushBlocked,
+  pushUndecided,
+  onAskPush,
 }: DeliverySettingsProps) => (
   <View style={styles.section}>
     <ThemedText variant="label" style={styles.title}>
@@ -67,6 +71,14 @@ export const DeliverySettings = ({
           accessibilityRole="link"
           accessibilityHint={Strings.delivery.openSettingsHint}
         />
+      </View>
+    ) : null}
+    {pushUndecided ? (
+      <View>
+        <ThemedText variant="ui" style={styles.quiet}>
+          {Strings.delivery.pushUndecided}
+        </ThemedText>
+        <FormButton title={Strings.delivery.askPush} variant="ghost" onPress={onAskPush} />
       </View>
     ) : null}
     {error ? <StatusBanner variant="error" message={error} /> : null}

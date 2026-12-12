@@ -491,6 +491,10 @@ export const Strings = {
     // Under the notification switch when it's on but the phone blocks the
     // app's notifications, so nothing would arrive.
     pushBlocked: 'Notifications are off for Catch Up Column on this phone.',
+    // Under the notification switch when this phone has never been asked
+    // (HIG → Privacy: ask in context). The button opens the system prompt.
+    pushUndecided: 'This phone hasn’t turned on notifications yet.',
+    askPush: 'Turn on notifications',
     openSettings: 'Open Settings',
     openSettingsHint: 'Opens this app in your phone’s Settings.',
     saveFailed: 'We couldn’t save that just now. Please try again.',

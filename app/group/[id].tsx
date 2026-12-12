@@ -513,6 +513,8 @@ const GroupDetailScreen = () => {
           saving={delivery.saving}
           error={delivery.error}
           pushBlocked={delivery.pushBlocked}
+          pushUndecided={delivery.pushUndecided}
+          onAskPush={() => void delivery.askPush()}
         />
       ) : null}
 
