@@ -35,7 +35,7 @@ Near-monochrome: black ink on warm paper, structure drawn with hairlines, **one 
 
 **Contrast.** `ink` on `paperWarm` is ~15:1. Vermilion on `paperWarm` is ~4.0:1 — passes AA for large/bold text only; fine for its sanctioned uses (kickers are small-caps bold + tracked, stamps are decorative), never body copy. `inkSoft` passes AA for body.
 
-**Dark mode: out of scope for the redesign** (decided 2026-07-17). The paper-and-doodle language is inherently light; we design it once, well. Tokens stay semantic so a future "evening edition" is a token pass, not a redesign.
+**Dark mode: out of scope for the redesign** (decided 2026-07-17). The paper-and-doodle language is inherently light; we design it once, well. Tokens stay semantic so a future "evening edition" is a token pass, not a redesign. **Until then the app is locked to light** (2026-12-12, HIG Dark Mode): `app.json` sets `userInterfaceStyle: "light"` and the root layout renders a dark `StatusBar`, so a phone in Dark Mode never gets white status-bar text or dark system alerts over the paper. Following the system setting without a dark palette is the one state worse than either.
 
 ## 3. Typography
 

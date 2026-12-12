@@ -18,6 +18,7 @@ import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -224,6 +225,11 @@ const RootLayout = () => {
 
   return (
     <>
+      {/* The app has one appearance, light (BRAND §2; app.json pins
+          userInterfaceStyle to "light"), so the status bar is always dark ink
+          on paper. Without this, a phone in Dark Mode draws white status-bar
+          text over the paper. */}
+      <StatusBar style="dark" />
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
