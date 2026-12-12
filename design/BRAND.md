@@ -128,6 +128,7 @@ Flat editorial. **The polaroid (tape, tilt, white frame) is fully retired** — 
 - `paper` background, `hairline` top rule, no shadow.
 - Center slot: **ink-black raised circle** (~64px, overlapping ~24px above the bar) with a white `+`. It is the only black-filled object on most screens — THE button. Vermilion stays out of the bar entirely.
 - Tabs: Home, Editions, +, Groups, Profile. Active = `ink` icon + SemiBold label; inactive = `inkSoft`. Icons: simple outline set, consistent stroke weight with the illustration world.
+- Behaves like a system tab bar (2026-12-12, HIG → Tab bars): VoiceOver hears each slot as a tab in a tab list, tapping the open tab scrolls its screen to the top, and labels stop growing at 1.3x so they never outgrow the 60pt bar. A tab's label and its screen title match ("Groups", not "My Groups").
 
 ## 8. Editorial conventions & voice
 

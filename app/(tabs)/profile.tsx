@@ -1,8 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
 
 import { AppImage } from '@/components/app-image';
 import { AvatarPicker } from '@/components/avatar-picker';
@@ -38,6 +39,10 @@ type EditErrors = {
 };
 
 const ProfileScreen = () => {
+  // Tapping this tab again scrolls back to the top, as every iOS tab bar
+  // does (the bar emits tabPress; HIG → Tab bars).
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserRow | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -254,6 +259,7 @@ const ProfileScreen = () => {
 
   return (
     <ScrollView
+      ref={scrollRef}
       style={styles.flex}
       contentContainerStyle={styles.scroll}
       keyboardShouldPersistTaps="handled"

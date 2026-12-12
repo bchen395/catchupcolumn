@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
 
 import { EmptyState } from '@/components/empty-state';
 import { FormButton } from '@/components/form-button';
@@ -16,6 +17,10 @@ import { fetchUserGroups } from '@/lib/groups';
 import type { GroupWithMembers } from '@/types';
 
 const GroupsScreen = () => {
+  // Tapping this tab again scrolls back to the top, as every iOS tab bar
+  // does (the bar emits tabPress; HIG → Tab bars).
+  const scrollRef = useRef<FlatList<GroupWithMembers>>(null);
+  useScrollToTop(scrollRef);
   const router = useRouter();
   const { user } = useAuth();
 
@@ -85,6 +90,7 @@ const GroupsScreen = () => {
         />
       ) : (
         <FlatList
+          ref={scrollRef}
           data={groups}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (

@@ -28,7 +28,7 @@ export const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
 
   return (
     <View style={[styles.barWrap, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-      <View style={styles.bar}>
+      <View style={styles.bar} accessibilityRole="tablist">
         {state.routes.map((route, idx) => {
           const focused = state.index === idx;
           const onPress = () => {
@@ -37,6 +37,8 @@ export const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
               target: route.key,
               canPreventDefault: true,
             });
+            // A tap on the open tab is still emitted: its screen scrolls
+            // back to the top (useScrollToTop), as on any iOS tab bar.
             if (!focused && !event.defaultPrevented) {
               navigation.navigate(route.name);
             }
@@ -70,7 +72,7 @@ export const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
             <Pressable
               key={route.key}
               onPress={onPress}
-              accessibilityRole="button"
+              accessibilityRole="tab"
               accessibilityLabel={meta.label}
               accessibilityState={focused ? { selected: true } : undefined}
               style={styles.slot}
@@ -80,7 +82,10 @@ export const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
                 size={26}
                 color={focused ? Colors.ink : Colors.inkSoft}
               />
-              <ThemedText style={[styles.label, focused && styles.labelFocused]}>
+              <ThemedText
+                maxFontSizeMultiplier={TAB_LABEL_TEXT_CAP}
+                style={[styles.label, focused && styles.labelFocused]}
+              >
                 {meta.label}
               </ThemedText>
             </Pressable>
@@ -91,6 +96,11 @@ export const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
   );
 };
 
+// The system tab bar doesn't grow its labels with Dynamic Type; it shows the
+// Large Content Viewer instead. A fixed 60pt bar can't hold a 3x label, so
+// ours stops at 1.3x — the labels are single words beside a glyph that
+// already says where each tab goes (HIG → Tab bars, Typography).
+const TAB_LABEL_TEXT_CAP = 1.3;
 const RAISED_DIAMETER = 64;
 // How far the "+" rises above the bar. Anything pinned to the bar's top edge
 // (the composer's action bar) keeps this much room clear.

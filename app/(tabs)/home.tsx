@@ -1,7 +1,8 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useScrollToTop } from '@react-navigation/native';
 
 import { AlsoNewEditions } from '@/components/also-new-editions';
 import { useComposeSheet } from '@/components/compose-sheet-provider';
@@ -65,6 +66,10 @@ const pickHomeEditions = async (editions: EditionListItem[], now: number): Promi
 };
 
 const HomeScreen = () => {
+  // Tapping this tab again scrolls back to the top, as every iOS tab bar
+  // does (the bar emits tabPress; HIG → Tab bars).
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
   const router = useRouter();
   const { user } = useAuth();
   const { openComposeSheet, groups } = useComposeSheet();
@@ -137,7 +142,7 @@ const HomeScreen = () => {
   const now = new Date();
 
   return (
-    <ScrollView style={styles.flex} contentContainerStyle={[styles.scroll, { paddingTop: insets.top + Layout.padding.lg }]}>
+    <ScrollView ref={scrollRef} style={styles.flex} contentContainerStyle={[styles.scroll, { paddingTop: insets.top + Layout.padding.lg }]}>
       {/* The greeting IS Home's masthead (BRAND §8): folio date, then the
           greeting. */}
       <View style={styles.masthead}>
