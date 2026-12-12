@@ -397,8 +397,17 @@ functions deployed and the OTA published on 2026-11-14.
   removed rather than corrected, because a valid anchor would put the sign-in
   stack underneath every deep link. Merged in #91 after the 11-14 OTA, so it
   reaches the phone with the second OTA (HANDOFF Step 5).
-- **`query-string` / `decode-uri-component` advisory** through expo-router 57.
-  Fixed only in SDK 58.
+- **`query-string` / `decode-uri-component` advisory** through expo-router 57
+  (GHSA-qr28-fpjm-wq7f, high). Fixed only in SDK 58. Since 2026-12-12 it is in
+  `KNOWN` in `dependency-health.yml`, so the weekly check fails only on new
+  high/critical advisories; delete the entry with the SDK 58 upgrade (the run
+  posts a notice once it's gone). Its neighbour there is zod <4.6.6 via
+  `@expo/cli` (GHSA-mrhx-c7xc-m3w5, dev CLI only, never on a phone): the
+  `@expo/cli` that drops it also bumps expo-constants and
+  expo-modules-autolinking and moves the runtime fingerprint, so it goes with
+  the final build's `npx expo install --fix`. The same day the fixable ones
+  (cross-spawn, glob, terser, node-forge) were updated in the lockfile alone,
+  both fingerprints unchanged; plain `npm audit fix` would have moved them.
 - **`deno lint` reports 10 existing problems,** so it isn't a CI gate.
   (`edition-dispatch.test.ts` and `loop-notices.test.ts` run in CI since
   2026-12-10.)

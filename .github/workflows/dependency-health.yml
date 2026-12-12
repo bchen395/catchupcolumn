@@ -11,9 +11,18 @@
 #                   `expo.install.exclude` in package.json (bumping it moves
 #                   the runtime fingerprint; HANDOFF → Traps → Expo patch
 #                   drift). After the final build: `npx expo install --fix`.
-#   Advisories      `npm audit --omit=dev` lists them. `npm audit fix` is safe;
-#                   `npm audit fix --force` is not — it proposes downgrading
-#                   Expo by five majors.
+#   Advisories      The run names each new high/critical advisory. `npm
+#                   audit --omit=dev` lists them. Never `npm audit fix
+#                   --force` — it proposes downgrading Expo by five majors.
+#                   Plain `npm audit fix` isn't safe before the final build
+#                   either: on 2026-12-12 it bumped expo, expo-router and
+#                   expo-constants and moved the runtime fingerprint. Update
+#                   just the flagged package (`npm update <pkg>`), check both
+#                   fingerprints are unchanged (`npx expo-updates
+#                   fingerprint:generate --platform ios|android`), and if no
+#                   fix leaves them alone, add the advisory URL to KNOWN in
+#                   the advisories job with a comment saying when it goes.
+#                   A notice that a KNOWN entry is gone means delete it.
 
 name: Dependency health
 
@@ -72,8 +81,56 @@ jobs:
 
       # Reads package-lock.json; nothing is installed. `--omit=dev` because
       # what ships to a phone is what matters here.
+      #
+      # Fails on a high or critical advisory that isn't in KNOWN. KNOWN holds
+      # the ones that can't be fixed without moving the runtime fingerprint
+      # (HANDOFF → Traps → Expo patch drift). Before it, this check was red
+      # every week from late November 2026, and a check that is always red says
+      # nothing when a new advisory lands. An entry is a GHSA advisory URL as
+      # `npm audit --json` reports it; the comment says why and when it goes.
       - name: High and critical advisories in what ships
-        run: npm audit --omit=dev --audit-level=high
+        env:
+          KNOWN: |
+            # decode-uri-component <=0.5.0, via query-string via expo-router.
+            # Fixed in expo-router 58 — goes with the SDK 58 upgrade.
+            https://github.com/advisories/GHSA-qr28-fpjm-wq7f
+            # zod <4.6.6, via @expo/cli (the dev server and build CLI; it
+            # never ships to a phone). The @expo/cli that drops it also bumps
+            # expo-constants and expo-modules-autolinking, which moves the
+            # fingerprint — goes with the final build's `npx expo install --fix`.
+            https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+        run: |
+          set -euo pipefail
+          # npm audit exits non-zero whenever it finds anything, so its exit
+          # code says nothing. A report without `vulnerabilities` (the
+          # registry was down, say) must not read as "no findings".
+          npm audit --omit=dev --json > audit.json || true
+          if ! jq -e 'has("vulnerabilities")' audit.json > /dev/null; then
+            cat audit.json
+            echo "::error title=npm audit failed::No audit report; see the log."
+            exit 1
+          fi
+          # The advisory objects in `via` carry their own severity. A package
+          # listed as high only because it depends on one is the same
+          # advisory again, reported once here by its URL.
+          jq -r '.vulnerabilities[].via[] | objects | select(.severity == "high" or .severity == "critical") | .url' audit.json \
+            | sort -u > found.txt
+          printf '%s\n' "$KNOWN" | sed 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d' | sort -u > known.txt
+          new="$(comm -23 found.txt known.txt)"
+          fixed="$(comm -13 found.txt known.txt)"
+          if [ -n "$fixed" ]; then
+            printf '%s\n' "$fixed" | while read -r url; do
+              echo "::notice title=Known advisory gone::$url is no longer reported. Remove it from KNOWN in dependency-health.yml."
+            done
+          fi
+          if [ -n "$new" ]; then
+            printf '%s\n' "$new" | while read -r url; do
+              title="$(jq -r --arg u "$url" '[.vulnerabilities[] | .name as $n | .via[] | objects | select(.url == $u) | "\(.severity): \($n) \(.range) — \(.title)"] | first' audit.json)"
+              echo "::error title=New npm advisory::$title ($url)"
+            done
+            exit 1
+          fi
+          echo "npm advisories: only the known high/critical ones ($(wc -l < found.txt))." >> "$GITHUB_STEP_SUMMARY"
 
       # The full picture, build tooling included. Reported, never a failure:
       # most of it is Expo's and React Native's toolchain and can only move

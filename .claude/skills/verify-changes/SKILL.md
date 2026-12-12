@@ -25,7 +25,7 @@ For *launching* the app, defer to the built-in **`run`** / **`verify`** skills a
 
 Two more workflows sit beside it:
 
-- **`dependency-health.yml`** — Mondays, and on demand. `expo-doctor`, `expo install --check`, and `npm audit --omit=dev --audit-level=high`. These fail because of what was published that day, not because of a diff, so they no longer run on unrelated PRs (19 of the 20 failed CI runs before 2026-11-13 were the expo-doctor step, mostly on docs PRs). A red run here is the signal; the file's header says what to do about each.
+- **`dependency-health.yml`** — Mondays, and on demand. `expo-doctor`, `expo install --check`, and `npm audit --omit=dev`, which fails on any high or critical advisory not in the workflow's `KNOWN` list (the ones that can't be fixed without moving the runtime fingerprint, each with a comment saying when it goes; a notice says when one is gone). Never `npm audit fix --force`, and check both fingerprints after a plain `npm audit fix` — before the final build it can move them. These fail because of what was published that day, not because of a diff, so they no longer run on unrelated PRs (19 of the 20 failed CI runs before 2026-11-13 were the expo-doctor step, mostly on docs PRs). A red run here is the signal; the file's header says what to do about each.
 - **`codeql.yml`** — CodeQL on the TypeScript and on the workflow files, on PRs that touch code, on `main`, and weekly. Findings land under Security → Code scanning. It does not read SQL: RLS and the RPCs are still reviewed by hand (`db-migrations` skill).
 
 Actions are pinned to commit SHAs; `.github/dependabot.yml` opens a weekly PR to move them. Dependabot does **not** manage npm — version bumps of Expo packages move the fingerprint.
