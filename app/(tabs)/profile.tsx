@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   kicker: {
-    color: Colors.vermilion,
+    color: Colors.vermilionText,
     marginTop: Layout.padding.xs,
   },
   displayName: {

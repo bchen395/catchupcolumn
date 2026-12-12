@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.ink,
   },
   kicker: {
-    color: Colors.vermilion,
+    color: Colors.vermilionText,
   },
   // The group name set exactly like an edition masthead — this IS their paper.
   masthead: {

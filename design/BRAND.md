@@ -23,8 +23,10 @@ Near-monochrome: black ink on warm paper, structure drawn with hairlines, **one 
 | ------------ | ----------------- | ---------------------------------------------------------- |
 | `ink`        | `#1A1A1A`         | Headlines, body, primary buttons, icons. (Soft black — pure `#000` only inside illustration strokes.) |
 | `inkSoft`    | `ink` @ 62%       | Secondary text, decks, metadata, inactive tabs             |
-| `inkMuted`   | `ink` @ 38%       | Disabled text, placeholder                                 |
-| `vermilion`  | `#E8442E`         | THE accent. Kickers, stamps, live moments, hand-lettered bits inside illustrations. See usage budget below. |
+| `inkMuted`   | `ink` @ 38%       | Disabled text, decorative glyphs                           |
+| `inkPlaceholder` | `ink` @ 55%   | Input placeholders (~3.8:1 — readable, still clearly not typed) |
+| `vermilion`  | `#E8442E`         | THE accent. Stamps, strokes, hand-lettered bits inside illustrations. See usage budget below. |
+| `vermilionText` | `#C8371F`      | The same accent when it is set as type: kickers, the NEW flag, the invite code, links (5.0:1). |
 | `paper`      | `#FFFFFF`         | Elevated cards, modals, sheets                             |
 | `paperWarm`  | `#FBF9F4`         | App background everywhere. A whisper of warmth — flatters members' photos where clinical white doesn't. |
 | `hairline`   | `ink` @ 14%       | Rules, dividers, outlined buttons, photo edges             |
@@ -33,7 +35,7 @@ Near-monochrome: black ink on warm paper, structure drawn with hairlines, **one 
 
 **The vermilion budget.** Vermilion is a rubber stamp, not a paint bucket — it works because it's scarce. Sanctioned uses: small-caps kickers, the stamp system (§11), hand-lettering inside illustrations, live/new moments (the NEW pill, "arriving Sunday" dateline accents), and links. It never fills a button, never tints a surface, never colors an icon set, and never appears in the tab bar. If a screen shows vermilion in more than ~2 places, remove one.
 
-**Contrast.** `ink` on `paperWarm` is ~15:1. Vermilion on `paperWarm` is ~4.0:1 — passes AA for large/bold text only; fine for its sanctioned uses (kickers are small-caps bold + tracked, stamps are decorative), never body copy. `inkSoft` passes AA for body.
+**Contrast.** `ink` on `paperWarm` is ~15:1. `vermilion` on `paperWarm` measures 3.8:1, under the 4.5:1 the HIG and WCAG AA ask of 12–13pt text, so since 2026-12-12 vermilion set as type uses `vermilionText` (5.0:1); `vermilion` itself stays for the stamps and drawn marks. `inkSoft` passes AA for body (4.8:1).
 
 **Dark mode: out of scope for the redesign** (decided 2026-07-17). The paper-and-doodle language is inherently light; we design it once, well. Tokens stay semantic so a future "evening edition" is a token pass, not a redesign. **Until then the app is locked to light** (2026-12-12, HIG Dark Mode): `app.json` sets `userInterfaceStyle: "light"` and the root layout renders a dark `StatusBar`, so a phone in Dark Mode never gets white status-bar text or dark system alerts over the paper. Following the system setting without a dark palette is the one state worse than either.
 
@@ -243,7 +245,7 @@ Physical-print objects rendered as monoline drawings, each with a strict scope. 
 ## 13. Accessibility
 
 - Body ≥16px; reading body 17/26; `meta`/`caption`/`kicker` are the only smaller styles and never carry sentences.
-- All body/UI text is `ink` or `inkSoft` on `paper`/`paperWarm` — AA everywhere. Vermilion text only in bold small-caps ≥12px kicker/stamp roles, never body.
+- All body/UI text is `ink` or `inkSoft` on `paper`/`paperWarm` — AA everywhere. Vermilion text only in bold small-caps ≥12px kicker/stamp roles, never body, and always `vermilionText` (stamps excepted).
 - Targets ≥44pt (rows ≥56px); whole rows tappable; no gesture-only paths (explicit buttons survive from v1).
 - Headings are real headings (2026-12-12, HIG → VoiceOver): screen titles, mastheads, story headlines and section labels carry `ThemedText`'s `heading`, so the rotor moves through an edition the way an eye skims a front page. Every custom overlay closes on VoiceOver's two-finger scrub (`onAccessibilityEscape`).
 - Illustration is always decorative: hidden from screen readers, meaning carried by adjacent real text. Illustration motion parks under Reduce Motion.
