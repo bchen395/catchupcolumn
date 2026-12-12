@@ -530,6 +530,15 @@ jobs:
           migrations="$(printf '%s\n' "$files" | grep -E '^supabase/migrations/' || true)"
           fn_files="$(printf '%s\n' "$files" | grep -E '^supabase/functions/' || true)"
 
+          # The job's `if` reads the surface flags, and `changes` sets every
+          # flag when `.github/` changed or on a manual run — so a CI-only
+          # merge lands here too (#116 did, 2026-12-12). Only the real diff
+          # decides whether there is anything to deploy.
+          if [ -z "$migrations" ] && [ -z "$fn_files" ]; then
+            echo "Nothing to deploy: this merge changed no migration and no edge function." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
           functions=""
           if printf '%s\n' "$fn_files" | grep -Eq '^supabase/functions/(_shared/|deno\.json$)'; then
             # A shared file is compiled into every function that imports it.
