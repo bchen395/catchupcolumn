@@ -446,7 +446,6 @@ round: anything that isn't a bug or a broken promise waits for the test Groups.
    paper (POSITIONING §0, LOOP_SPEC §5).
 
 **Not blocking:**
-- Make CI's schema lint able to fail (todo.md).
 - Authors can delete their own *published* post through the API without its
   photos (`001_initial_schema.sql:201`).
 - Members can read each other's delivery flags through the API.
@@ -569,7 +568,7 @@ simulator walk and do both phone checks with batch 3.
   any new drift there too.
 - **Merging deploys nothing to Supabase.** A `_shared/` change needs every
   importer redeployed. CI never runs auth, email or storage against the real
-  project, and its schema lint can't fail (todo.md).
+  project. Its schema lint fails on any error since 2026-12-12 (todo.md).
 - **Read long docs in full, never as a summary.** The `shunt` plugin's limit
   is raised to 5,000 lines here; if a read is still blocked, read in chunks.
 - **Sign-in templates:**
@@ -594,7 +593,8 @@ simulator walk and do both phone checks with batch 3.
   a SECURITY DEFINER helper scoped to `auth.uid()` (`is_caller_banned`,
   `is_blocked_by_caller`). A two-argument helper would leak who blocked or
   removed whom.
-- `errcode = 'PGRST301'` is invalid in old migrations; use `P0001`.
+- `errcode = 'PGRST301'` is invalid in old migrations; use `P0001` or `28000`.
+  The live schema no longer raises it (`20261212000000`).
   `time + interval` wraps at midnight, so use timestamps.
 - `.env.local` never reaches an EAS build; `EXPO_PUBLIC_*` values are inlined
   at build time from EAS's `production` environment.

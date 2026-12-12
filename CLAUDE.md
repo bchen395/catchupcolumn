@@ -341,7 +341,9 @@ across machines and accounts:
   content-rights answer still needs her written OK.
 - **Two traps:**
   - Old migrations use `errcode = 'PGRST301'`, which isn't a valid 5-character
-    SQLSTATE. Never copy it; use `28000` or leave the errcode out.
+    SQLSTATE. Never copy it; use `28000` or leave the errcode out. The live
+    schema no longer raises it (`20261212000000` fixed the last two), and CI's
+    schema lint fails on any new one.
   - In the browser pane, a hidden tab pauses `requestAnimationFrame`, so a
     Reanimated loop looks frozen. Before calling an animation broken, run a
     known-good one alongside it as a control (`PrintingPressLoading`'s wheels).

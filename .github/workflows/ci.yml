@@ -453,14 +453,13 @@ jobs:
       # SECURITY DEFINER RPCs this project leans on.
       #
       # `db lint` exits 0 whatever it finds, so the gate is here: fail on any
-      # error that isn't in KNOWN. KNOWN is the two `PGRST301` raises (an
-      # invalid SQLSTATE in old migrations; todo.md → "Make CI's schema lint
-      # able to fail"). Shrink it as they're fixed; never grow it to get green.
+      # error that isn't in KNOWN, one "<function> | <message>" per line.
+      # KNOWN is empty: its last two entries, the `PGRST301` raises, were
+      # fixed in 20261212000000_fix_invalid_errcodes.sql. Keep it empty; never
+      # add a line to get green.
       - name: Lint the schema
         env:
-          KNOWN: |
-            public.delete_group_as_moderator | unrecognized exception condition "PGRST301"
-            public.find_group_by_invite_code | unrecognized exception condition "PGRST301"
+          KNOWN: ""
         run: |
           set -euo pipefail
           supabase db lint --level error 2>&1 | tee lint.out
@@ -489,7 +488,11 @@ jobs:
             done
             exit 1
           fi
-          echo "Schema lint: only the known errors ($(wc -l < found.txt))." >> "$GITHUB_STEP_SUMMARY"
+          if [ -s found.txt ]; then
+            echo "Schema lint: only the known errors ($(wc -l < found.txt))." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Schema lint: no errors." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # The access rules, exercised as the people they protect: a member, an
       # outsider, a removed member, a blocked writer, signed-out. pgTAP files
@@ -526,6 +529,15 @@ jobs:
           files="$(git diff --name-only "$BASE" HEAD)"
           migrations="$(printf '%s\n' "$files" | grep -E '^supabase/migrations/' || true)"
           fn_files="$(printf '%s\n' "$files" | grep -E '^supabase/functions/' || true)"
+
+          # The job's `if` reads the surface flags, and `changes` sets every
+          # flag when `.github/` changed or on a manual run — so a CI-only
+          # merge lands here too (#116 did, 2026-12-12). Only the real diff
+          # decides whether there is anything to deploy.
+          if [ -z "$migrations" ] && [ -z "$fn_files" ]; then
+            echo "Nothing to deploy: this merge changed no migration and no edge function." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
 
           functions=""
           if printf '%s\n' "$fn_files" | grep -Eq '^supabase/functions/(_shared/|deno\.json$)'; then
