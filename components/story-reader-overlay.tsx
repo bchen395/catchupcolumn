@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Modal, PanResponder, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -17,7 +17,7 @@ import { Strings } from '@/constants/strings';
 import type { PostWithAuthor } from '@/types';
 
 import { BackButton } from './back-button';
-import { StoryReader } from './story-reader';
+import { EDGE_SWIPE_ZONE, StoryReader } from './story-reader';
 import { ThemedText } from './themed-text';
 
 // Where the tapped section sits on screen (measureInWindow coordinates) — the
@@ -45,6 +45,10 @@ const GROW = { duration: Motion.duration.enlarge, easing: Motion.easing.settle }
 // it from its spot on the page into a full-screen reader, like bringing the
 // newspaper closer to read. Rendered in a Modal so it covers the native
 // header; Android hardware back arrives via onRequestClose.
+// How far a swipe must travel before it closes the reader.
+const SWIPE_START = 16;
+const SWIPE_CLOSE = 80;
+
 export const StoryReaderOverlay = ({
   posts,
   initialIndex,
@@ -82,6 +86,31 @@ export const StoryReaderOverlay = ({
     });
   }, [onClosed, progress]);
 
+  // The two ways out people expect of a full-screen view (HIG → Modality):
+  // a swipe in from the left edge, as on any pushed screen, or a swipe down
+  // on the top bar. The back button stays.
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  }, [close]);
+  const [edgeSwipe] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_e, g) =>
+        g.x0 <= EDGE_SWIPE_ZONE && g.dx > SWIPE_START && g.dx > Math.abs(g.dy) * 2,
+      onPanResponderRelease: (_e, g) => {
+        if (g.dx >= SWIPE_CLOSE) closeRef.current();
+      },
+    }),
+  );
+  const [pullDown] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_e, g) => g.dy > SWIPE_START && g.dy > Math.abs(g.dx) * 2,
+      onPanResponderRelease: (_e, g) => {
+        if (g.dy >= SWIPE_CLOSE) closeRef.current();
+      },
+    }),
+  );
+
   const frameStyle = useAnimatedStyle(() => ({
     left: interpolate(progress.value, [0, 1], [origin.x, 0]),
     top: interpolate(progress.value, [0, 1], [origin.y, 0]),
@@ -107,9 +136,10 @@ export const StoryReaderOverlay = ({
         {/* The real reader, laid out at full-screen size from the start so
             text never reflows mid-grow — the page reveals it as it enlarges. */}
         <Animated.View
+          {...edgeSwipe.panHandlers}
           style={[styles.reader, { width: winW, height: winH, paddingTop: insets.top, paddingBottom: insets.bottom }, readerStyle]}
         >
-          <View style={styles.topBar}>
+          <View style={styles.topBar} {...pullDown.panHandlers}>
             <BackButton onPress={close} accessibilityLabel={Strings.nav.backToFrontPage} />
             <ThemedText variant="meta" style={styles.topBarTitle}>
               {`${index + 1} of ${posts.length}`}
