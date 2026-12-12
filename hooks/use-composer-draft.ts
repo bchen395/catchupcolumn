@@ -399,7 +399,7 @@ export const useComposerDraft = () => {
   // photo uploads: each photo has been uploading since it went in, and any
   // still going join the post on their own (an autosave follows each
   // upload). Resolves to the filed post's id, or null if nothing was filed —
-  // silently for a blank page (Done there just closes the keyboard), with a
+  // silently for a blank page (the composer closes instead), with a
   // nudge when there's a headline or photos but no words yet.
   const file = useCallback(async (): Promise<string | null> => {
     const session = sessionRef.current;

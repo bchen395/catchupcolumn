@@ -117,12 +117,21 @@ const ComposeScreen = () => {
     else router.replace('/home');
   };
 
-  // Done files the story and closes the page. The first Done of the week
+  // Done files the story and closes the page (a blank one just closes). The first Done of the week
   // presses the FILED stamp with confirm() and the page closes once it has
   // been seen; later ones close at once.
   const handleDone = async () => {
     Keyboard.dismiss();
     const firstDone = !filedBefore;
+    // A blank page has nothing to file: Done just closes it.
+    const blank =
+      draft.title.trim() === '' &&
+      photoCount === 0 &&
+      draft.blocks.every((b) => b.kind !== 'text' || b.text.trim() === '');
+    if (blank) {
+      closeRef.current();
+      return;
+    }
     const filedId = await draft.file();
     if (!filedId) return;
     setFiledPostId(filedId);
