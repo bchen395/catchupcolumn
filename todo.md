@@ -73,7 +73,7 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
       (owner's call over pinning 2.x): pinned 3.0.0 in `package.json` and CI,
       `config.toml` updated. Production commands take `--remote` and ask before
       changing anything. [docs/LAUNCH.md](docs/LAUNCH.md) → Deploying edge functions
-- [ ] **Make CI's schema lint able to fail** (found 2026-11-02) — the
+- [x] **Make CI's schema lint able to fail** (found 2026-11-02) — the
       Migrations job runs `supabase db lint --level error` without
       `--fail-on error`, so it reports and passes. Turning that on fails today
       on the two known `PGRST301` raises (an 8-character SQLSTATE in old
@@ -82,6 +82,11 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
       **2026-12-10:** CI now fails on any schema-lint error *except* those two
       (the `KNOWN` list in `ci.yml`), so new ones are gated. What's left: the
       migration that fixes the two, then empty `KNOWN`.
+      **Done 2026-12-12:** `20261212000000_fix_invalid_errcodes.sql` re-creates
+      `delete_group_as_moderator` and `find_group_by_invite_code` with
+      errcode `28000` (nothing else changed), and `KNOWN` is empty, so any
+      schema-lint error fails CI. Production gets the fix with the next
+      `npx supabase db push --remote`.
 
 - [x] **[owner] Make `support@catchupcolumn.com` receive mail** — found
       2026-10-03: the apex has no MX record, so *Report this story*, the
