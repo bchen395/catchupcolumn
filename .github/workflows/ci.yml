@@ -23,10 +23,12 @@
 #                   build that's already on phones. A warning, not a gate: the
 #                   final build moves it on purpose.
 #   edge-functions  `deno check` (tsconfig excludes supabase/functions, so
-#                   nothing else covers them) plus the email fixture render,
-#                   which is the only behavioural check in the repo.
-#   migrations      refuses edits to already-merged migrations, then applies
-#                   the whole history from scratch.
+#                   nothing else covers them), the Deno unit tests, and the
+#                   email fixture render.
+#   migrations      refuses edits to already-merged migrations, applies the
+#                   whole history from scratch, fails on any schema-lint
+#                   error beyond the two known ones, and runs the pgTAP access
+#                   tests in supabase/tests/.
 #   deploy-reminder main only. Merging deploys nothing, so when a merge
 #                   touches functions or migrations this says what to deploy
 #                   by hand. (Production ran a July function build until late
@@ -129,7 +131,7 @@ jobs:
           # Anything Metro bundles or tsc/eslint read.
           if touched '^(app|components|hooks|lib|constants|types|assets)/|^(tsconfig\.json|eslint\.config\.js|metro\.config\.js|babel\.config\.js)$'; then app=true; fi
           if touched '^(supabase/functions|scripts/group-zero)/'; then functions=true; fi
-          if touched '^supabase/(migrations/|config\.toml$)'; then sql=true; fi
+          if touched '^supabase/(migrations/|tests/|config\.toml$)'; then sql=true; fi
           if [ "$deps" = true ]; then app=true; fi
 
           # A manual run, or a change to CI itself, checks everything.
@@ -369,7 +371,15 @@ jobs:
       - name: Type-check functions and the operator script
         run: find supabase/functions scripts/group-zero -name '*.ts' -print0 | xargs -0 deno check
 
-      # The closest thing to a unit test in this repo: renders every edition
+      # The repo's only unit tests: the edition push/subject/plain-text copy
+      # and the reminder copy (LOOP_SPEC §2–§3). esm.sh because the modules
+      # under test import supabase-js at load; nothing else is reached.
+      # --no-check: the step above already type-checks the test files, and
+      # `deno test`'s own check trips on `npm:@types/node` from package.json.
+      - name: Unit tests
+        run: deno test --no-check --allow-env --allow-net=esm.sh supabase/functions/
+
+      # Renders every edition
       # email fixture and exits non-zero if any would hit Gmail's ~102KB clip
       # limit. The email is a first-class surface — for some members it's the
       # whole product — and a clipped edition is a silently halved one.
@@ -441,8 +451,51 @@ jobs:
       # plpgsql static analysis on the resulting schema (unreachable code, bad
       # record references). Error level only — warnings are noisy on the
       # SECURITY DEFINER RPCs this project leans on.
+      #
+      # `db lint` exits 0 whatever it finds, so the gate is here: fail on any
+      # error that isn't in KNOWN. KNOWN is the two `PGRST301` raises (an
+      # invalid SQLSTATE in old migrations; todo.md → "Make CI's schema lint
+      # able to fail"). Shrink it as they're fixed; never grow it to get green.
       - name: Lint the schema
-        run: supabase db lint --level error
+        env:
+          KNOWN: |
+            public.delete_group_as_moderator | unrecognized exception condition "PGRST301"
+            public.find_group_by_invite_code | unrecognized exception condition "PGRST301"
+        run: |
+          set -euo pipefail
+          supabase db lint --level error 2>&1 | tee lint.out
+          # The JSON report starts at the first line that is just "[". No
+          # report means no findings. stderr is merged in so a report written
+          # there can't read as "no findings"; the report ends at the line
+          # that is just "]", before the CLI's update notice.
+          if ! grep -qx '\[' lint.out; then
+            echo "Schema lint: no errors." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          sed -n '/^\[$/,/^\]$/p' lint.out \
+            | jq -r '.[] | .function as $f | .issues[] | select(.level == "error") | "\($f) | \(.message)"' \
+            | sort -u > found.txt
+          printf '%s' "$KNOWN" | sed '/^[[:space:]]*$/d; s/^[[:space:]]*//' | sort -u > known.txt
+          new="$(comm -23 found.txt known.txt)"
+          fixed="$(comm -13 found.txt known.txt)"
+          if [ -n "$fixed" ]; then
+            printf '%s\n' "$fixed" | while read -r line; do
+              echo "::notice title=Schema lint error fixed::$line no longer reported. Remove it from KNOWN in ci.yml."
+            done
+          fi
+          if [ -n "$new" ]; then
+            printf '%s\n' "$new" | while read -r line; do
+              echo "::error title=New schema lint error::$line"
+            done
+            exit 1
+          fi
+          echo "Schema lint: only the known errors ($(wc -l < found.txt))." >> "$GITHUB_STEP_SUMMARY"
+
+      # The access rules, exercised as the people they protect: a member, an
+      # outsider, a removed member, a blocked writer, signed-out. pgTAP files
+      # in supabase/tests/database/, each one transaction, rolled back.
+      - name: Database tests
+        run: supabase test db
 
       - name: Stop the stack
         if: always()

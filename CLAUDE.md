@@ -261,6 +261,9 @@ npx supabase db push --remote
 # Asks before deploying, like the push.
 npx supabase functions deploy <function-name> --use-api --remote
 
+# Database access tests (pgTAP, supabase/tests/database/) against the local stack
+npx supabase test db
+
 # Read-only SQL against production (no prompt)
 npx supabase db query --read-only "<SQL>" --remote
 
@@ -282,7 +285,7 @@ The checks above — typecheck, lint, `deno check`, the fixture render — run
 automatically in CI (`.github/workflows/ci.yml`) on PRs, alongside a
 two-platform Metro bundle, a runtime-fingerprint comparison that warns when a PR
 would cut existing builds off from OTAs, and — when SQL changes — a from-scratch
-migration apply. Each job runs only when its surface changed, so a docs-only PR
+migration apply followed by the pgTAP access tests. Each job runs only when its surface changed, so a docs-only PR
 builds nothing. Checks that depend on the day rather than the diff (Expo patch
 drift, npm advisories) run weekly in `dependency-health.yml`, and CodeQL runs in
 `codeql.yml`. **CI deploys nothing:** migrations are pushed and edge functions deployed

@@ -79,6 +79,9 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
       on the two known `PGRST301` raises (an 8-character SQLSTATE in old
       migrations), so fix those first with a migration that recreates the two
       functions with a valid code. Not blocking launch.
+      **2026-12-10:** CI now fails on any schema-lint error *except* those two
+      (the `KNOWN` list in `ci.yml`), so new ones are gated. What's left: the
+      migration that fixes the two, then empty `KNOWN`.
 
 - [x] **[owner] Make `support@catchupcolumn.com` receive mail** — found
       2026-10-03: the apex has no MX record, so *Report this story*, the
