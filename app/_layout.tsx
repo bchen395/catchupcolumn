@@ -178,6 +178,7 @@ const RootLayout = () => {
     session,
     requiresOnboarding,
     ready,
+    segments[0] === '(auth)',
   );
 
   useEffect(() => {

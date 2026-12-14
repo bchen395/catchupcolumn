@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
 import { fetchInvitePreviewDetails, joinGroupByInviteCode } from '@/lib/groups';
@@ -14,6 +14,7 @@ export const useAutoJoinInvite = (
   session: Session | null,
   requiresOnboarding: boolean,
   ready: boolean,
+  inAuthGroup: boolean,
 ): { consumingInvite: boolean; holdAuthRedirect: boolean } => {
   const router = useRouter();
   // Key everything on the user id, not the session object: onboarding
@@ -26,7 +27,25 @@ export const useAutoJoinInvite = (
   // has, holdAuthRedirect keeps the root gate from bouncing (auth) → home
   // underneath us.
   const [checkedUserId, setCheckedUserId] = useState<string | null>(null);
+  // This hook has sent them somewhere but the auth screens are still up.
+  // `router.replace` is queued: the route changes a render or more later, so
+  // without this the root gate sees a signed-in user still in (auth) and
+  // queues its own redirect home, on top of the welcome screen.
+  const [leavingAuth, setLeavingAuth] = useState(false);
   const runningRef = useRef(false);
+
+  // Arrived. Cleared so a later sign-in isn't held.
+  useEffect(() => {
+    if (leavingAuth && !inAuthGroup) setLeavingAuth(false);
+  }, [leavingAuth, inAuthGroup]);
+
+  // Signed out: the next sign-in, even by the same person, checks again for
+  // an invite.
+  useEffect(() => {
+    if (userId) return;
+    setCheckedUserId(null);
+    setLeavingAuth(false);
+  }, [userId]);
 
   useEffect(() => {
     if (!ready || !userId || requiresOnboarding) return;
@@ -34,6 +53,12 @@ export const useAutoJoinInvite = (
     runningRef.current = true;
 
     const run = async () => {
+      let navigated = false;
+      const goTo = (href: Href) => {
+        navigated = true;
+        router.replace(href);
+      };
+
       try {
         const invite = await getPendingInvite();
         if (!invite) return;
@@ -48,19 +73,19 @@ export const useAutoJoinInvite = (
             // find that Group" / "you were removed"). Clearing the invite
             // first means a cold restart never tries again.
             await clearPendingInvite();
-            router.replace({ pathname: '/group/join', params: { code: invite.code } });
+            goTo({ pathname: '/group/join', params: { code: invite.code } });
             return;
           }
 
           if (details.is_member) {
             await clearPendingInvite();
-            router.replace(`/group/${details.group_id}`);
+            goTo(`/group/${details.group_id}`);
             return;
           }
 
           const groupId = await joinGroupByInviteCode(invite.code);
           await clearPendingInvite();
-          router.replace({
+          goTo({
             pathname: '/group/welcome',
             params: {
               groupId,
@@ -78,7 +103,7 @@ export const useAutoJoinInvite = (
             // Both are final answers, not blips: drop the invite and let the
             // join screen say why.
             await clearPendingInvite();
-            router.replace({ pathname: '/group/join', params: { code: invite.code } });
+            goTo({ pathname: '/group/join', params: { code: invite.code } });
           }
           // Anything else (network, server) keeps the pending invite so the
           // next cold start retries.
@@ -88,6 +113,7 @@ export const useAutoJoinInvite = (
         // layout's loading overlay over the whole app.
         runningRef.current = false;
         setConsumingInvite(false);
+        setLeavingAuth(navigated);
         setCheckedUserId(userId);
       }
     };
@@ -99,7 +125,9 @@ export const useAutoJoinInvite = (
   // derived synchronously so the gate can't redirect during the async gap
   // before consumingInvite flips true.
   const holdAuthRedirect =
-    consumingInvite || (ready && !!userId && !requiresOnboarding && checkedUserId !== userId);
+    consumingInvite ||
+    (leavingAuth && inAuthGroup) ||
+    (ready && !!userId && !requiresOnboarding && checkedUserId !== userId);
 
   return { consumingInvite, holdAuthRedirect };
 };
