@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -18,7 +19,7 @@ type ComposeSheetContextValue = {
   loadingGroups: boolean;
   /** Open the "write for…" flow. Skips the sheet when there's a single group. */
   openComposeSheet: () => void;
-  /** Re-fetch groups (e.g. on pull-to-refresh). */
+  /** Re-fetch groups. Call it after anything that changes which Groups you're in. */
   reloadGroups: () => Promise<void>;
 };
 
@@ -42,7 +43,12 @@ export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
   const [groups, setGroups] = useState<GroupWithMembers[]>([]);
   const [loadingGroups, setLoadingGroups] = useState(true);
 
+  // Only the newest request may write: one sent before a join (or for the
+  // last signed-in user) can land after the one sent behind it.
+  const latestRequest = useRef(0);
+
   const reloadGroups = useCallback(async () => {
+    const request = ++latestRequest.current;
     if (!user) {
       setGroups([]);
       setLoadingGroups(false);
@@ -50,11 +56,11 @@ export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       const data = await fetchUserGroups(user.id);
-      setGroups(data);
+      if (request === latestRequest.current) setGroups(data);
     } catch {
       // Keep the last-known list; the compose screen surfaces load errors.
     } finally {
-      setLoadingGroups(false);
+      if (request === latestRequest.current) setLoadingGroups(false);
     }
   }, [user]);
 

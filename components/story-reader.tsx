@@ -1,6 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type PanResponderGestureState,
+} from 'react-native';
 
 import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
@@ -19,6 +27,22 @@ import { ThemedText } from './themed-text';
 export const EDGE_SWIPE_ZONE = 32;
 const SWIPE_START = 16;
 const SWIPE_TURN = 64;
+
+// Where the finger came down. Not `g.x0`: PanResponder leaves that at 0 until
+// the gesture is granted, which is after the should-set questions below.
+export const swipeStartX = (g: PanResponderGestureState) => g.moveX - g.dx;
+
+const isPageSwipe = (g: PanResponderGestureState) =>
+  swipeStartX(g) > EDGE_SWIPE_ZONE &&
+  Math.abs(g.dx) > SWIPE_START &&
+  Math.abs(g.dx) > Math.abs(g.dy) * 2;
+
+// The overlay's Modal claims any touch nobody else does, and then nothing
+// inside it is asked about moves. So the page claims its own touches as they
+// land, which keeps the swipe handlers above it in the running. This must go
+// inside the ScrollView or beside it, never around it: iOS won't scroll a
+// ScrollView while a view around it holds the touch.
+const claimTouch = { onStartShouldSetResponder: () => true };
 
 type Props = {
   // Already in front-page order (orderEdition(...).ordered).
@@ -71,10 +95,7 @@ export const StoryReader = ({ posts, initialIndex, onExit, reduceMotion, onIndex
   });
   const [pageSwipe] = useState(() =>
     PanResponder.create({
-      onMoveShouldSetPanResponderCapture: (_e, g) =>
-        g.x0 > EDGE_SWIPE_ZONE &&
-        Math.abs(g.dx) > SWIPE_START &&
-        Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onMoveShouldSetPanResponderCapture: (_e, g) => isPageSwipe(g),
       onPanResponderRelease: (_e, g) => {
         const at = indexRef.current;
         if (g.dx <= -SWIPE_TURN && at < posts.length - 1) goRef.current(at + 1, 1);
@@ -93,14 +114,17 @@ export const StoryReader = ({ posts, initialIndex, onExit, reduceMotion, onIndex
   return (
     <View style={styles.flex} {...pageSwipe.panHandlers}>
       <ScrollView ref={scrollRef} style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
-        <Animated.View style={{ opacity: fade, transform: [{ translateX: slide }] }}>
+        <Animated.View
+          {...claimTouch}
+          style={[styles.page, { opacity: fade, transform: [{ translateX: slide }] }]}
+        >
           <StoryArticle post={current} />
         </Animated.View>
       </ScrollView>
 
       {/* Reader footer: Previous on the left (hidden on the first story), and a
           Next that turns into "Front page" once you've reached the last one. */}
-      <View style={styles.footer}>
+      <View {...claimTouch} style={styles.footer}>
         {isFirst ? (
           <View style={styles.navSpacer} />
         ) : (
@@ -151,6 +175,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   scroll: {
+    flexGrow: 1,
+  },
+  // Fills the screen under a short story, so a swipe there turns the page too.
+  page: {
+    flexGrow: 1,
     paddingBottom: Layout.padding.xl,
   },
   footer: {

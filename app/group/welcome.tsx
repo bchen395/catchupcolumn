@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { AccessibilityInfo, BackHandler, StyleSheet, View } from 'react-native';
 
+import { useComposeSheet } from '@/components/compose-sheet-provider';
 import { FormButton } from '@/components/form-button';
 import { RolledPaperGlyph } from '@/components/illustrations/rolled-paper-glyph';
 import { InkStamp } from '@/components/ink-stamp';
@@ -26,6 +27,7 @@ const WelcomeScreen = () => {
   const router = useRouter();
   const reduceMotion = useReduceMotion();
   const { user } = useAuth();
+  const { reloadGroups } = useComposeSheet();
   const { groupId, groupName, publishDay, publishTime, timezone } = useLocalSearchParams<{
     groupId: string;
     groupName?: string;
@@ -58,6 +60,12 @@ const WelcomeScreen = () => {
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(Strings.welcome.a11yJoined(name));
   }, [name]);
+
+  // "Write" opens the composer from here without passing the tabs, and the
+  // composer needs the Group just joined for its deadline and FILED stamp.
+  useEffect(() => {
+    void reloadGroups();
+  }, [reloadGroups]);
 
   // The notification ask belongs here, not at sign-in (HIG → Privacy): the
   // person has just joined a paper and the next-edition line says when it

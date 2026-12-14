@@ -39,18 +39,29 @@ const ComposePickerScreen = () => {
     router.navigate('/groups');
   };
 
+  const bottomInset = { paddingBottom: Math.max(insets.bottom, Layout.padding.md) };
+
+  // No wrapper around these two: react-native-screens lays out a sheet whose
+  // native children are exactly a header and a ScrollView. Anything more (a
+  // wrapper with a background counts) and it pins the list to the sheet's top
+  // left corner, over the header. `collapsable={false}` keeps the header one
+  // native view; the sheet's paper comes from contentStyle (app/_layout.tsx).
   return (
-    <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, Layout.padding.md) }]}>
-      <View style={styles.header}>
-        <ThemedText variant="uiStrong" heading>
-          Write for…
-        </ThemedText>
+    <>
+      <View style={styles.header} collapsable={false}>
+        <View style={styles.headerRule}>
+          <ThemedText variant="uiStrong" heading>
+            Write for…
+          </ThemedText>
+        </View>
       </View>
 
       {loadingGroups && groups.length === 0 ? (
-        <ComposeSheetSkeleton />
+        <View style={[styles.gutter, bottomInset]}>
+          <ComposeSheetSkeleton />
+        </View>
       ) : groups.length === 0 ? (
-        <View style={styles.stateWrap}>
+        <View style={[styles.gutter, styles.stateWrap, bottomInset]}>
           <Icon icon={Icons.emptyGroups} size={36} color={Colors.inkSoft} />
           <ThemedText variant="subheadline" style={styles.emptyTitle}>
             You&apos;re not in a Group yet
@@ -69,7 +80,7 @@ const ComposePickerScreen = () => {
       ) : (
         <ScrollView
           style={styles.list}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.gutter, bottomInset]}
           showsVerticalScrollIndicator={false}
         >
           {groups.map((g) => {
@@ -95,7 +106,7 @@ const ComposePickerScreen = () => {
           })}
         </ScrollView>
       )}
-    </View>
+    </>
   );
 };
 
@@ -104,21 +115,21 @@ export default ComposePickerScreen;
 const styles = StyleSheet.create({
   // A true overlay (BRAND §9): `paper`, hairline header rule. The system
   // sheet supplies the top rounding and the grabber.
-  sheet: {
-    backgroundColor: Colors.paper,
+  gutter: {
     paddingHorizontal: Layout.padding.lg,
   },
   header: {
     paddingTop: Layout.padding.xl,
+    paddingHorizontal: Layout.padding.lg,
+    backgroundColor: Colors.paper,
+  },
+  headerRule: {
     paddingBottom: Layout.padding.md,
     borderBottomWidth: Layout.rule.hairline,
     borderBottomColor: Colors.hairline,
   },
   list: {
     flexGrow: 0,
-  },
-  listContent: {
-    paddingBottom: Layout.padding.sm,
   },
   // Hairline-separated rows (BRAND §6): no boxes, no chevrons, the whole row
   // is the target.
@@ -142,7 +153,7 @@ const styles = StyleSheet.create({
   stateWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: Layout.padding.xl,
+    paddingTop: Layout.padding.xl,
     gap: Layout.padding.sm,
   },
   emptyTitle: {

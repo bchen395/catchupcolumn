@@ -17,7 +17,7 @@ import { Strings } from '@/constants/strings';
 import type { PostWithAuthor } from '@/types';
 
 import { BackButton } from './back-button';
-import { EDGE_SWIPE_ZONE, StoryReader } from './story-reader';
+import { EDGE_SWIPE_ZONE, StoryReader, swipeStartX } from './story-reader';
 import { ThemedText } from './themed-text';
 
 // Where the tapped section sits on screen (measureInWindow coordinates) — the
@@ -96,7 +96,7 @@ export const StoryReaderOverlay = ({
   const [edgeSwipe] = useState(() =>
     PanResponder.create({
       onMoveShouldSetPanResponderCapture: (_e, g) =>
-        g.x0 <= EDGE_SWIPE_ZONE && g.dx > SWIPE_START && g.dx > Math.abs(g.dy) * 2,
+        swipeStartX(g) <= EDGE_SWIPE_ZONE && g.dx > SWIPE_START && g.dx > Math.abs(g.dy) * 2,
       onPanResponderRelease: (_e, g) => {
         if (g.dx >= SWIPE_CLOSE) closeRef.current();
       },
@@ -104,9 +104,12 @@ export const StoryReaderOverlay = ({
   );
   const [pullDown] = useState(() =>
     PanResponder.create({
+      // The bar claims its own touches, as the page does (claimTouch in
+      // story-reader.tsx), or the Modal would take them.
+      onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: (_e, g) => g.dy > SWIPE_START && g.dy > Math.abs(g.dx) * 2,
       onPanResponderRelease: (_e, g) => {
-        if (g.dy >= SWIPE_CLOSE) closeRef.current();
+        if (g.dy >= SWIPE_CLOSE && g.dy > Math.abs(g.dx) * 2) closeRef.current();
       },
     }),
   );
