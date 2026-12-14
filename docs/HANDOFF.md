@@ -1,6 +1,6 @@
 # Launch handoff — orchestration brief
 
-**Rewritten 2026-11-03; Next steps rewritten 2026-11-15; Live state brought up to date 2026-12-10** (repo audit); **#118 placed in the order 2026-12-14** as the one launch list, merging LOOP_SPEC and the UI pass (first written 2026-09-24). This is a living brief for
+**Rewritten 2026-11-03; Next steps rewritten 2026-11-15; Live state brought up to date 2026-12-14** (second OTA, Sentry); **#118 placed in the order 2026-12-14** as the one launch list, merging LOOP_SPEC and the UI pass (first written 2026-09-24). This is a living brief for
 whichever session is running the launch. It holds what the lists don't: current
 live state, the order things must happen in, who does what, and how to verify.
 **Rewrite it at the end of every orchestration session** (state, decisions,
@@ -50,15 +50,16 @@ Run the rest of the launch with the owner.
 - **The owner merges PRs**, or tells you to, one PR at a time. Ask before every
   production change (Guardrails).
 
-## Live state — 2026-12-10, re-check before relying on it
+## Live state — 2026-12-14, re-check before relying on it
 
-**Where the launch is (2026-12-10):** Steps 1–3 are done. Build 10 passed Beta
+**Where the launch is (2026-12-14):** Steps 1–3 are done. Build 10 passed Beta
 App Review on 2026-12-03, and everything in Step 3 is merged and its server
-half deployed (Step 3c). **Next is Step 4** (walk what changed), then Step 5's
-second OTA. Nothing has been published to the phone since the 11-14 OTA, so
-Step 3's app changes are on `main` only. **#118 (the Apple HIG pass) is open
-and moves the runtime fingerprint**, so it merges only after Step 5's OTA is
-published (Step 5.4); its device pass happens on the final build (Step 6).
+half deployed (Step 3c). **The second OTA is out (2026-12-13) and the Sentry
+test passed (Steps 5.1–5.2).** Step 4's walk isn't recorded as done. **Next is
+Step 4 on the phone together with Step 5.3 (batch 3).** #122 is merged but not
+published: it needs a third OTA. **#118 (the Apple HIG pass) is open and moves
+the runtime fingerprint**, so it merges only after that third OTA (Step 5.4);
+its device pass happens on the final build (Step 6).
 
 **Hardening pass, 2026-11-13 and 11-14 (#85–#89): merged, applied, deployed
 and published.**
@@ -97,11 +98,15 @@ and published.**
   after sign-out, an https link opening the app, password sign-in.
 - T1's Test Group now has Edition No. 1 ("Simulator walkthrough", one photo).
 
-**Code:** `main` at `6932754` (#117, 2026-12-13; #115–#117 are docs, CI and
-migrations, and none moved the fingerprint). Since build 10 every merged
-app change is JS or config: the 11-14 OTA carried #74, #77, #86 and #89;
-everything after it (#91, #96–#107, #109) waits for Step 5's OTA. **#83, the
-Sentry test event, is still an open issue: it isn't built yet** (Step 5.1). The fingerprint is still `dd742296…` on `main`.
+**Code:** `main` at `f6cffae` (#122, 2026-12-14). Since build 10 every merged
+app change is JS or config: the 11-14 OTA carried #74, #77, #86 and #89, and
+the second OTA everything after it through #120 (#91, #96–#107, #109, #120).
+**Merged but not published: #122** (Sentry session tracking off). The
+fingerprint is still `dd742296…` on `main`.
+**Second OTA, published 2026-12-13:** update group
+`6dfb6e21-413c-4bd6-b364-e3a92c1c51dc` on `production`, from `56000cc`, iOS
+only. Confirmed running on the owner's phone: the Sentry event carries its
+update id.
 **#118 is open** (branch `claude/project-thread-dgjtxy`, CI green): the
 full-screen composer, notification permission asked in context, the light
 lock, VoiceOver headings, tab-bar roles, large-text layouts, reader swipes and
@@ -161,8 +166,8 @@ Review Notes make the structural case instead.
 | Status | submitted 2026-11-03; App Store Connect app **`6830424103`** created; installed through internal TestFlight |
 
 It has every PR up to #72 built in, plus the 2026-11-14 OTA (#74, #77, #86,
-#89; confirmed applied on the phone 2026-11-30). The UI pass and LOOP_SPEC's
-app half will be the second OTA (Next steps, Step 5).
+#89; confirmed applied on the phone 2026-11-30) and the second OTA (the UI
+pass, LOOP_SPEC's app half and the Sentry test; confirmed 2026-12-14).
 
 **The owner's local checkout:** there's a gitignored `ios/` folder from
 `npx expo run:ios` (the `expo run:*` scripts were committed in #114). **Never
@@ -190,11 +195,19 @@ session; it never reached this file until 11-15):
 - Don't type in the composer as App Review: autosave makes it a real post in
   Teddy's Crew's next edition, which the reviewer sees.
 
-**Sentry, 2026-11-08:** no issues ever received. Release `1.0.0 (10)` lists 2
-artifacts (bundle and source map), so build 10 had the org, project and token.
-That doesn't prove the DSN is in the build: the test event (#83) would, but
-**#83 is still an open issue with no code on `main`** (checked 2026-12-10). It
-has to be built before Step 5's OTA.
+**Sentry, 2026-12-14: works, checked event by event** (read through the Sentry
+connector). #83's test event arrived from the phone on the second OTA. It
+first carried an install id, an IP-derived location and a per-device hash;
+three scrubbing rules in Sentry's settings now remove them (LAUNCH 10.6), and
+the latest event has none of them. Still open:
+- #83's test line sends on every cold launch; remove it before the final build.
+- The event proves the DSN in the OTA's bundle, not in build 10's embedded one.
+- It fires at launch, so breadcrumbs from deeper in the app are unchecked. Read
+  the first real report for Group ids in URLs.
+- The second OTA's source map wasn't uploaded to Sentry, and its stack traces
+  point at unrelated code.
+- Session records stop only once #122 is published; whether any had arrived
+  wasn't checked.
 
 **Launch config:** `.claude/launch.json` has an `expo-ios-go` entry (Expo Go
 on the simulator, port 8081), and `npm run ios` / `npm run android` are
@@ -391,21 +404,20 @@ Step 6. Fixes go on #118's branch; don't merge it yet.
 New notes go into UI_PASS as decisions first, then get built. Keep this to one
 round: anything that isn't a bug or a broken promise waits for the test Groups.
 
-### Step 5. Second OTA, the multi-account checks, then merge #118
+### Step 5. Second and third OTAs, the multi-account checks, then merge #118
 
-**Order matters here:** the OTA goes out from `main` *before* #118 merges.
+**Order matters here:** every OTA goes out from `main` *before* #118 merges.
 After #118, `main` can't publish to build 10.
 
-1. **[agent → owner] Publish the OTA** (ask first): confirm
+1. **[agent → owner] Publish the second OTA — done 2026-12-13** (Live state).
+   For the third, after batch 3 (ask first): confirm
    `npx expo-updates runtimeversion:resolve --platform ios` prints
    `dd742296…` (if it doesn't, something that moves the fingerprint is on
    `main`; stop and find it), then
    `npx eas-cli update --channel production --environment production --platform ios --message "…"`.
-   It carries Step 3 and #83 (the Sentry test). **#83 isn't built yet
-   (2026-12-10): [agent] build it as a small PR first**, or the OTA goes
-   without it and the Sentry check waits. Cold-launch twice.
-2. **[owner + agent] Sentry** (LAUNCH 10.3/10.5): the #83 event arrives;
-   check what it contains.
+   The third carries #122 and any fixes from batch 3. Cold-launch twice.
+2. **[owner + agent] Sentry — done 2026-12-14** (LAUNCH 10.3/10.5/10.6; Live
+   state lists what's still open).
 3. **[owner + agent] Phone check batch 3** (the rest of Gate 7) on the updated
    build. Needs the second device or account switching (Decisions the owner
    owes). T1 moderator, T2/T3 contributors:
@@ -428,8 +440,8 @@ After #118, `main` can't publish to build 10.
 
    Batch 3 runs on build 10 with the old composer and the sign-in
    notification prompt: that's expected, #118 isn't in it.
-4. **[agent] Get #118 ready, then [owner] merge it**, once the OTA is
-   published (batch 3 can still be running):
+4. **[agent] Get #118 ready, then [owner] merge it**, once batch 3 is done and
+   the third OTA is published:
    - Bring it up to date with `main` and fix any conflicts from Step 4's fixes (CLAUDE.md,
      BRAND §9 and the skills usually conflict; keep both sides).
    - Bring the store text in line with it. STORE_LISTING §13.3's Review Notes
@@ -503,15 +515,15 @@ After #118, `main` can't publish to build 10.
   review requirement; force-pushes and deletion are off), and Dependabot
   alerts are on (alerts only, no automatic npm PRs).
 
-**First move for the next session:** Step 4. Walk the changed screens in Expo
-Go on the simulator, `main` first and then #118's branch. Build #83 while
-that's going. Then publish Step 5's OTA from `main` (still `dd742296…`), do
-the phone half of Step 4 (the `/join` link, "Write for it →") together with
-batch 3, and only then merge #118. **Don't merge #118 before the OTA.**
+**First move for the next session:** Step 4 and batch 3 together, on the phone:
+the changed screens, the `/join` link, "Write for it →", then Step 5.3's list.
+Walk #118's branch in Expo Go on the simulator. Then publish the third OTA
+from `main` (still `dd742296…`; it carries #122 and any fixes), and only then
+merge #118. **Don't merge #118 before the third OTA.**
 
 The other way round, if the owner wants #118 on the phone sooner: move its
 `app.json` line (the light lock) to a separate PR that lands right before the
-final build. The rest of #118 is JS and would then ride Step 5's OTA, and its
+final build. The rest of #118 is JS and would then ride the third OTA, and its
 device pass moves to batch 3.
 
 ## Decisions the owner owes
