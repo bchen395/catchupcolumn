@@ -32,9 +32,9 @@ Project ref: `wvaxfyhihcfilewygtzp` · Bundle ID: `com.catchupcolumn.app`
 **See [HANDOFF.md](./HANDOFF.md) → Live state.** This file used to keep its own
 snapshot (last written 2026-11-02) and drifted from it; the dated changelog
 below and each step's own status line are the record here. In short, as of
-2026-12-10: build 10 is in TestFlight and passed Beta App Review (2026-12-03);
+2026-12-14: build 10 is in TestFlight and passed Beta App Review (2026-12-03);
 production has all 42 migrations and the functions match `main` except
-`unsubscribe` (release day); what's left is the second OTA and phone checks,
+`unsubscribe` (release day); the second OTA is out (2026-12-13); what's left is the phone checks, a third OTA,
 the art and the final build, the test Groups, and submission.
 
 ---
@@ -705,7 +705,7 @@ scripts of #64, #66, #67, #68 and #70. They're all in
 [PRESUBMISSION_CHECKLIST.md](./PRESUBMISSION_CHECKLIST.md) Gate 7; don't keep a
 second copy of the list here.
 
-## 10. Sentry setup **[owner]** — ✅ configured; ☐ the smoke test (10.3, #83)
+## 10. Sentry setup **[owner]** — ✅ configured; ✅ the smoke test (10.3, #83, 2026-12-14)
 
 Relocated here from POSITIONING §11 (2026-09-16) — that doc records *why* Sentry
 and not the alternatives; this is how to turn it on.
@@ -799,7 +799,27 @@ confirm it carries a stack trace, device model, OS and app version — and *not*
 display name, email, post body, or a URL with a group id in the query string.
 The config in `app/_layout.tsx` is written to prevent all of those; if any shows
 up, the config drifted and `docs/PRIVACY.md` plus the App Store privacy labels
-in `docs/STORE_LISTING.md` need re-checking before submission.
+in `docs/STORE_LISTING.md` need re-checking before submission. *(Checked
+2026-12-14 on #83's event from build 10: clean, once 10.6's rules were in.)*
+
+**6. The scrubbing rules. They live only in Sentry's settings**, so nothing in
+the repo recreates them: add them again if the project is ever remade. Sentry's
+SDK attaches an install id and a per-device hash whatever `sendDefaultPii`
+says, and Sentry derives a location from the IP address. `docs/PRIVACY.md`
+promises neither an identifier nor a location. Project settings → Security &
+Privacy → Advanced Data Scrubbing, three rules, each on the errors dataset with
+method *Remove* and data type *Anything*:
+
+| Source | Removes |
+| --- | --- |
+| `$user.geo.**` | country and city, derived from the IP address |
+| `$user.id` | the SDK's random install id |
+| `contexts.app.device_app_hash` | a hash that stays the same per phone (also clears the `app.device` tag) |
+
+They apply to new events only; delete an issue to clear what it already holds.
+To re-check, open a new event: no user, no geography, no `app.device` tag.
+Session records aren't events, so they're turned off in the app instead
+(`enableAutoSessionTracking: false`, #122).
 
 **Not worth turning on:** performance tracing, session replay, profiling, user
 feedback widgets. Each one widens what you collect, each needs a privacy-doc

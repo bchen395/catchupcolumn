@@ -172,7 +172,10 @@ the SDK runs with `sendDefaultPii: false`, no user identification, no
 performance tracing and no session replay. A report carries a stack trace,
 device model, OS and app version, plus breadcrumbs: recent screens, the names of
 tapped components, and request URLs with their query strings cut off
-(`beforeBreadcrumb`). Nothing in it ties back to a person. The breadcrumbs only
+(`beforeBreadcrumb`). The SDK also attaches an install id and a device hash, and
+Sentry derives a location from the IP address; scrubbing rules in Sentry's
+settings remove all three before storage (LAUNCH 10.6), so **these answers
+depend on those rules staying on**. Nothing in it ties back to a person. The breadcrumbs only
 travel inside an error report, to explain it, so they're declared as
 diagnostics, not as Product Interaction. See docs/PRIVACY.md.
 
