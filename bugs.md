@@ -397,8 +397,17 @@ functions deployed and the OTA published on 2026-11-14.
   removed rather than corrected, because a valid anchor would put the sign-in
   stack underneath every deep link. Merged in #91 after the 11-14 OTA, so it
   reaches the phone with the second OTA (HANDOFF Step 5).
-- **`query-string` / `decode-uri-component` advisory** through expo-router 57.
-  Fixed only in SDK 58.
+- **`query-string` / `decode-uri-component` advisory** through expo-router 57
+  (GHSA-qr28-fpjm-wq7f, high). Fixed only in SDK 58. Since 2026-12-12 it is in
+  `KNOWN` in `dependency-health.yml`, so the weekly check fails only on new
+  high/critical advisories; delete the entry with the SDK 58 upgrade (the run
+  posts a notice once it's gone). Its neighbour there is zod <4.6.6 via
+  `@expo/cli` (GHSA-mrhx-c7xc-m3w5, dev CLI only, never on a phone): the
+  `@expo/cli` that drops it also bumps expo-constants and
+  expo-modules-autolinking and moves the runtime fingerprint, so it goes with
+  the final build's `npx expo install --fix`. The same day the fixable ones
+  (cross-spawn, glob, terser, node-forge) were updated in the lockfile alone,
+  both fingerprints unchanged; plain `npm audit fix` would have moved them.
 - **`deno lint` reports 10 existing problems,** so it isn't a CI gate.
   (`edition-dispatch.test.ts` and `loop-notices.test.ts` run in CI since
   2026-12-10.)
@@ -454,10 +463,13 @@ submission-day list; this is only the code-side residue.
 1. **Hardening pass → Open** (above): unsubscribe acting on GET (would ship with
    the release-day `unsubscribe` deploy), the composer's Group switch dropping
    an unsaved draft, unrestricted `avatar_url` / `cover_image_url`.
-2. **CI's schema lint gates only new errors** (todo.md, 2026-12-10): fix the
-   two `PGRST301` raises, then empty `KNOWN` in `ci.yml`.
-3. Accepted for 1.0, revisit after launch: G1, G2, M1, L6.
-4. Hygiene: L4, N1, N3, and Android universal links (deferred with Android).
+2. Accepted for 1.0, revisit after launch: G1, G2, M1, L6.
+3. Hygiene: L4, N1, N3, and Android universal links (deferred with Android).
+
+Closed 2026-12-12: **CI's schema lint gated only new errors.** The two
+`PGRST301` raises are fixed (`20261212000000_fix_invalid_errcodes.sql`, errcode
+`28000`) and `KNOWN` in `ci.yml` is empty, so any schema-lint error fails CI.
+Production gets the migration with the next `db push --remote`.
 
 ---
 

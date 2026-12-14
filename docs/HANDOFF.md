@@ -1,6 +1,6 @@
 # Launch handoff — orchestration brief
 
-**Rewritten 2026-11-03; Next steps rewritten 2026-11-15; Live state brought up to date 2026-12-10** (repo audit) as the one launch list, merging LOOP_SPEC and the UI pass (first written 2026-09-24). This is a living brief for
+**Rewritten 2026-11-03; Next steps rewritten 2026-11-15; Live state brought up to date 2026-12-10** (repo audit); **#118 placed in the order 2026-12-14** as the one launch list, merging LOOP_SPEC and the UI pass (first written 2026-09-24). This is a living brief for
 whichever session is running the launch. It holds what the lists don't: current
 live state, the order things must happen in, who does what, and how to verify.
 **Rewrite it at the end of every orchestration session** (state, decisions,
@@ -56,7 +56,9 @@ Run the rest of the launch with the owner.
 App Review on 2026-12-03, and everything in Step 3 is merged and its server
 half deployed (Step 3c). **Next is Step 4** (walk what changed), then Step 5's
 second OTA. Nothing has been published to the phone since the 11-14 OTA, so
-Step 3's app changes are on `main` only.
+Step 3's app changes are on `main` only. **#118 (the Apple HIG pass) is open
+and moves the runtime fingerprint**, so it merges only after Step 5's OTA is
+published (Step 5.4); its device pass happens on the final build (Step 6).
 
 **Hardening pass, 2026-11-13 and 11-14 (#85–#89): merged, applied, deployed
 and published.**
@@ -95,10 +97,17 @@ and published.**
   after sign-out, an https link opening the app, password sign-in.
 - T1's Test Group now has Edition No. 1 ("Simulator walkthrough", one photo).
 
-**Code:** `main` at `8021771` (#114, 2026-12-09). Since build 10 every merged
+**Code:** `main` at `6932754` (#117, 2026-12-13; #115–#117 are docs, CI and
+migrations, and none moved the fingerprint). Since build 10 every merged
 app change is JS or config: the 11-14 OTA carried #74, #77, #86 and #89;
 everything after it (#91, #96–#107, #109) waits for Step 5's OTA. **#83, the
-Sentry test event, is still an open issue: it isn't built yet** (Step 5.1). The fingerprint was still `dd742296…` when #114 merged. Expo patch drift
+Sentry test event, is still an open issue: it isn't built yet** (Step 5.1). The fingerprint is still `dd742296…` on `main`.
+**#118 is open** (branch `claude/project-thread-dgjtxy`, CI green): the
+full-screen composer, notification permission asked in context, the light
+lock, VoiceOver headings, tab-bar roles, large-text layouts, reader swipes and
+contrast. Its `app.json` change (`userInterfaceStyle: "light"`) **moves the
+fingerprint** (CI's warning fired), so once it's on `main` no OTA from `main`
+reaches build 10. That is why it waits for Step 5.4. Expo patch drift
 is held in `expo.install.exclude` (9 packages) until the final build (Traps).
 
 **Production:**
@@ -372,14 +381,25 @@ In Expo Go on the simulator, then on the phone after the OTA:
   goes to sign-in; on a computer it shows `web/write`;
 - every screen changed in Step 3.
 
+**#118 in the same simulator session**, on its branch
+(`git checkout claude/project-thread-dgjtxy`, then back to `main`): the
+composer as a full-screen modal (Close, Done, the "Write for…" sheet, switching
+Groups), the tab bar, the reader swipes, large text and VoiceOver headings.
+The light lock and the notification prompt need a real build, so they wait for
+Step 6. Fixes go on #118's branch; don't merge it yet.
+
 New notes go into UI_PASS as decisions first, then get built. Keep this to one
 round: anything that isn't a bug or a broken promise waits for the test Groups.
 
-### Step 5. Second OTA, then the multi-account checks
+### Step 5. Second OTA, the multi-account checks, then merge #118
+
+**Order matters here:** the OTA goes out from `main` *before* #118 merges.
+After #118, `main` can't publish to build 10.
 
 1. **[agent → owner] Publish the OTA** (ask first): confirm
    `npx expo-updates runtimeversion:resolve --platform ios` prints
-   `dd742296…`, then
+   `dd742296…` (if it doesn't, something that moves the fingerprint is on
+   `main`; stop and find it), then
    `npx eas-cli update --channel production --environment production --platform ios --message "…"`.
    It carries Step 3 and #83 (the Sentry test). **#83 isn't built yet
    (2026-12-10): [agent] build it as a small PR first**, or the OTA goes
@@ -406,6 +426,22 @@ round: anything that isn't a bug or a broken promise waits for the test Groups.
    - Share an invitation and the QR code (UI_PASS §8).
    - Clean up the test Groups afterwards (not Teddy's Crew).
 
+   Batch 3 runs on build 10 with the old composer and the sign-in
+   notification prompt: that's expected, #118 isn't in it.
+4. **[agent] Get #118 ready, then [owner] merge it**, once the OTA is
+   published (batch 3 can still be running):
+   - Bring it up to date with `main` and fix any conflicts from Step 4's fixes (CLAUDE.md,
+     BRAND §9 and the skills usually conflict; keep both sides).
+   - Bring the store text in line with it. STORE_LISTING §13.3's Review Notes
+     still say "After sign-in the app asks to send notifications", the
+     evidence row "Push permission is asked after sign-in" still points at
+     `hooks/use-auth.ts`, and §12.2's What to Test tells testers to say yes
+     "when the app asks". All three move to the in-context ask (after joining
+     or creating a Group, or Turn on notifications in Your delivery).
+   - From here, **any fix goes into the final build**, not an OTA to build 10.
+     If batch 3 turns up something that must reach build 10, fix and OTA it
+     from a branch off the pre-#118 `main` instead.
+
 ### Step 6. The art, the final build, the test Groups
 
 1. **[owner]** Ask for the art when Steps 3–5 are close: there's no fee and no
@@ -417,18 +453,28 @@ round: anything that isn't a bug or a broken promise waits for the test Groups.
 3. **[owner] The final build:** remove `expo.install.exclude` from
    `package.json`, run `npx expo install --fix`, then the production build. Its
    runtime is new, so build 10 stops getting OTAs. Remove #83's test line
-   before building.
-4. **[owner] Start the test Groups** on that build through external TestFlight,
+   before building. It carries #118; CI's fingerprint warning on the
+   `package.json` change is expected.
+4. **[owner + agent] #118's device pass on the final build**, through internal
+   TestFlight: the checklist in #118's description (the composer and picker,
+   Close in airplane mode, `/write` and the reminder push opening the
+   composer, the notification prompt after join and create, the phone in Dark
+   Mode, VoiceOver, the largest text size, reader swipes). Fixes ride OTAs to
+   the final build, which has the same fingerprint. Finish this before the
+   test Groups start.
+5. **[owner] Start the test Groups** on that build through external TestFlight,
    with ORGANIZER_PLAYBOOK. Run them before or alongside App Review
    (POSITIONING §0). Read them with the generalized readout.
 
 ### Step 7. Submit
 
-1. **[owner]** Screenshots, last, from Teddy's Crew with the new art (check
+1. **[owner]** Screenshots, last, from Teddy's Crew with the new art and
+   #118's composer (check
    the size slots in Media Manager first; STORE_LISTING §5).
 2. ~~**[agent]** Write the demo names into the Review Notes (§13.3)~~ done
-   2026-12-10; **[owner]** paste them and the review sign-in into the App
-   Store version page.
+   2026-12-10; **[owner]** paste them (as updated for #118 in Step 5.4) and
+   the review sign-in into the App Store version page. TestFlight's Test
+   Information has the pre-#118 Notes: paste the new ones there too.
 3. **[owner]** Move Resend to a paid plan (LOOP_SPEC §4).
 4. **[owner]** Submit the build with `npx eas-cli submit --platform ios --id <id>`
    and add it to the version page.
@@ -446,7 +492,6 @@ round: anything that isn't a bug or a broken promise waits for the test Groups.
    paper (POSITIONING §0, LOOP_SPEC §5).
 
 **Not blocking:**
-- Make CI's schema lint able to fail (todo.md).
 - Authors can delete their own *published* post through the API without its
   photos (`001_initial_schema.sql:201`).
 - Members can read each other's delivery flags through the API.
@@ -459,15 +504,22 @@ round: anything that isn't a bug or a broken promise waits for the test Groups.
   alerts are on (alerts only, no automatic npm PRs).
 
 **First move for the next session:** Step 4. Walk the changed screens in Expo
-Go on the simulator first; the phone half (the `/join` link, "Write for it →")
-needs Step 5's OTA, so it may be quicker to publish that OTA right after the
-simulator walk and do both phone checks with batch 3.
+Go on the simulator, `main` first and then #118's branch. Build #83 while
+that's going. Then publish Step 5's OTA from `main` (still `dd742296…`), do
+the phone half of Step 4 (the `/join` link, "Write for it →") together with
+batch 3, and only then merge #118. **Don't merge #118 before the OTA.**
+
+The other way round, if the owner wants #118 on the phone sooner: move its
+`app.json` line (the light lock) to a separate PR that lands right before the
+final build. The rest of #118 is JS and would then ride Step 5's OTA, and its
+device pass moves to batch 3.
 
 ## Decisions the owner owes
 
 | Decision | Needed by | Where |
 | --- | --- | --- |
 | Second device or tester for batch 3 | Step 5 | Step 5.3 |
+| #118 after the OTA (the plan), or split its light lock out so the rest rides the OTA | Step 5 | Step 5.4; First move |
 | Which friends and family make up the two or three test Groups, and who organizes each | Step 6 | POSITIONING §0 |
 | A written grant of rights for the drawings (App Store Connect says Content rights: Yes) | Step 7 | ILLUSTRATION_REWORK |
 | Screenshot size slots (Media Manager) | Step 7 | STORE_LISTING §5 |
@@ -569,7 +621,7 @@ simulator walk and do both phone checks with batch 3.
   any new drift there too.
 - **Merging deploys nothing to Supabase.** A `_shared/` change needs every
   importer redeployed. CI never runs auth, email or storage against the real
-  project, and its schema lint can't fail (todo.md).
+  project. Its schema lint fails on any error since 2026-12-12 (todo.md).
 - **Read long docs in full, never as a summary.** The `shunt` plugin's limit
   is raised to 5,000 lines here; if a read is still blocked, read in chunks.
 - **Sign-in templates:**
@@ -594,7 +646,8 @@ simulator walk and do both phone checks with batch 3.
   a SECURITY DEFINER helper scoped to `auth.uid()` (`is_caller_banned`,
   `is_blocked_by_caller`). A two-argument helper would leak who blocked or
   removed whom.
-- `errcode = 'PGRST301'` is invalid in old migrations; use `P0001`.
+- `errcode = 'PGRST301'` is invalid in old migrations; use `P0001` or `28000`.
+  The live schema no longer raises it (`20261212000000`).
   `time + interval` wraps at midnight, so use timestamps.
 - `.env.local` never reaches an EAS build; `EXPO_PUBLIC_*` values are inlined
   at build time from EAS's `production` environment.

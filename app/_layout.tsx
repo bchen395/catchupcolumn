@@ -19,6 +19,7 @@ import * as Notifications from 'expo-notifications';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import * as Updates from 'expo-updates';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -67,6 +68,14 @@ Sentry.init({
     return breadcrumb;
   },
 });
+
+// TEMPORARY (issue #83): proves build 10 can reach Sentry. Sends one fixed
+// message per cold launch, on build 10's runtime only, so a build with a new
+// runtime never sends it. Remove this and the expo-updates import before the
+// final build.
+if (Updates.runtimeVersion === 'dd742296d0f188b486a1af3dee8fe6f7ef7e662b') {
+  Sentry.captureMessage('sentry smoke test');
+}
 
 // Cold start lands on `/`, and `app/index.tsx` redirects that to the auth
 // stack, so the tab tree (and its data fetches) never mounts against an
