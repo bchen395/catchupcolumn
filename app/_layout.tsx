@@ -48,6 +48,9 @@ Sentry.init({
   // trace, not a behavioural record of the people using this.
   tracesSampleRate: 0,
   enableAutoPerformanceTracing: false,
+  // On by default: it reports every ordinary use of the app, crash or not.
+  // PRIVACY.md promises crash reports "and nothing else".
+  enableAutoSessionTracking: false,
   // Query strings on Supabase requests carry group and post ids. The breadcrumb
   // is still useful without them, so drop the tail.
   beforeBreadcrumb: (breadcrumb) => {
