@@ -383,8 +383,9 @@ functions deployed and the OTA published on 2026-11-14.
 
 **Open, none blocking 1.0:**
 - **Unsubscribe acts on GET**, so a mail scanner that follows links can
-  unsubscribe someone. Needs a confirm page; it would ship with the
-  release-day `unsubscribe` deploy.
+  unsubscribe someone. **Fixed by #127 (2026-12-14) once `unsubscribe` is
+  deployed:** the link now opens a confirm page on the site, and only its
+  button unsubscribes.
 - **Switching Groups in the composer while a draft can't save drops the
   words.** Needs a UX decision.
 - **`users.avatar_url` and `groups.cover_image_url` accept any URL** at the
@@ -460,8 +461,8 @@ submission-day list; this is only the code-side residue.
 
 **Nothing here blocks 1.0.** Open, in rough order:
 
-1. **Hardening pass → Open** (above): unsubscribe acting on GET (would ship with
-   the release-day `unsubscribe` deploy), the composer's Group switch dropping
+1. **Hardening pass → Open** (above): unsubscribe acting on GET (fixed by #127
+   once `unsubscribe` is deployed), the composer's Group switch dropping
    an unsaved draft, unrestricted `avatar_url` / `cover_image_url`.
 2. Accepted for 1.0, revisit after launch: G1, G2, M1, L6.
 3. Hygiene: L4, N1, N3, and Android universal links (deferred with Android).
