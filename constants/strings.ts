@@ -39,10 +39,9 @@ export const Strings = {
     noteLabel: 'What’s wrong? (optional)',
     send: 'Send report',
     cancel: 'Cancel',
-    // The 24 hours is a promise the owner made (2026-10-30), every day of the
-    // week — don't shorten it, and change it only together with the App
-    // Review notes.
-    sent: 'Thanks. We read every report within 24 hours.',
+    // No time promise here (owner, 2026-12-14): the 24 hours lives in the App
+    // Review notes, the Terms and the support page (docs/MODERATION.md).
+    sent: 'Thanks for letting us know. We’ll take a look.',
     done: 'Done',
     failed: 'We couldn’t send that just now.',
     retry: 'Try again',
