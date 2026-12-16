@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
     createContext,
     useCallback,
@@ -7,6 +7,7 @@ import {
     useState,
     type ReactNode,
 } from 'react';
+import { AppState } from 'react-native';
 
 import { useAuth } from '@/hooks/use-auth';
 import { fetchUserGroups } from '@/lib/groups';
@@ -61,6 +62,23 @@ export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     setLoadingGroups(true);
     reloadGroups();
+  }, [reloadGroups]);
+
+  // The list changes off these screens: joining or creating a Group happens
+  // under app/group/, outside the tabs, and a moderator can remove you from
+  // another phone. Without these the + and the composer kept the list from
+  // sign-in, so someone who had just joined was told they had no Groups.
+  // Quiet reloads: the last list stays on screen until the new one arrives.
+  useFocusEffect(
+    useCallback(() => {
+      reloadGroups();
+    }, [reloadGroups]),
+  );
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') reloadGroups();
+    });
+    return () => sub.remove();
   }, [reloadGroups]);
 
   const goToCompose = useCallback(
