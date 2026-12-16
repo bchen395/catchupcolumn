@@ -461,7 +461,8 @@ export const Strings = {
     removeBody: (name: string, group: string) =>
       `${name} will no longer be able to read or write for ${group}, and the invite code won’t let them back in. Anything they’ve written for this week’s edition will be removed too — past editions stay as they were. You can let them back in later from this page.`,
     removeLastModerator: (name: string) =>
-      `${name} is the only moderator, so they can’t be removed. Make someone else a moderator first.`,
+      // No "make someone else a moderator": the app has no way to (2026-12-16).
+      `${name} is the only moderator, so they can’t be removed.`,
     removeNotModerator: 'Only moderators can remove members.',
     removeNotMember: (name: string) => `${name} is no longer in this Group.`,
     removeFailed: (name: string) => `Could not remove ${name} right now. Please try again.`,
