@@ -798,7 +798,7 @@ when the `edition-dispatch.ts` line numbers, moved by #70, were re-pointed too.
 | Removal deletes unpublished posts, and the code no longer lets them back in | `supabase/migrations/20261030172102_removal_bans.sql:96-116` (`operator_remove_group_member`, `edition_id is null`), `:267` (the join raises `removed_from_group`), `:202` (`unban_group_member`, "Let back in" in `components/removed-members.tsx:32-36`) |
 | Each Group's page has an email switch and a notification switch | `components/delivery-settings.tsx:44,51`; `supabase/migrations/20261101195502_delivery_settings.sql:29` (`set_delivery_preferences`) |
 | Profile → Help & support | `app/(tabs)/profile.tsx:408-412` |
-| Reports acted on within 24 hours | Owner, 2026-10-30; the app's thank-you line (`constants/strings.ts:45`); `docs/MODERATION.md` |
+| Reports acted on within 24 hours | Owner, 2026-10-30; `docs/MODERATION.md`, the Terms and the support page. The app's thank-you line no longer states it (owner, 2026-12-14) |
 | Account deletion in Profile | `app/(tabs)/profile.tsx:230-245,392-402`; `supabase/functions/delete-account/index.ts:69`; posts cascade (`001_initial_schema.sql:48`); a Group passes to another member, or is deleted if no one else is in it (`20261030172045_creator_account_deletion.sql`, `hand_over_groups` and the `on_user_deletion` trigger) |
 | No third-party login | `lib/auth.ts:50-154` |
 | Groups tab label | `components/custom-tab-bar.tsx:21` |
