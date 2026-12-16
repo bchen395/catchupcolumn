@@ -121,7 +121,8 @@ is held in `expo.install.exclude` (9 packages) until the final build (Traps).
 - **Functions:** `compile-editions`, `publish-edition-now` and `report-story`
   redeployed 2026-12-03 (Step 3c) and downloaded and diffed: they match `main`
   file for file. `delete-account` is the 2026-11-14 deploy (#88).
-  `unsubscribe` is old on purpose: its new wording deploys on release day.
+  `unsubscribe` is behind `main`: deploy it once the confirm page (#127) is
+  merged, which publishes the page (LAUNCH → Deploying edge functions).
   Version numbers: `npx supabase functions list --remote`.
 - **Cron:** healthy. Checked 2026-10-30: the last tick returned 200, and 0 of
   24 kept responses timed out.
@@ -495,8 +496,9 @@ After #118, `main` can't publish to build 10.
 
 ### Step 8. Release day and after
 
-1. **[agent → owner]** `npx supabase functions deploy unsubscribe --use-api
-   --remote` (asks first; default No).
+1. **[agent → owner]** If `unsubscribe` hasn't been deployed yet:
+   `npx supabase functions deploy unsubscribe --use-api --remote` (asks first;
+   default No).
 2. **[agent]** After approval, set `appStoreUrl` in `web/config.js` (a PR; this
    publishes the site).
 3. The first update after launch: **Sign in with Apple** (UI_PASS → Post-launch).
@@ -508,7 +510,7 @@ After #118, `main` can't publish to build 10.
   photos (`001_initial_schema.sql:201`).
 - Members can read each other's delivery flags through the API.
 - From the 2026-11-14 pass (bugs.md → Hardening pass, open items): the
-  unsubscribe link acts on GET; switching Groups in the composer can drop an
+  unsubscribe link acts on GET (fixed by #127 once deployed); switching Groups in the composer can drop an
   unsaved draft; `users.avatar_url` and `groups.cover_image_url` accept any
   URL; the `query-string` advisory waits for SDK 58.
 - Repo settings, set 2026-11-14: `main` requires the `CI passed` check (no

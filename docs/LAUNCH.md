@@ -918,10 +918,12 @@ then downloaded and diffed clean against `main`.
 (LOOP_SPEC): `compile-editions`, `publish-edition-now` and `report-story`
 redeployed and diffed clean.** Current versions: `npx supabase functions list --remote`.
 
-☐ **Release day: deploy `unsubscribe`.** #68 changed the unsubscribe page's last
-line to point at the new "Email me each edition" switch, which exists only in
-the new build. Deploy it when the App Store version is released, not before
-(PRESUBMISSION → After approval):
+☐ **Deploy `unsubscribe` once the confirm page is on the site** (no longer held
+for release day). Supabase serves a function's HTML as plain text, so since
+2026-12-14 the email's link redirects to `web/unsubscribe/` on the site, and its
+button does the unsubscribing. Merge first (that publishes the page), then
+deploy. The page's last line names the "Email me each edition" switch, which
+build 10 already has:
 
 ```bash
 npx supabase functions deploy unsubscribe --use-api --remote
