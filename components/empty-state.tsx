@@ -35,7 +35,7 @@ export const EmptyState = ({
   return (
     <View style={[styles.container, style]}>
       {scene ?? (icon ? <Icon icon={icon} size={40} color={Colors.inkSoft} /> : null)}
-      <ThemedText variant="title" style={styles.title}>
+      <ThemedText variant="title" heading style={styles.title}>
         {title}
       </ThemedText>
       {body ? (

@@ -38,8 +38,8 @@ export const redirectSystemPath = ({ path }: { path: string; initial: boolean })
     if (match) return `/group/join?code=${encodeURIComponent(match[1])}`;
     if (JOIN_ANY.test(path)) return '/group/join';
     const write = WRITE_FOR_GROUP.exec(path);
-    if (write) return `/post?groupId=${write[1].toLowerCase()}`;
-    if (WRITE_ANY.test(path)) return '/post';
+    if (write) return `/compose?groupId=${write[1].toLowerCase()}`;
+    if (WRITE_ANY.test(path)) return '/compose';
   } catch {
     // Never throw here: an error in this hook can crash the app on launch.
   }

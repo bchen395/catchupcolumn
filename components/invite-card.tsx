@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   // "Copied" is a live moment — a sanctioned vermilion flash (BRAND §2).
   hintCopied: {
     fontFamily: Typography.families.sansSemiBold,
-    color: Colors.vermilion,
+    color: Colors.vermilionText,
   },
   // A little paper card; the QR keeps its true-paper quiet zone (BRAND §11).
   qrCard: {

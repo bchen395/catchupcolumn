@@ -19,13 +19,13 @@ export const NewFlag = () => (
 const styles = StyleSheet.create({
   flag: {
     borderWidth: 1,
-    borderColor: Colors.vermilion,
+    borderColor: Colors.vermilionText,
     borderRadius: Layout.borderRadius.full,
     paddingHorizontal: Layout.padding.sm,
     paddingVertical: 2,
   },
   text: {
     ...Typography.scale.meta,
-    color: Colors.vermilion,
+    color: Colors.vermilionText,
   },
 });

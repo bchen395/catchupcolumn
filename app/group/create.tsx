@@ -30,6 +30,7 @@ import {
   updateGroupSettings,
   uploadGroupCover,
 } from '@/lib/groups';
+import { askForPushAsync } from '@/lib/notifications';
 
 const formatPublishTime = (hours: number, minutes: number) => {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`;
@@ -136,6 +137,11 @@ const CreateGroupScreen = () => {
           Strings.groupCreate.utcFallbackTitle,
           Strings.groupCreate.utcFallbackBody(schedule.utc, schedule.local),
         );
+      } else {
+        // The notification ask comes with the first paper, not at sign-in
+        // (HIG → Privacy). Skipped when the timezone alert is up — one alert
+        // at a time; "Your delivery" on the Group page offers it again.
+        void askForPushAsync(user.id);
       }
     } catch (err) {
       console.error('createGroup error:', err);

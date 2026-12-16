@@ -29,10 +29,22 @@ type Variant =
 
 interface ThemedTextProps extends TextProps {
   variant?: Variant;
+  // A title or section label: VoiceOver announces it as a heading, and the
+  // rotor's Headings setting jumps between them (HIG → VoiceOver: "use
+  // titles and headings to help people navigate your information
+  // hierarchy"). Set it on every screen title, masthead, story headline and
+  // section label that isn't already inside a button.
+  heading?: boolean;
 }
 
-export const ThemedText = ({ variant = 'body', style, ...props }: ThemedTextProps) => {
-  return <Text style={[styles.base, variantStyles[variant], style]} {...props} />;
+export const ThemedText = ({ variant = 'body', style, heading, ...props }: ThemedTextProps) => {
+  return (
+    <Text
+      accessibilityRole={heading ? 'header' : undefined}
+      style={[styles.base, variantStyles[variant], style]}
+      {...props}
+    />
+  );
 };
 
 const styles = StyleSheet.create({

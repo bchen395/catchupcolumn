@@ -28,7 +28,7 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 
 - All text renders through `ThemedText`; pick a v2 variant (`meta`, `kicker`, `ui`, `uiStrong`, `deck`, `read`, `rowTitle`, `title`, `headline`, `display`) before reaching for inline font styles. Legacy variants (`subheadline`, `body`, `serifBody`, `caption`, `label`) survive where no v2 token fits yet — shrink their use, don't grow it.
 - Tokens only: no raw hex, no hardcoded radii (use `Layout.borderRadius` — `full`, not 999), no ad-hoc rules or shadows (`Layout.rule`, `Layout.shadow.*`; elevation only for true overlays — content never floats).
-- **The vermilion budget (BRAND §2):** vermilion is for kickers, stamps, live/new moments, and links. It never fills a button, never tints a surface, never colors an icon set, never enters the tab bar; max ~2 appearances per screen. Body/UI text is `ink`/`inkSoft` only.
+- **The vermilion budget (BRAND §2):** vermilion is for kickers, stamps, live/new moments, and links. It never fills a button, never tints a surface, never colors an icon set, never enters the tab bar; max ~2 appearances per screen. Vermilion *type* (kickers, NEW, links, codes) uses `Colors.vermilionText` for contrast; `vermilion` is for stamps and strokes. Body/UI text is `ink`/`inkSoft` only; placeholders are `inkPlaceholder`.
 - Accessibility floors: 16px minimum body text, `Layout.touchTargetMin` (48px) tap targets and `Layout.rowMinHeight` (56px) rows.
 - Surfaces: `paperWarm` app background everywhere; pure `paper` only for true overlays (sheets, modals) and the tab bar. No cards, pills, or tinted slabs for content — structure is drawn with hairlines.
 - Photos are flat editorial (BRAND §5): square corners, no rotation, `hairline` edge on `paperWarm`; avatars are the only round photos. Illustration is chrome-only — never on edition surfaces, always decorative/hidden from screen readers.
@@ -44,7 +44,7 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 
 | Component | Reach for it when |
 | --- | --- |
-| `themed-text` | Any text, anywhere. |
+| `themed-text` | Any text, anywhere. Pass `heading` on screen titles, mastheads, story headlines and section labels (not inside a button) so VoiceOver's rotor can move by heading. |
 | `themed-view` | A `paperWarm` surface; `card` = paper + hairline edge, for boxed overlay content only. |
 | `app-image` | Any image — expo-image wrapper with fade-in, caching, quiet ink-wash placeholder. |
 | `icon` | Rendering an `IconDescriptor` from `constants/icons.ts`. |
@@ -74,9 +74,9 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `story-reader-overlay` | The enlarge transition: tapped cover section grows into the full-screen reader (Modal + reanimated); reverse-shrinks on close. |
 | `edition-row` | One row of the Editions list: headline, folio line (with `new-flag` when unread), and the lead story's first photo as its display copy (which it signs itself — a storage path, never a URL). Memoised. `EditionListRow` builds one from a list-query edition. |
 | `new-flag` | The outlined vermilion NEW pill on an unread edition (Editions rows; Home's hero draws the same). |
-| `custom-tab-bar` | The 5-slot bar with the raised ink-black "+". |
-| `compose-sheet-provider` / `compose-group-sheet` | The "write for…" group-picker sheet the "+" opens. |
-| `composer/*` | The composer (BRAND §9 → "The composer"): `composer-page` (the sheet — headline, rule, the flow of `composer-text-piece` fields and `composer-photo`s), `compose-action-bar` (pinned tools bar: icon-only photo button with its n/4 count, icon-only today's-date button, the soft-grey status; labels capped at 1.6×), `composer-done-button` (the header's "Done", the one finishing action), `composer-masthead` (Group name/switcher + dateline), `composer-status` (the status line's ranking). Editing rules live in `lib/composer-blocks.ts`; draft/autosave/uploads in `hooks/use-composer-draft.ts`; cursor and backspace behaviour in `hooks/use-block-editor.ts`. |
+| `custom-tab-bar` | Four tabs (role `tab` in a `tablist`; a re-tap scrolls to top via each screen's `useScrollToTop`; labels capped at 1.3×) with the raised ink-black "+" drawn between Editions and Groups — an action, not a tab route. |
+| `compose-sheet-provider` / `app/compose-picker.tsx` | The provider wraps the root stack and shares the Groups list; `openComposeSheet` goes straight to `/compose` for one Group, else pushes the "Write for…" picker — a native `formSheet` route (system grabber, swipe-down). The picker's choice `dismissTo`s `/compose`, so it also switches the Group of an open composer. |
+| `composer/*` | The composer (BRAND §9 → "The composer"), a full-screen modal route at `app/compose.tsx` since 2026-12-12: `composer-page` (the sheet — headline, rule, the flow of `composer-text-piece` fields and `composer-photo`s), `compose-action-bar` (pinned tools bar: icon-only photo button with its n/4 count, icon-only today's-date button, the soft-grey status; labels capped at 1.6×), `composer-done-button` (the header's "Done", the one finishing action: files and closes the page) and `composer-close-button` ("Close" at the top left: lands the last save and leaves), `composer-masthead` (Group name/switcher + dateline), `composer-status` (the status line's ranking). Editing rules live in `lib/composer-blocks.ts`; draft/autosave/uploads in `hooks/use-composer-draft.ts`; cursor and backspace behaviour in `hooks/use-block-editor.ts`. |
 | `empty-state` / `error-state` | Lora Bold headline + Jost body + ink-pill CTA. `EmptyState` takes a §4 doodle `scene` (falls back to a plain ink icon); error states keep the quiet `error`-color icon. `ErrorState` also takes `busy` (spinner in the CTA while a retry runs) and an optional bare-text second action. Copy from `Strings`. |
 | `back-button` | Every back affordance — native `headerLeft` or a custom top bar. 48×48, optically centered SVG chevron (BRAND §9). Never hand-roll one; pass `accessibilityLabel` only when back isn't obvious. |
 | `profile-setup-error` | The root layout's stand-in for the app when a new account's profile row couldn't be created (bugs.md L3): retry, sign out, support address. |
@@ -114,7 +114,6 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 
 The implementation has evolved past `design/BRAND.md` in these places. **Treat the code as correct**; fold a note into BRAND.md when you touch its section, then delete it here.
 
-- **The center "+" opens a sheet, not a tab.** It opens `compose-group-sheet` to pick a Group first, then routes to Compose. Evolves BRAND §7.
 - **Tab icons bypass `constants/icons.ts`.** `custom-tab-bar.tsx` keeps its own outline glyphs in a local `TAB_META`. Known inconsistency with the registry — if you consolidate, registry wins. The registry's duplicate `tab*` tokens were deleted in the 2026-09-10 audit (they were dead), so `TAB_META` is now the only definition.
 - **`illustrations/sketch-border` was deleted** in the 2026-09-10 audit — the §11 announcement frame was never wired to a screen. BRAND §11 still describes it; re-create it from that section if a surface ever needs it.
 - **The Inbox tab is labeled "Editions."**

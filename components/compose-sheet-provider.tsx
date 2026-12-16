@@ -1,11 +1,12 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useState,
-    type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
 } from 'react';
 import { AppState } from 'react-native';
 
@@ -13,15 +14,13 @@ import { useAuth } from '@/hooks/use-auth';
 import { fetchUserGroups } from '@/lib/groups';
 import type { GroupWithMembers } from '@/types';
 
-import { ComposeGroupSheet } from './compose-group-sheet';
-
 type ComposeSheetContextValue = {
-  /** The signed-in user's groups, shared with the compose screen. */
+  /** The signed-in user's groups, shared with the picker and the composer. */
   groups: GroupWithMembers[];
   loadingGroups: boolean;
   /** Open the "write for…" flow. Skips the sheet when there's a single group. */
   openComposeSheet: () => void;
-  /** Re-fetch groups (e.g. on pull-to-refresh). */
+  /** Re-fetch groups. Call it after anything that changes which Groups you're in. */
   reloadGroups: () => Promise<void>;
 };
 
@@ -35,15 +34,22 @@ export const useComposeSheet = (): ComposeSheetContextValue => {
   return ctx;
 };
 
+// Wraps the root stack, so the tabs, the "Write for…" sheet
+// (app/compose-picker.tsx) and the full-screen composer (app/compose.tsx)
+// share one list of Groups.
 export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   const router = useRouter();
 
   const [groups, setGroups] = useState<GroupWithMembers[]>([]);
   const [loadingGroups, setLoadingGroups] = useState(true);
-  const [sheetVisible, setSheetVisible] = useState(false);
+
+  // Only the newest request may write: one sent before a join (or for the
+  // last signed-in user) can land after the one sent behind it.
+  const latestRequest = useRef(0);
 
   const reloadGroups = useCallback(async () => {
+    const request = ++latestRequest.current;
     if (!user) {
       setGroups([]);
       setLoadingGroups(false);
@@ -51,11 +57,11 @@ export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       const data = await fetchUserGroups(user.id);
-      setGroups(data);
+      if (request === latestRequest.current) setGroups(data);
     } catch {
       // Keep the last-known list; the compose screen surfaces load errors.
     } finally {
-      setLoadingGroups(false);
+      if (request === latestRequest.current) setLoadingGroups(false);
     }
   }, [user]);
 
@@ -64,16 +70,10 @@ export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
     reloadGroups();
   }, [reloadGroups]);
 
-  // The list changes off these screens: joining or creating a Group happens
-  // under app/group/, outside the tabs, and a moderator can remove you from
-  // another phone. Without these the + and the composer kept the list from
-  // sign-in, so someone who had just joined was told they had no Groups.
-  // Quiet reloads: the last list stays on screen until the new one arrives.
-  useFocusEffect(
-    useCallback(() => {
-      reloadGroups();
-    }, [reloadGroups]),
-  );
+  // The list changes off the tab screens: joining or creating a Group, or a
+  // moderator removing you from another phone. The tabs layout reloads it on
+  // focus and the welcome screen after a join; this catches a return to the
+  // app. Quiet reloads: the last list stays on screen until the new one lands.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') reloadGroups();
@@ -81,58 +81,20 @@ export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
     return () => sub.remove();
   }, [reloadGroups]);
 
-  const goToCompose = useCallback(
-    (groupId: string) => {
-      router.navigate({ pathname: '/(tabs)/post', params: { groupId } });
-    },
-    [router],
-  );
-
-  // Skip-when-possible: one group goes straight to Compose; zero or many open
-  // the sheet (with an empty-state prompt or the list).
+  // Skip-when-possible: one group goes straight to the composer; zero or many
+  // open the sheet (with an empty-state prompt or the list). From inside the
+  // composer the sheet switches its Group.
   const openComposeSheet = useCallback(() => {
     if (!loadingGroups && groups.length === 1) {
-      goToCompose(groups[0].id);
+      router.navigate({ pathname: '/compose', params: { groupId: groups[0].id } });
       return;
     }
-    setSheetVisible(true);
-  }, [loadingGroups, groups, goToCompose]);
-
-  // If the sheet was opened while groups were still loading and it resolves to
-  // a single group, honor skip-when-possible and jump straight to Compose.
-  useEffect(() => {
-    if (sheetVisible && !loadingGroups && groups.length === 1) {
-      setSheetVisible(false);
-      goToCompose(groups[0].id);
-    }
-  }, [sheetVisible, loadingGroups, groups, goToCompose]);
-
-  const handleSelect = useCallback(
-    (groupId: string) => {
-      setSheetVisible(false);
-      goToCompose(groupId);
-    },
-    [goToCompose],
-  );
-
-  const handleCreateOrJoin = useCallback(() => {
-    setSheetVisible(false);
-    router.push('/groups');
-  }, [router]);
+    router.push('/compose-picker');
+  }, [loadingGroups, groups, router]);
 
   return (
-    <ComposeSheetContext.Provider
-      value={{ groups, loadingGroups, openComposeSheet, reloadGroups }}
-    >
+    <ComposeSheetContext.Provider value={{ groups, loadingGroups, openComposeSheet, reloadGroups }}>
       {children}
-      <ComposeGroupSheet
-        visible={sheetVisible}
-        groups={groups}
-        loading={loadingGroups}
-        onSelect={handleSelect}
-        onClose={() => setSheetVisible(false)}
-        onCreateOrJoin={handleCreateOrJoin}
-      />
     </ComposeSheetContext.Provider>
   );
 };

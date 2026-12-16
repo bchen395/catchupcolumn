@@ -61,8 +61,10 @@ Built in Step 3b (HANDOFF).
   at the time, and started/filed hours before the slot, for every edition.
 - **Resend's paid plan** before the store release: the line is in
   `docs/LAUNCH.md` step 5.
-- **Push permission is asked once** — already true since #68: asked at sign-in
-  only, never re-prompted (iOS shows its prompt once), and "Your delivery"
+- **Push permission is asked once** — iOS shows its prompt once. Since
+  2026-12-12 (HIG → Privacy) it is asked in context, not at sign-in: on the
+  welcome screen after joining, after creating a Group, or from "Your
+  delivery" ("Turn on notifications") for a phone never asked. "Your delivery"
   says when the phone blocks notifications, with Open Settings
   (`components/delivery-settings.tsx`).
 

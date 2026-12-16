@@ -40,7 +40,7 @@ export const ErrorState = ({
   return (
     <View style={[styles.container, style]}>
       <Icon icon={icon} size={36} color={Colors.error} />
-      <ThemedText variant="title" style={styles.title}>
+      <ThemedText variant="title" heading style={styles.title}>
         {title}
       </ThemedText>
       <ThemedText variant="ui" style={styles.body}>

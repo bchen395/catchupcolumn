@@ -1,7 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as ImagePicker from 'expo-image-picker';
+import { useScrollToTop } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppImage } from '@/components/app-image';
@@ -38,6 +39,10 @@ type EditErrors = {
 };
 
 const ProfileScreen = () => {
+  // Tapping this tab again scrolls back to the top, as every iOS tab bar
+  // does (the bar emits tabPress; HIG → Tab bars).
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserRow | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -254,6 +259,7 @@ const ProfileScreen = () => {
 
   return (
     <ScrollView
+      ref={scrollRef}
       style={styles.flex}
       contentContainerStyle={styles.scroll}
       keyboardShouldPersistTaps="handled"
@@ -261,7 +267,7 @@ const ProfileScreen = () => {
     >
       {editing ? (
         <View style={styles.editBlock}>
-          <ThemedText style={styles.editHeading}>Edit your profile</ThemedText>
+          <ThemedText heading style={styles.editHeading}>Edit your profile</ThemedText>
 
           <AvatarPicker
             label="Photo"
@@ -357,7 +363,7 @@ const ProfileScreen = () => {
               <ThemedText variant="kicker" style={styles.kicker}>
                 From the desk of
               </ThemedText>
-              <ThemedText style={styles.displayName} numberOfLines={2}>
+              <ThemedText heading style={styles.displayName} numberOfLines={2}>
                 {profile?.display_name ?? 'Your account'}
               </ThemedText>
               {memberSince ? (
@@ -515,7 +521,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   kicker: {
-    color: Colors.vermilion,
+    color: Colors.vermilionText,
     marginTop: Layout.padding.xs,
   },
   displayName: {

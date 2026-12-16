@@ -137,14 +137,14 @@ const styles = StyleSheet.create({
   },
   newFlag: {
     borderWidth: 1,
-    borderColor: Colors.vermilion,
+    borderColor: Colors.vermilionText,
     borderRadius: Layout.borderRadius.full,
     paddingHorizontal: Layout.padding.sm,
     paddingVertical: 2,
   },
   newFlagText: {
     ...Typography.scale.meta,
-    color: Colors.vermilion,
+    color: Colors.vermilionText,
   },
   // Group-cover fallback keeps the old flat 16:9 plate.
   coverImage: {

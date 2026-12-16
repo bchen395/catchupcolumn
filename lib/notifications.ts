@@ -47,7 +47,14 @@ const getEasProjectId = (): string | undefined => {
 let cached: { userId: string; token: string } | null = null;
 
 /**
- * Asks for push permission, fetches an Expo push token, and stores it.
+ * Fetches an Expo push token and stores it — if this phone already lets the
+ * app notify. Asks for permission only with `ask: true`.
+ *
+ * The ask happens in context, never at sign-in (HIG → Privacy: "avoid
+ * requesting permission at launch"): after joining a Group (welcome screen),
+ * after creating one, or from "Your delivery" on the Group page. iOS shows
+ * its prompt once, so a reflexive "Don't Allow" before someone has a Group
+ * would cost them the edition push for good.
  *
  * Safe to call multiple times — a (user_id, token) already stored is left as
  * it is (the table's composite primary key, ON CONFLICT DO NOTHING).
@@ -55,7 +62,10 @@ let cached: { userId: string; token: string } | null = null;
  * Returns the token, or null if the device can't receive push (simulator,
  * permission denied, web).
  */
-export const registerForPushAsync = async (userId: string): Promise<string | null> => {
+export const registerForPushAsync = async (
+  userId: string,
+  { ask = false }: { ask?: boolean } = {},
+): Promise<string | null> => {
   // Push notifications don't work in the iOS simulator / web. Silently no-op.
   if (!Device.isDevice || Platform.OS === 'web') {
     return null;
@@ -69,6 +79,8 @@ export const registerForPushAsync = async (userId: string): Promise<string | nul
     const { status: existing } = await Notifications.getPermissionsAsync();
     let status = existing;
     if (existing !== 'granted') {
+      // Already answered (denied) or not ours to ask yet: stay quiet.
+      if (!ask || existing === 'denied') return null;
       const { status: requested } = await Notifications.requestPermissionsAsync();
       status = requested;
     }
@@ -120,9 +132,13 @@ export const registerForPushAsync = async (userId: string): Promise<string | nul
 
 export type PushPermissionStatus = 'granted' | 'denied' | 'undetermined' | 'unavailable';
 
+/** Shows the system prompt (once per install) and registers on a yes. */
+export const askForPushAsync = (userId: string): Promise<string | null> =>
+  registerForPushAsync(userId, { ask: true });
+
 /**
- * Whether this phone lets the app show notifications. Never asks — the ask
- * happens once, at sign-in (registerForPushAsync). 'unavailable' where push
+ * Whether this phone lets the app show notifications. Never asks — see
+ * askForPushAsync for where the ask happens. 'unavailable' where push
  * can't work at all (simulator, web), so nobody is sent to fix a setting that
  * doesn't exist.
  */

@@ -38,7 +38,7 @@ export const ComposerPage = ({ title, onChangeTitle, blocks, editable, editor, o
         value={title}
         onChangeText={(text) => onChangeTitle(text.replace(/\s*\n\s*/g, ' '))}
         placeholder={Strings.compose.headlinePlaceholder}
-        placeholderTextColor={Colors.inkMuted}
+        placeholderTextColor={Colors.inkPlaceholder}
         selectionColor={Colors.vermilion}
         editable={editable}
         maxLength={80}

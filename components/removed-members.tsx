@@ -56,7 +56,7 @@ export const RemovedMembers = ({ groupId, bans, onLetBackIn, onError }: RemovedM
 
   return (
     <View style={styles.section}>
-      <ThemedText variant="label" style={styles.title}>
+      <ThemedText variant="label" heading style={styles.title}>
         {Strings.members.removedTitle(bans.length)}
       </ThemedText>
       {bans.map((ban) => (

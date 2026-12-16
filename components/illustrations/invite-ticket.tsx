@@ -106,6 +106,6 @@ const styles = StyleSheet.create({
   // the retired code chip (sansBold, wide-tracked); size computed per layout.
   code: {
     fontFamily: Typography.families.sansBold,
-    color: Colors.vermilion,
+    color: Colors.vermilionText,
   },
 });

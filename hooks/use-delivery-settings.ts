@@ -5,6 +5,7 @@ import { Strings } from '@/constants/strings';
 import { fetchMyDelivery, setDeliveryPreferences } from '@/lib/groups';
 import {
   getPushPermissionStatus,
+  askForPushAsync,
   registerForPushAsync,
   type PushPermissionStatus,
 } from '@/lib/notifications';
@@ -66,7 +67,7 @@ export const useDeliverySettings = (groupId: string | undefined, userId: string)
       const status = await getPushPermissionStatus();
       if (!active) return;
       setPermission(status);
-      // Turned on in Settings after saying no at sign-in: register this phone
+      // Turned on in Settings after saying no: register this phone
       // now rather than at the next cold start. A no-op once registered.
       if (status === 'granted') void registerForPushAsync(userId);
     };
@@ -108,6 +109,15 @@ export const useDeliverySettings = (groupId: string | undefined, userId: string)
     [groupId, delivery],
   );
 
+  // The in-context ask for someone who hasn't been asked yet (the welcome
+  // screen's ask was skipped, or they joined before it existed). Shows the
+  // system prompt, then reads the answer back.
+  const askPush = useCallback(async () => {
+    if (!userId) return;
+    await askForPushAsync(userId);
+    setPermission(await getPushPermissionStatus());
+  }, [userId]);
+
   return {
     delivery,
     save,
@@ -115,6 +125,10 @@ export const useDeliverySettings = (groupId: string | undefined, userId: string)
     error,
     // Only worth saying while the switch asks for notifications.
     pushBlocked: permission === 'denied' && delivery?.push_subscribed === true,
+    // Never asked on this phone: offer the ask instead of Settings, which
+    // has no switch for the app until iOS has asked once.
+    pushUndecided: permission === 'undetermined' && delivery?.push_subscribed === true,
+    askPush,
     reload,
   };
 };

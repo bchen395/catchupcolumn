@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
+import { Fragment } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -26,10 +27,30 @@ export const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
   const insets = useSafeAreaInsets();
   const { openComposeSheet } = useComposeSheet();
 
+  // The raised "+": an action, not a tab. It opens the "Write for…" sheet,
+  // which leads to the full-screen composer.
+  const centerButton = (
+    <View style={styles.centerSlot}>
+      <Pressable
+        onPress={() => {
+          Haptics.tap();
+          openComposeSheet();
+        }}
+        accessibilityRole="button"
+        accessibilityLabel="Write a post"
+        style={({ pressed }) => [styles.raised, pressed && styles.raisedPressed]}
+      >
+        <MaterialCommunityIcons name="plus" size={32} color={Colors.paper} />
+      </Pressable>
+    </View>
+  );
+
   return (
     <View style={[styles.barWrap, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-      <View style={styles.bar}>
+      <View style={styles.bar} accessibilityRole="tablist">
         {state.routes.map((route, idx) => {
+          const meta = TAB_META[route.name];
+          if (!meta) return null;
           const focused = state.index === idx;
           const onPress = () => {
             const event = navigation.emit({
@@ -37,53 +58,36 @@ export const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
               target: route.key,
               canPreventDefault: true,
             });
+            // A tap on the open tab is still emitted: its screen scrolls
+            // back to the top (useScrollToTop), as on any iOS tab bar.
             if (!focused && !event.defaultPrevented) {
               navigation.navigate(route.name);
             }
           };
 
-          if (route.name === 'post') {
-            // The center button opens the "write for…" sheet instead of
-            // navigating to the tab; the sheet routes to Compose once a Group
-            // is chosen.
-            return (
-              <View key={route.key} style={styles.centerSlot}>
-                <Pressable
-                  onPress={() => {
-                    Haptics.tap();
-                    openComposeSheet();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Write a post"
-                  style={({ pressed }) => [styles.raised, pressed && styles.raisedPressed]}
-                >
-                  <MaterialCommunityIcons name="plus" size={32} color={Colors.paper} />
-                </Pressable>
-              </View>
-            );
-          }
-
-          const meta = TAB_META[route.name];
-          if (!meta) return null;
-
           return (
-            <Pressable
-              key={route.key}
-              onPress={onPress}
-              accessibilityRole="button"
-              accessibilityLabel={meta.label}
-              accessibilityState={focused ? { selected: true } : undefined}
-              style={styles.slot}
-            >
-              <MaterialCommunityIcons
-                name={meta.icon}
-                size={26}
-                color={focused ? Colors.ink : Colors.inkSoft}
-              />
-              <ThemedText style={[styles.label, focused && styles.labelFocused]}>
-                {meta.label}
-              </ThemedText>
-            </Pressable>
+            <Fragment key={route.key}>
+              {idx === CENTER_AFTER ? centerButton : null}
+              <Pressable
+                onPress={onPress}
+                accessibilityRole="tab"
+                accessibilityLabel={meta.label}
+                accessibilityState={focused ? { selected: true } : undefined}
+                style={styles.slot}
+              >
+                <MaterialCommunityIcons
+                  name={meta.icon}
+                  size={26}
+                  color={focused ? Colors.ink : Colors.inkSoft}
+                />
+                <ThemedText
+                  maxFontSizeMultiplier={TAB_LABEL_TEXT_CAP}
+                  style={[styles.label, focused && styles.labelFocused]}
+                >
+                  {meta.label}
+                </ThemedText>
+              </Pressable>
+            </Fragment>
           );
         })}
       </View>
@@ -91,10 +95,16 @@ export const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
   );
 };
 
+// The system tab bar doesn't grow its labels with Dynamic Type; it shows the
+// Large Content Viewer instead. A fixed 60pt bar can't hold a 3x label, so
+// ours stops at 1.3x — the labels are single words beside a glyph that
+// already says where each tab goes (HIG → Tab bars, Typography).
+const TAB_LABEL_TEXT_CAP = 1.3;
+// The "+" sits between the second and third tabs (Editions | + | Groups).
+const CENTER_AFTER = 2;
 const RAISED_DIAMETER = 64;
-// How far the "+" rises above the bar. Anything pinned to the bar's top edge
-// (the composer's action bar) keeps this much room clear.
-export const RAISED_LIFT = 24;
+// How far the "+" rises above the bar.
+const RAISED_LIFT = 24;
 const BAR_HEIGHT = 60;
 
 const styles = StyleSheet.create({

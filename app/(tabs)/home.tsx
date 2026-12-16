@@ -1,5 +1,5 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect, useRouter, useScrollToTop } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -65,6 +65,10 @@ const pickHomeEditions = async (editions: EditionListItem[], now: number): Promi
 };
 
 const HomeScreen = () => {
+  // Tapping this tab again scrolls back to the top, as every iOS tab bar
+  // does (the bar emits tabPress; HIG → Tab bars).
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
   const router = useRouter();
   const { user } = useAuth();
   const { openComposeSheet, groups } = useComposeSheet();
@@ -137,12 +141,12 @@ const HomeScreen = () => {
   const now = new Date();
 
   return (
-    <ScrollView style={styles.flex} contentContainerStyle={[styles.scroll, { paddingTop: insets.top + Layout.padding.lg }]}>
+    <ScrollView ref={scrollRef} style={styles.flex} contentContainerStyle={[styles.scroll, { paddingTop: insets.top + Layout.padding.lg }]}>
       {/* The greeting IS Home's masthead (BRAND §8): folio date, then the
           greeting. */}
       <View style={styles.masthead}>
         <ThemedText variant="meta">{mastheadDate(now)}</ThemedText>
-        <ThemedText variant="headline" numberOfLines={1}>
+        <ThemedText variant="headline" heading numberOfLines={1}>
           {greetingFor(displayName ? firstName(displayName) : '', now)}
         </ThemedText>
       </View>

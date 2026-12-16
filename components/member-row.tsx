@@ -6,6 +6,7 @@ import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
 import { Strings } from '@/constants/strings';
 import { Typography } from '@/constants/typography';
+import { useLargeText } from '@/hooks/use-large-text';
 import type { GroupMemberRow } from '@/types';
 
 // A §9 chip under the name. Today that's the member's role; any other state
@@ -52,52 +53,57 @@ export const MemberRow = ({
   isCurrentUser = false,
   tags = [],
   actions = [],
-}: MemberRowProps) => (
-  <View style={styles.row}>
-    <Avatar uri={avatarUrl} name={name} size={AVATAR_SIZE} />
-    <View style={styles.info}>
-      <ThemedText variant="body" style={styles.name}>
-        {name}
-        {isCurrentUser ? Strings.members.you : ''}
-      </ThemedText>
-      {tags.length > 0 ? (
-        <View style={styles.tags}>
-          {tags.map((tag) => (
-            <View key={tag.label} style={[styles.tag, tag.strong ? styles.tagStrong : null]}>
+}: MemberRowProps) => {
+  // At large text sizes the actions drop below the name instead of squeezing
+  // it to a word per line (HIG → Typography: a stacked layout).
+  const stacked = useLargeText();
+  return (
+    <View style={[styles.row, stacked && styles.rowStacked]}>
+      <Avatar uri={avatarUrl} name={name} size={AVATAR_SIZE} />
+      <View style={styles.info}>
+        <ThemedText variant="body" style={styles.name}>
+          {name}
+          {isCurrentUser ? Strings.members.you : ''}
+        </ThemedText>
+        {tags.length > 0 ? (
+          <View style={styles.tags}>
+            {tags.map((tag) => (
+              <View key={tag.label} style={[styles.tag, tag.strong ? styles.tagStrong : null]}>
+                <ThemedText
+                  variant="caption"
+                  style={tag.strong ? styles.tagStrongText : styles.tagText}
+                >
+                  {tag.label}
+                </ThemedText>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </View>
+      {actions.length > 0 ? (
+        <View style={[styles.actions, stacked && styles.actionsStacked]}>
+          {actions.map((action) => (
+            <Pressable
+              key={action.label}
+              onPress={action.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={action.accessibilityLabel}
+              hitSlop={8}
+              style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
+            >
               <ThemedText
                 variant="caption"
-                style={tag.strong ? styles.tagStrongText : styles.tagText}
+                style={[styles.actionLabel, action.destructive ? styles.destructive : null]}
               >
-                {tag.label}
+                {action.label}
               </ThemedText>
-            </View>
+            </Pressable>
           ))}
         </View>
       ) : null}
     </View>
-    {actions.length > 0 ? (
-      <View style={styles.actions}>
-        {actions.map((action) => (
-          <Pressable
-            key={action.label}
-            onPress={action.onPress}
-            accessibilityRole="button"
-            accessibilityLabel={action.accessibilityLabel}
-            hitSlop={8}
-            style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
-          >
-            <ThemedText
-              variant="caption"
-              style={[styles.actionLabel, action.destructive ? styles.destructive : null]}
-            >
-              {action.label}
-            </ThemedText>
-          </Pressable>
-        ))}
-      </View>
-    ) : null}
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   row: {
@@ -143,6 +149,18 @@ const styles = StyleSheet.create({
   // Quiet by color and placement, never by shrinking below the 48px floor.
   actions: {
     alignItems: 'flex-end',
+  },
+  rowStacked: {
+    flexWrap: 'wrap',
+  },
+  // Under the name, lined up with it (past the avatar), side by side.
+  actionsStacked: {
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    paddingLeft: AVATAR_SIZE,
+    columnGap: Layout.padding.lg,
   },
   action: {
     minHeight: Layout.touchTargetMin,

@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   // the accent; every other cover label stays ink.
   kicker: {
     ...Typography.scale.kicker,
-    color: Colors.vermilion,
+    color: Colors.vermilionText,
   },
   headline: {
     ...Typography.scale.headline,

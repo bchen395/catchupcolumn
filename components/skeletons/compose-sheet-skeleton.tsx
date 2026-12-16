@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     paddingBottom: Layout.padding.sm,
   },
-  // compose-group-sheet's `row` and `rowText`, including the bottom hairline.
+  // app/compose-picker.tsx's `row` and `rowText`, including the bottom hairline.
   row: {
     justifyContent: 'center',
     minHeight: Layout.rowMinHeight,

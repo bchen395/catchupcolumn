@@ -55,7 +55,7 @@ export const AuthScreenShell = ({
           <View style={styles.header}>
             <ThemedText variant="title">{Strings.brand.name}</ThemedText>
             <View style={styles.mastheadRule} />
-            <ThemedText variant="headline">{title}</ThemedText>
+            <ThemedText variant="headline" heading>{title}</ThemedText>
             <ThemedText variant="deck">{subtitle}</ThemedText>
           </View>
 
