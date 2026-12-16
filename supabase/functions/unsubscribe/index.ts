@@ -2,11 +2,16 @@
 //
 // Public (unauthenticated) endpoint hit from a per-recipient link in an
 // Edition email. Identifies the group_members row by an opaque uuid token
-// and flips email_subscribed=false. Returns a small HTML confirmation page.
+// and flips email_subscribed=false.
 //
-// GET  — a human clicking the footer link (HTML confirmation page).
-// POST — RFC 8058 one-click unsubscribe: mail providers POST to the same
-//        URL from the List-Unsubscribe header; only the status code matters.
+// GET  — a human clicking the footer link. Changes nothing: it redirects to
+//        the confirm page on the site (web/unsubscribe/), which has the
+//        button. Supabase serves a GET's HTML as text/plain on its own domain,
+//        so the page can't live here, and a link that acted on GET let mail
+//        scanners unsubscribe people just by opening it (bugs.md).
+// POST — the confirm page's button (`?format=json`, read with CORS from the
+//        site), or RFC 8058 one-click: mail providers POST to the same URL
+//        from the List-Unsubscribe header, and only the status code matters.
 //
 // Deploy with (verify_jwt = false comes from config.toml; it asks first):
 //   npx supabase functions deploy unsubscribe --use-api --remote
@@ -14,84 +19,67 @@
 // Required env vars:
 //   SUPABASE_URL              — injected automatically by Supabase
 //   SUPABASE_SERVICE_ROLE_KEY — injected automatically by Supabase
+// Optional:
+//   WEB_BASE_URL              — the site, default https://www.catchupcolumn.com
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.102.1';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const escape = (s: string): string =>
-  s.replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+// The site's origin, for the redirect and for CORS on the page's POST. Always
+// the www host (CLAUDE.md, edition email): the apex only redirects.
+const webBaseUrl = (): string =>
+  (Deno.env.get('WEB_BASE_URL') ?? 'https://www.catchupcolumn.com').replace(/\/+$/, '');
 
-const page = (title: string, body: string): string => `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${escape(title)}</title>
-  </head>
-  <body style="margin: 0; padding: 0; background-color: #faf6ee; font-family: Georgia, 'Times New Roman', serif; color: #2b2620;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr>
-        <td align="center" style="padding: 64px 16px;">
-          <table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0" style="max-width: 520px; background-color: #fffaf0; border: 1px solid #e6e0d4;">
-            <tr>
-              <td style="padding: 40px;">
-                ${body}
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-  </body>
-</html>`;
-
-const html = (status: number, title: string, body: string): Response =>
-  new Response(page(title, body), {
-    status,
-    headers: { 'Content-Type': 'text/html; charset=utf-8' },
-  });
-
-const text = (status: number, body: string): Response =>
-  new Response(body, {
-    status,
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-  });
+// One answer in two shapes: JSON for the confirm page (`reason` is 'invalid',
+// 'not_found' or 'error', and the page words each), plain text for a mail
+// provider's one-click POST, where only the status code matters.
+const reply = (
+  fromPage: boolean,
+  status: number,
+  body: Record<string, unknown>,
+  plain: string,
+): Response =>
+  fromPage
+    ? new Response(JSON.stringify(body), {
+        status,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': webBaseUrl(),
+          Vary: 'Origin',
+        },
+      })
+    : new Response(plain, {
+        status,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      });
 
 Deno.serve(async (req: Request) => {
-  const isOneClick = req.method === 'POST';
-  if (req.method !== 'GET' && !isOneClick) {
-    return html(405, 'Method Not Allowed', '<h1>Method Not Allowed</h1>');
-  }
-
   const url = new URL(req.url);
   const token = url.searchParams.get('token')?.trim();
 
+  // The footer link: send them to the confirm page, token and all. Emails
+  // already sent point here, so this keeps every old link working.
+  if (req.method === 'GET') {
+    const target = new URL(`${webBaseUrl()}/unsubscribe`);
+    if (token) target.searchParams.set('token', token);
+    return Response.redirect(target.toString(), 303);
+  }
+  if (req.method !== 'POST') {
+    return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, POST' } });
+  }
+  // The page asks with ?format=json and no custom headers, so the browser
+  // sends it without a CORS preflight.
+  const fromPage = url.searchParams.get('format') === 'json';
+
   if (!token || !UUID_REGEX.test(token)) {
-    if (isOneClick) return text(400, 'invalid token');
-    return html(
-      400,
-      'Invalid Link',
-      `
-        <h1 style="margin: 0 0 16px 0; font-size: 28px;">Invalid unsubscribe link</h1>
-        <p style="margin: 0; font-size: 16px; line-height: 1.6;">This link is malformed. If you keep getting unwanted emails, please reply to one of them and let us know.</p>
-      `,
-    );
+    return reply(fromPage, 400, { ok: false, reason: 'invalid' }, 'invalid token');
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!supabaseUrl || !serviceKey) {
-    if (isOneClick) return text(500, 'service unavailable');
-    return html(
-      500,
-      'Service Unavailable',
-      '<h1 style="margin:0 0 16px 0; font-size: 28px;">Something went wrong</h1><p>Please try again in a few minutes.</p>',
-    );
+    return reply(fromPage, 500, { ok: false, reason: 'error' }, 'service unavailable');
   }
 
   const adminClient = createClient(supabaseUrl, serviceKey, {
@@ -102,40 +90,23 @@ Deno.serve(async (req: Request) => {
 
   if (error) {
     console.error('unsubscribe_by_token failed:', error.message);
-    if (isOneClick) return text(500, 'error');
-    return html(
-      500,
-      'Something went wrong',
-      '<h1 style="margin:0 0 16px 0; font-size: 28px;">Something went wrong</h1><p>Please try again in a few minutes.</p>',
-    );
+    return reply(fromPage, 500, { ok: false, reason: 'error' }, 'error');
   }
 
   const result = data as { ok: boolean; reason?: string; group_name?: string; already_unsubscribed?: boolean };
 
   if (!result?.ok) {
-    if (isOneClick) return text(404, 'not found');
-    return html(
-      404,
-      'Link Not Found',
-      `
-        <h1 style="margin: 0 0 16px 0; font-size: 28px;">We couldn't find that subscription</h1>
-        <p style="margin: 0; font-size: 16px; line-height: 1.6;">This link may have expired or already been used.</p>
-      `,
-    );
+    return reply(fromPage, 404, { ok: false, reason: 'not_found' }, 'not found');
   }
 
-  if (isOneClick) return text(200, 'unsubscribed');
-
-  const groupName = result.group_name ?? 'this group';
-  const heading = result.already_unsubscribed ? 'You were already unsubscribed' : 'You have been unsubscribed';
-
-  return html(
+  return reply(
+    fromPage,
     200,
-    heading,
-    `
-      <h1 style="margin: 0 0 16px 0; font-size: 28px;">${escape(heading)}</h1>
-      <p style="margin: 0 0 16px 0; font-size: 16px; line-height: 1.6;">You won’t get edition emails from <strong>${escape(groupName)}</strong> anymore.</p>
-      <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #6b5d49;">You're still a member of the group, and every edition is still in the app. To get these emails again, open the group in the app and turn on “Email me each edition”.</p>
-    `,
+    {
+      ok: true,
+      group_name: result.group_name ?? null,
+      already_unsubscribed: Boolean(result.already_unsubscribed),
+    },
+    'unsubscribed',
   );
 });

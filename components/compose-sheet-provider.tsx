@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { AppState } from 'react-native';
 
 import { useAuth } from '@/hooks/use-auth';
 import { fetchUserGroups } from '@/lib/groups';
@@ -67,6 +68,17 @@ export const ComposeSheetProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     setLoadingGroups(true);
     reloadGroups();
+  }, [reloadGroups]);
+
+  // The list changes off the tab screens: joining or creating a Group, or a
+  // moderator removing you from another phone. The tabs layout reloads it on
+  // focus and the welcome screen after a join; this catches a return to the
+  // app. Quiet reloads: the last list stays on screen until the new one lands.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') reloadGroups();
+    });
+    return () => sub.remove();
   }, [reloadGroups]);
 
   // Skip-when-possible: one group goes straight to the composer; zero or many

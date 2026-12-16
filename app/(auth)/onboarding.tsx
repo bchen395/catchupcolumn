@@ -185,11 +185,14 @@ const OnboardingScreen = () => {
         display_name: trimmedDisplayName,
         bio: trimmedBio || null,
       });
+      // Read before the flag clears: that starts the join, which clears the
+      // invite when it finishes and could beat a later read.
+      const pendingInvite = await getPendingInvite();
       await clearNeedsOnboardingFlag();
       // With an invite pending, the root layout's use-auto-join-invite owns
       // navigation from here (join → welcome screen); replacing to home now
       // would race it.
-      if (!(await getPendingInvite())) {
+      if (!pendingInvite) {
         router.replace('/(tabs)/home');
       }
     } catch (_error) {

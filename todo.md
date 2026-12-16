@@ -225,7 +225,7 @@ HANDOFF → Next steps is the authoritative sequence. The short version:
       an https invite link with a web join page, the pre-publish reminder, a
       one-story edition that reads as a letter, a moderators-only note for an
       empty week, and "Write for it →" in the email. Built 2026-11-30 to
-      12-03; server half live 2026-12-03; the app half rides the second OTA
+      12-03; server half live 2026-12-03; the app half went out in the second OTA, 2026-12-13
       (HANDOFF Steps 3–5). [docs/LOOP_SPEC.md](docs/LOOP_SPEC.md)
 - [ ] **[owner] Start two or three test Groups when the art lands** — friends,
       partner's friends, one family. Needs external TestFlight.

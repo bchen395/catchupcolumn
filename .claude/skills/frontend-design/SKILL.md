@@ -61,7 +61,7 @@ You're working on the UI of a private group-newsletter app. **Audience (set 2026
 | `edition-brief-column` | One cell of the "IN BRIEF" grid (optional thumb, `rowTitle` headline, byline). |
 | `edition-briefs-grid` | The "IN BRIEF" section: labeled rule header + two-column rows with hairline rules; odd last brief runs full-width. Reports tapped-cell frames for the enlarge overlay. |
 | `story-article` | One full post in the reader: headline, avatar byline, its pieces via `story-blocks`, then `story-foot-actions`. |
-| `story-blocks` | A post's text and photos in reading order (BRAND §5): text in the `read` voice with the lettrine on the first piece, photos flat in their orientation buckets. No photo credit (#81). Always fed `postBlocksOf(post)`. |
+| `story-blocks` | A post's text and photos in reading order (BRAND §5): text in the `read` voice (no raised first letter, BRAND §3), photos flat in their orientation buckets. No photo credit (#81). Always fed `postBlocksOf(post)`. |
 | `story-reader` | Host-agnostic reader body + Next/Previous paging; rendered by both the `[postId]` route and the enlarge overlay. |
 | `story-foot-actions` | The foot of a story (BRAND §9 → Moderation affordances): a hairline rule over one line per action this reader has — `report-story-link` and `block-author-link` unless it's their story, `take-down-story-link` if they moderate the Group. Add a new story action as one more line here, gated the same way; don't give it its own rule or layout. Renders nothing when there's nothing to offer. |
 | `story-foot-link` | One quiet line in that foot: `ui` text in `inkSoft` (`destructive` → `error`), centered, 48px target, `busy` swaps the label for a spinner. Every story action draws through it. |

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edition emails — Catch Up Column</title>
+    <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <main class="sheet">
+      <p class="kicker">Edition emails</p>
+      <h1 id="heading" class="masthead-name">Stop these emails?</h1>
+      <hr class="masthead-rule">
+
+      <div id="ask">
+        <p>You’ll stop getting this Group’s editions by email. You stay in the Group, and every edition is still in the app.</p>
+        <p><button id="confirm" class="btn" type="button">Unsubscribe</button></p>
+      </div>
+
+      <p id="status" role="status" aria-live="polite"></p>
+      <p id="way-back" class="muted small hidden">To get these emails again, open the Group in the app and turn on “Email me each edition”.</p>
+
+      <footer class="colophon">
+        <div class="ornament">❦</div>
+        <p class="folio">Catch Up Column</p>
+        <p class="small" style="margin-top: 12px;"><a href="/" style="color: inherit;">What is Catch Up Column?</a></p>
+      </footer>
+    </main>
+
+    <script>
+      // The edition email's "Unsubscribe from this group's emails" link goes
+      // to the unsubscribe function, which redirects here with the token
+      // (supabase/functions/unsubscribe). Nothing changes until the button is
+      // pressed, so a mail scanner that opens the link unsubscribes no one.
+      //
+      // The token is the only secret: it names one membership and can only
+      // turn that membership's email off. The Group's name comes back from
+      // the function and is set as text, never as HTML.
+      (function () {
+        var c = window.CUC || {};
+        var el = function (id) { return document.getElementById(id); };
+        var token = new URLSearchParams(location.search).get('token') || '';
+        var valid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token);
+
+        var finish = function (heading, message, showWayBack) {
+          el('ask').classList.add('hidden');
+          el('heading').textContent = heading;
+          el('status').textContent = message;
+          if (showWayBack) el('way-back').classList.remove('hidden');
+        };
+
+        if (!valid || !c.supabaseUrl) {
+          finish(
+            'This link doesn’t work',
+            'If you keep getting emails you don’t want, reply to one of them and let us know.',
+            false
+          );
+          return;
+        }
+
+        var button = el('confirm');
+        button.addEventListener('click', function () {
+          button.disabled = true;
+          button.textContent = 'Unsubscribing…';
+          el('status').textContent = '';
+
+          // No custom headers and no body, so the browser sends this without
+          // a CORS preflight.
+          fetch(
+            c.supabaseUrl + '/functions/v1/unsubscribe?format=json&token=' + encodeURIComponent(token),
+            { method: 'POST' }
+          )
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              if (data && data.ok) {
+                var group = data.group_name || 'this Group';
+                finish(
+                  data.already_unsubscribed ? 'You were already unsubscribed' : 'You’re unsubscribed',
+                  'You won’t get edition emails from ' + group + ' anymore. You’re still in the Group, and every edition is in the app.',
+                  true
+                );
+              } else if (data && data.reason === 'error') {
+                throw new Error('server');
+              } else {
+                finish(
+                  'We couldn’t find that subscription',
+                  'You may have left the Group, or the link may be from an old email.',
+                  false
+                );
+              }
+            })
+            .catch(function () {
+              button.disabled = false;
+              button.textContent = 'Unsubscribe';
+              el('status').textContent = 'Something went wrong. Please try again in a minute.';
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>

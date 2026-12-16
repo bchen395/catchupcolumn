@@ -80,8 +80,8 @@ touches a device:
       `publish-edition-now` v10 (#70) deployed, and those three downloaded and
       diffed clean; 2026-12-03 ✅ — `compile-editions`, `publish-edition-now`
       and `report-story` redeployed for LOOP_SPEC and diffed clean.
-      **`unsubscribe` is behind `main` on purpose** until release
-      day — After approval, below)*. Re-check before submission with the download-and-diff in
+      **`unsubscribe` is behind `main`** until the confirm page (#127) is
+      merged and the function deployed — After approval, below)*. Re-check before submission with the download-and-diff in
       [LAUNCH.md → Deploying edge functions](./LAUNCH.md#deploying-edge-functions).
       > Compare source, not timestamps. `updated_at` is accurate, but it only says
       > *when*; `delete-account`'s once looked older than its last commit because
@@ -406,9 +406,9 @@ Using the TestFlight / internal-testing build, with two accounts (three for the
 
 ## After approval
 
-- [ ] **On release day, when you release the version:** deploy `unsubscribe`
-      (#68's new last line points at the "Email me each edition" switch, which
-      only the new build has). It asks first; answer `y`:
+- [ ] **Deploy `unsubscribe`** if it isn't already (since 2026-12-14 it isn't
+      held for release day: the page lives on the site, and build 10 has the
+      "Email me each edition" switch it names). It asks first; answer `y`:
       ```bash
       npx supabase functions deploy unsubscribe --use-api --remote
       ```
