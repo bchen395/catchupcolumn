@@ -825,6 +825,65 @@ Session records aren't events, so they're turned off in the app instead
 feedback widgets. Each one widens what you collect, each needs a privacy-doc
 update, and none of them answer a question you have at eight users.
 
+## 10b. Security hardening — decided 2026-12-17; ☐ items 1–3 before Group Zero, ☐ 4 before the store release
+
+The question was whether to build defenses against the automated, agent-driven
+probing now hitting public sites (honeypot routes, decoy `/.env` files, IP
+blocklists). **Not here.** Those tricks need a server you firewall. This app has
+none: the data sits behind Supabase's API, gated by RLS and the pgTAP access
+tests, and the Vercel site is static. A decoy on Vercel would only block IPs
+from the static site, never from Supabase, and Supabase Free has no per-IP
+blocking. Signed out, a caller can reach only the auth endpoints,
+`get_invite_preview` (invite codes are 12 hex characters, 48 bits, so they
+can't be guessed) and `unsubscribe_by_token`. The edge functions check a secret
+(`compile-editions`, constant-time) or the caller's sign-in.
+
+The real risks at this size are, in order: someone taking over one of the
+owner's accounts, and someone using up the email quota. Hence:
+
+1. ☐ **Two-factor sign-in on every account that can change production**
+   **[owner]**: GitHub, Supabase, Vercel, Resend, Expo/EAS, Apple Developer,
+   the domain registrar and the DNS host. Use an authenticator app or passkey
+   rather than SMS where offered. Free, and the most likely way in.
+2. ☐ **Know the email-abuse failure mode, and the one-line response.** Supabase
+   allows 100 auth emails an hour (step 5), but Resend's free plan allows 100 a
+   *day*, shared with edition email and story reports. So one hour of a bot
+   sending sign-up codes to random addresses empties the day: that week's
+   edition doesn't mail, real people can't sign in, and the bounces count
+   against `catchupcolumn.com` with Gmail. Sign-in can't be used this way
+   (`shouldCreateUser: false` sends nothing to an unknown address, and an
+   existing address gets at most one code a minute), so the abuse path is
+   sign-up alone. **If Resend's dashboard shows a burst of sign-up codes to
+   addresses nobody recognizes:** Supabase → Authentication → turn off "Allow
+   new users to sign up" until it stops, then turn it back on. Existing members
+   can still sign in. Check Resend's daily count the morning before each
+   Group's publish slot while the free plan lasts.
+3. ☐ **Run Supabase's Security Advisor once** **[owner]** (Dashboard →
+   Advisors → Security Advisor). Free, read-only, a minute. Anything it flags
+   becomes a migration with a pgTAP test, like every other access change.
+4. ☐ **Before the store release: Cloudflare Turnstile on auth.** Supabase Auth
+   supports it natively (Authentication → Attack Protection). It is usually
+   invisible to the person signing up, so it keeps the "gets through
+   onboarding without help" bar. On mobile it needs a small webview component
+   to fetch the token, passed as `captchaToken` to `signInWithOtp`, `verifyOtp`
+   and `signInWithPassword`: real but small app work, and it changes the
+   runtime fingerprint, so it ships in a build, not an OTA. This and the paid
+   Resend plan (step 5) are the pair that make an hour of abuse survivable.
+
+**Deliberately deferred until there is evidence:**
+
+- **Limits on Groups or uploads per user.** The comment that prompted this
+  section is right that email verification doesn't stop throwaway inboxes. But
+  a fake account here can only cost storage, by creating Groups and uploading
+  photos, and can read nothing it wasn't invited to. Add limits if storage use
+  jumps without new members.
+- **Leaked password protection:** needs Supabase Pro (step 5, item 6).
+- **Bot protection on the web side:** nothing on the Vercel site takes input
+  today. Revisit if the web composer is built. It would be the first public
+  writing surface.
+- **Honeypots, decoy routes, IP blocklists, a WAF:** see above. Revisit only if
+  a server of our own ever appears.
+
 ## 11. Post-approval
 
 ☐ Fill `appStoreUrl` in `web/config.js` and redeploy, so the site's App Store button

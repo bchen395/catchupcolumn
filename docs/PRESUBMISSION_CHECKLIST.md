@@ -180,6 +180,12 @@ Authentication:
       email now share it *(cap read 2026-10-30: 100/day, 3,000/month. Whether
       that clears launch volume is the re-derivation LAUNCH step 5 asks for at App Store
       launch)*
+- [ ] **Two-factor sign-in on every production account**: GitHub, Supabase,
+      Vercel, Resend, Expo/EAS, Apple Developer, registrar, DNS
+      ([LAUNCH.md](./LAUNCH.md) step 10b, item 1)
+- [ ] **Supabase Security Advisor run, nothing open** (step 10b, item 3)
+- [ ] **Turnstile CAPTCHA on auth**, in the build being submitted: a build
+      change, not an OTA (step 10b, item 4)
 
 ## Gate 4 — Web surface
 
